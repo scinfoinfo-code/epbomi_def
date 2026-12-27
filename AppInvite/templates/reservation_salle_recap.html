@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load finance_tags %}
+{% load reservation_tags %}
+
+{% block title %}Récapitulatif des réservations de salles{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle_recap.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card shadow">
+        <div class="card-header list-page-header">
+            <div class="d-flex flex-column flex-xl-row align-items-start align-items-xl-center justify-content-between gap-3">
+                <h3 class="card-title list-title mb-0"><i class="fas fa-calendar-alt me-2"></i>Récapitulatif des réservations de salles{% if admin_financier %} — Toutes les églises{% endif %}</h3>
+                <div class="d-flex gap-2 flex-wrap no-print">
+                    <button type="button" class="btn btn-info btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i>Imprimer</button>
+                    <a href="{% url 'reservation_salle_planning_etat' %}?date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}" class="btn btn-secondary btn-sm" target="_blank"><i class="fas fa-list-ol me-1"></i>Planning (état)</a>
+                    <a href="{% url 'reservation_salle_list' %}" class="btn btn-secondary btn-sm"><i class="fas fa-table me-1"></i>Liste</a>
+                    {% if peut_creer %}<a href="{% url 'reservation_salle_create' %}" class="btn btn-add btn-sm"><i class="fas fa-plus me-1"></i>Nouvelle demande</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="get" class="recap-filtres no-print">
+                <div class="recap-nav">
+                    <a class="btn btn-outline-secondary btn-sm" href="?date_debut={{ prec.0 }}&date_fin={{ prec.1 }}&mode={{ mode }}&salle={{ salle|urlencode }}" title="Période précédente"><i class="fas fa-chevron-left"></i></a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'reservation_salle_recap' %}?mode={{ mode }}&salle={{ salle|urlencode }}" title="Mois en cours">Aujourd'hui</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="?date_debut={{ suiv.0 }}&date_fin={{ suiv.1 }}&mode={{ mode }}&salle={{ salle|urlencode }}" title="Période suivante"><i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div><label for="date_debut">Du</label><input id="date_debut" class="form-control form-control-sm" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA"></div>
+                <div><label for="date_fin">Au</label><input id="date_fin" class="form-control form-control-sm" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA"></div>
+                <div><label for="mode">Demandes affichées</label>
+                    <select id="mode" name="mode" class="form-select form-select-sm">{% for v, l in modes %}<option value="{{ v }}" {% if mode == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+                <div><label for="salle">Salle</label>
+                    <select id="salle" name="salle" class="form-select form-select-sm"><option value="">Toutes</option>{% for s in salles %}<option value="{{ s }}" {% if salle == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+                <button type="submit" class="btn btn-filter btn-sm">Afficher</button>
+            </form>
+
+            {% if avertissement %}<div class="alert alert-warning mt-3 mb-0">{{ avertissement }}</div>{% endif %}
+
+            <div class="recap-stats">
+                <div class="stat"><strong>{{ stats.nb }}</strong><small>Demandes · {{ stats.salles }} salle{{ stats.salles|pluralize }}</small></div>
+                <div class="stat vert"><strong>{{ stats.validees }}</strong><small>Accordées</small></div>
+                <div class="stat orange"><strong>{{ stats.attente }}</strong><small>En attente</small></div>
+                <div class="stat"><strong>{{ stats.prix|monnaie }}</strong><small>Prix accordés (FCFA)</small></div>
+                <div class="stat vert"><strong>{{ stats.encaisse|monnaie }}</strong><small>Encaissé (FCFA)</small></div>
+                <div class="stat orange"><strong>{{ stats.reste|monnaie }}</strong><small>Reste à payer (FCFA)</small></div>
+            </div>
+
+            <div class="recap-legende">
+                <span class="titre">Nature du programme :</span>
+                {% for n in legende %}<span class="item"><i style="background:{{ n.fond }}"></i>{{ n.nature }} ({{ n.nb }})</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
+                <span class="sep"></span>
+                <span class="titre">Statut :</span>
+                <span class="item"><span class="st"></span>Validée</span>
+                <span class="item"><span class="st attente"></span>En attente</span>
+                <span class="item"><span class="st reportee"></span>Reportée</span>
+                <span class="item"><span class="st refusee"></span>Refusée</span>
+            </div>
+
+            {% if lignes %}
+            <div class="gantt-wrap">
+                <div class="gantt" style="--n:{{ nb_jours }}">
+                    <div class="g-row g-head mois">
+                        <div class="g-label">Salle</div>
+                        <div class="g-track">{% for m in mois %}<div style="flex:{{ m.n }} 1 0">{{ m.label }}</div>{% endfor %}</div>
+                    </div>
+                    <div class="g-row g-head jours">
+                        <div class="g-label"></div>
+                        <div class="g-track">{% for j in jours %}<div class="{% if j.weekend %}we{% endif %} {% if j.aujourdhui %}auj{% endif %}">{{ j.nom }}<b>{{ j.num }}</b></div>{% endfor %}</div>
+                    </div>
+                    {% for l in lignes %}
+                    <div class="g-row">
+                        <div class="g-label">{{ l.salle }}<small>{{ l.nb }} demande{{ l.nb|pluralize }}</small></div>
+                        <div class="g-track" style="height:{{ l.hauteur_css }}">
+                            {% for j in jours %}<div class="g-cell {% if j.weekend %}we{% endif %} {% if j.aujourdhui %}auj{% endif %} {% if j.debut_mois %}mois{% endif %}"></div>{% endfor %}
+                            {% for b in l.barres %}
+                            <a class="g-bar {% if b.r.StatusDemande == 'En attente' %}st-attente{% elif b.r.StatusDemande == 'Reportée' %}st-reportee{% elif b.r.StatusDemande == 'Refusée' %}st-refusee{% endif %}{% if b.coupe_gauche %} coupe-g{% endif %}{% if b.coupe_droite %} coupe-d{% endif %}{% if b.court %} court{% endif %}"
+                               href="{% url 'reservation_salle_detail' b.r.pk %}"
+                               style="left:{{ b.gauche_css }};width:{{ b.largeur_css }};top:{{ b.haut_css }};--c:{{ b.fond }};--t:{{ b.texte }}"
+                               title="{{ b.r.NatureProgramme }} — {{ b.r.nom_salle }}&#10;{{ b.debut|date:'d/m/Y H:i' }} → {{ b.fin|date:'d/m/Y H:i' }}&#10;Demandeur : {{ b.r.demandeur }}&#10;Statut : {{ b.r.StatusDemande }}"><span class="g-t">{{ b.debut|date:"H:i" }} {{ b.r.NatureProgramme }}</span></a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <h5 class="mt-4 mb-2">Détail des demandes de la période</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped recap-detail">
+                    <thead class="table-list-header"><tr>
+                        <th>N°</th>{% if admin_financier %}<th>Église</th>{% endif %}<th>Période du programme</th><th>Salle</th><th>Nature</th><th>Demandeur</th><th>Statut</th><th class="text-end">Prix</th><th class="text-end">Total payé</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for r in reservations %}
+                        <tr>
+                            <td><a href="{% url 'reservation_salle_detail' r.pk %}">{{ r.pk }}</a></td>
+                            {% if admin_financier %}<td>{{ r.eglise.nom_eglise }}</td>{% endif %}
+                            <td><span class="resa-periode" style="background:{{ r.NatureProgramme|couleur_nature }};color:{{ r.NatureProgramme|texte_nature }}">{{ r.datedebut_programme|date:"d/m/Y H:i" }} → {{ r.datefin_programme|date:"d/m/Y H:i" }}</span></td>
+                            <td>{{ r.nom_salle }}</td>
+                            <td>{{ r.NatureProgramme }}</td>
+                            <td>{{ r.demandeur }}</td>
+                            <td><span class="resa-statut {{ r.StatusDemande|classe_statut }}">{{ r.StatusDemande }}</span></td>
+                            <td class="text-end">{{ r.PrixLocation|monnaie }}</td>
+                            <td class="text-end">{{ r.TotalPaye|monnaie }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="recap-vide"><i class="fas fa-calendar-check fa-2x mb-2"></i><br>Aucune demande de réservation sur cette période.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

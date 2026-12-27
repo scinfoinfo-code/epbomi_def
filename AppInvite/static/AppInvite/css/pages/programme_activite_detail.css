@@ -1,0 +1,34 @@
+/* Styles de la page « programme_activite_detail.html » (consultation + impression) */
+
+.prog-fiche-entete { display: none; }
+.prog-texte { white-space: pre-wrap; }
+.prog-signature { display: none; }
+
+@media print {
+    @page { size: A4 portrait; margin: 14mm 16mm; }
+
+    /* On n'imprime que la fiche : ni menu latéral, ni barre du haut, ni pied de page */
+    .sidebar, .topbar, .app-footer, .sidebar-backdrop, .pagination-bar,
+    .no-print, .alert { display: none !important; }
+    body, .main-content { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    .main-content { margin-left: 0 !important; width: 100% !important; }
+    .container-fluid { padding: 0 !important; }
+    .col-xl-10 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+    .pres-card { box-shadow: none !important; border: none !important; }
+    .pres-header {
+        background: #fff !important; color: #000 !important;
+        border-bottom: 2px solid #000 !important; padding: 0 0 8px !important;
+    }
+    .pres-header * { color: #000 !important; }
+    .pres-body { padding: 10px 0 0 !important; }
+    .section-card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
+
+    .prog-fiche-entete { display: block; text-align: center; margin-bottom: 10px; }
+    .prog-fiche-entete img { height: 60px; }
+    .prog-fiche-entete .eglise { font-weight: 700; font-size: 14px; text-transform: uppercase; }
+    .prog-signature { display: flex; justify-content: space-between; margin-top: 40px; font-size: 12px; }
+    .prog-signature div { width: 40%; text-align: center; border-top: 1px solid #000; padding-top: 4px; }
+    .detail-label { color: #333 !important; }
+    a[href]:after { content: none !important; }
+}

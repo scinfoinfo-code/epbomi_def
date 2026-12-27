@@ -1,0 +1,49 @@
+/* Styles de la page « operateur_form.html » */
+
+.operator-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.operator-header h3 { color: var(--primary-dark, #013947); font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+.operator-card { background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(1, 57, 71, .08); border: 1px solid #dbeaee; overflow: hidden; }
+.operator-card-header { background: linear-gradient(135deg, #006987, #02afd7); color: #fff; padding: 14px 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.operator-card-body { padding: 22px; }
+.operator-field { margin-bottom: 16px; }
+.operator-field label { display: block; font-weight: 600; font-size: .85rem; color: #013947; margin-bottom: 6px; }
+.operator-field input { width: 100%; border: 1px solid #8fb8e0; background: #eaf3fb; border-radius: 8px; padding: 9px 12px; }
+.operator-field input:focus { border-color: #02afd7; box-shadow: 0 0 0 .2rem rgba(2,175,215,.15); background: #fff; outline: none; }
+.operator-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.operator-actions .btn-save { background: linear-gradient(135deg, #006987, #02afd7); border: none; color: #fff; font-weight: 700; padding: 10px 24px; border-radius: 10px; }
+.password-generator-button { border: 1px solid #8fb8e0; background: #eaf3fb; color: #013947; border-radius: 6px; padding: 5px 10px; margin-bottom: 8px; }
+.permissions-panel {
+    border: 1px solid #cfe3ef;
+    background: linear-gradient(180deg, #f6fbff, #edf7fb);
+    border-radius: 12px;
+    padding: 14px;
+    transition: all .2s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.permissions-panel[hidden] {
+    display: none !important;
+}
+.permissions-disabled {
+    opacity: .55;
+    filter: grayscale(.12);
+}
+.permission-row {
+    background: rgba(255,255,255,.4);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    transition: background .2s ease;
+}
+.permission-row:hover {
+    background: rgba(255,255,255,.7);
+}
+
+/* ── Harmonisation avec invite_form.html ── */
+.operator-field input, .operator-field select, .operator-field textarea {
+    border: 1px solid #dbe2ea; background: #fff; border-radius: 12px; padding: .7rem .85rem;
+}
+.operator-field input:focus { border-color: #006987; box-shadow: 0 0 0 .2rem rgba(0,105,135,.15); background: #fff; }
+.operator-field label { color: #334155; font-size: .92rem; }
+.operator-actions { padding-top: 1rem; border-top: 1px solid #e2e8f0; margin-top: 1rem; }
+.operator-actions .btn-save { background: linear-gradient(135deg, #006987 0%, #013947 100%); border-radius: 12px; }
+.permissions-panel { border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }

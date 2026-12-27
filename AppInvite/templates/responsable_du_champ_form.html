@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - EPBOMI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}">
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/responsable_du_champ_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+<div class="row justify-content-center">
+<div class="col-12 col-xl-10">
+<div class="card shadow pres-card">
+    <div class="card-header pres-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h3 class="mb-1 fw-bold"><i class="fas fa-people-group me-2"></i>Fiche des Responsables du champ de mission</h3>
+                <small class="opacity-75">Église locale, zone et région d&rsquo;activité missionnaire</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="pres-badge"><i class="fas fa-id-card me-1"></i>Fiche responsables</span>
+                <a href="{% url 'responsable_du_champ_list' %}" class="btn btn-sm btn-light rounded-pill">
+                    <i class="fas fa-arrow-left me-1"></i> Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body pres-body">
+<form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- ============ DÉSIGNATION ============ -->
+    <div class="fiche-card">
+        <div class="section-title-row">
+            <div class="section-icon"><i class="fas fa-tag"></i></div>
+            <h4>{{ form.designation.label }}{% if form.designation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</h4>
+        </div>
+        <div class="designation-box">
+            {{ form.designation }}
+            {% for e in form.designation.errors %}<div class="invalid-feedback d-block text-danger">{{ e }}</div>{% endfor %}
+        </div>
+    </div>
+
+    <!-- ============ I. ÉGLISE LOCALE ============ -->
+    <div class="fiche-card s1">
+        <div class="section-title-row s1">
+            <div class="section-badge s1">I</div>
+            <h4>Église Locale</h4>
+        </div>
+
+        <div class="field-row">
+            <label>Pasteur</label>
+            <div class="field-wrap">
+                {{ form.nom_pasteur }}
+                {% for e in form.nom_pasteur.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Contact 1</label>
+            <div class="field-wrap">
+                {{ form.contact_pst1 }}
+                {% for e in form.contact_pst1.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Contact 2</label>
+            <div class="field-wrap">{{ form.contact_pst2 }}</div>
+        </div>
+        <div class="field-row">
+            <label>Émail</label>
+            <div class="field-wrap">
+                {{ form.email }}
+                {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row mb-0">
+            <label>BP</label>
+            <div class="field-wrap">{{ form.bp }}</div>
+        </div>
+    </div>
+
+    <!-- ============ II. ZONE D'ACTIVITÉ MISSIONNAIRE ============ -->
+    <div class="fiche-card s2">
+        <div class="section-title-row s2">
+            <div class="section-badge s2">II</div>
+            <h4>Zone d'activité missionnaire</h4>
+        </div>
+
+        <div class="field-row">
+            <label>Zone</label>
+            <div class="field-wrap">
+                {{ form.zone_el }}
+                {% for e in form.zone_el.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Responsable</label>
+            <div class="field-wrap">
+                {{ form.respo_zone }}
+                {% for e in form.respo_zone.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Contact</label>
+            <div class="field-wrap">{{ form.contact_zonal }}</div>
+        </div>
+        <div class="field-row">
+            <label>Émail</label>
+            <div class="field-wrap">{{ form.email_zonal }}</div>
+        </div>
+        <div class="field-row mb-0">
+            <label>BP</label>
+            <div class="field-wrap">{{ form.bp_zone }}</div>
+        </div>
+    </div>
+
+    <!-- ============ III. RÉGION D'ACTIVITÉ MISSIONNAIRE ============ -->
+    <div class="fiche-card s3">
+        <div class="section-title-row s3">
+            <div class="section-badge s3">III</div>
+            <h4>Région d'activité missionnaire</h4>
+        </div>
+
+        <div class="field-row">
+            <label>Région</label>
+            <div class="field-wrap">
+                {{ form.region_miss }}
+                {% for e in form.region_miss.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Responsable</label>
+            <div class="field-wrap">
+                {{ form.respo_region }}
+                {% for e in form.respo_region.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <label>Contact</label>
+            <div class="field-wrap">{{ form.contact_regional }}</div>
+        </div>
+        <div class="field-row">
+            <label>Email</label>
+            <div class="field-wrap">{{ form.email_region }}</div>
+        </div>
+        <div class="field-row mb-0">
+            <label>BP</label>
+            <div class="field-wrap">{{ form.bp_region }}</div>
+        </div>
+    </div>
+
+    <div class="actions-bar">
+        <a href="{% url 'responsable_du_champ_list' %}" class="btn btn-cancel"><i class="fas fa-arrow-left me-1"></i> Retour à la liste</a>
+        {% if readonly %}
+            {% if edit_url and object_pk %}
+            <a href="{% url edit_url object_pk %}" class="btn btn-save"><i class="fas fa-pen me-1"></i> Modifier</a>
+            {% endif %}
+        {% else %}
+            <button type="submit" class="btn btn-save"><i class="fas fa-check me-1"></i> Enregistrer</button>
+        {% endif %}
+    </div>
+</form>
+    </div>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

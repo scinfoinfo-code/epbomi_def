@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-door-open me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Une salle déjà accordée sur le créneau demandé ne peut pas être réservée.</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-door-open me-1"></i>Réservation de salle</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" enctype="multipart/form-data" id="form-reservation" novalidate
+                          data-url-dispo="{% url 'reservation_salle_disponibilite' %}" data-pk="{{ reservation.pk|default:'' }}">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ---------- Demande ---------- #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user"></i></div>
+                                <h5 class="section-title">Demande</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : demandeur #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.demandeur.id_for_label }}" class="form-label fw-semibold">{{ form.demandeur.label }}{% if form.demandeur.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.demandeur|add_class:"form-control" }}
+                                        {% if form.demandeur.help_text %}<div class="form-text small text-muted">{{ form.demandeur.help_text }}</div>{% endif %}
+                                        {% for error in form.demandeur.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : date_reservation #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_reservation.id_for_label }}" class="form-label fw-semibold">{{ form.date_reservation.label }}{% if form.date_reservation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_reservation|add_class:"form-control" }}
+                                        {% if form.date_reservation.help_text %}<div class="form-text small text-muted">{{ form.date_reservation.help_text }}</div>{% endif %}
+                                        {% for error in form.date_reservation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {# ---------- Salle et programme ---------- #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <h5 class="section-title">Salle et programme</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : salle #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.salle.id_for_label }}" class="form-label fw-semibold">{{ form.salle.label }}{% if form.salle.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.salle|add_class:"form-control" }}
+                                        {% if form.salle.help_text %}<div class="form-text small text-muted">{{ form.salle.help_text }}</div>{% endif %}
+                                        {% for error in form.salle.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : NatureProgramme #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.NatureProgramme.id_for_label }}" class="form-label fw-semibold">{{ form.NatureProgramme.label }}{% if form.NatureProgramme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.NatureProgramme|add_class:"form-control" }}
+                                        {% if form.NatureProgramme.help_text %}<div class="form-text small text-muted">{{ form.NatureProgramme.help_text }}</div>{% endif %}
+                                        {% for error in form.NatureProgramme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : choix de la climatisation du tarif #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.climatisation.id_for_label }}" class="form-label fw-semibold">{{ form.climatisation.label }}{% if form.climatisation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.climatisation|add_class:"form-control" }}
+                                        {% if form.climatisation.help_text %}<div class="form-text small text-muted">{{ form.climatisation.help_text }}</div>{% endif %}
+                                        {% for error in form.climatisation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : datedebut_programme #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.datedebut_programme.id_for_label }}" class="form-label fw-semibold">{{ form.datedebut_programme.label }}{% if form.datedebut_programme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.datedebut_programme|add_class:"form-control" }}
+                                        {% if form.datedebut_programme.help_text %}<div class="form-text small text-muted">{{ form.datedebut_programme.help_text }}</div>{% endif %}
+                                        {% for error in form.datedebut_programme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : datefin_programme #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.datefin_programme.id_for_label }}" class="form-label fw-semibold">{{ form.datefin_programme.label }}{% if form.datefin_programme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.datefin_programme|add_class:"form-control" }}
+                                        {% if form.datefin_programme.help_text %}<div class="form-text small text-muted">{{ form.datefin_programme.help_text }}</div>{% endif %}
+                                        {% for error in form.datefin_programme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="resa-dispo" class="resa-dispo alert" role="status" aria-live="polite"></div>
+                        </div>
+
+                        {# ---------- Options ---------- #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-puzzle-piece"></i></div>
+                                <h5 class="section-title">Options de location</h5>
+                                {% if peut_voir_options %}<a href="{% url 'option_location_list' %}" class="btn btn-sm btn-outline-primary ms-auto"><i class="fas fa-cog me-1"></i>Gérer les options</a>{% endif %}
+                            </div>
+                            <p class="form-text">Prix modifiable pour cette réservation ; facturation selon les jours calendaires inclus (<span id="resa-jours-options">1</span> jour(s)).</p>
+                            {% if form.options_affichees %}
+                            <div class="row g-3">
+                                {% for ligne in form.options_affichees %}
+                                <div class="col-12 col-md-6">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="form-check mb-2">
+                                            {{ ligne.selection }}
+                                            <label class="form-check-label fw-semibold" for="{{ ligne.selection.id_for_label }}">{{ ligne.option.libelle }}</label>
+                                        </div>
+                                        <label class="form-label small" for="{{ ligne.prix.id_for_label }}">{{ ligne.prix.label }}</label>
+                                        {{ ligne.prix }}
+                                        {% for error in ligne.selection.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                        {% for error in ligne.prix.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="alert alert-info mb-0">Aucune option n’est configurée pour cette église. {% if peut_voir_options %}Ajoutez-en depuis « Gérer les options ».{% endif %}</div>
+                            {% endif %}
+                        </div>
+
+                        {# ---------- Finances ---------- #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-coins"></i></div>
+                                <h5 class="section-title">Finances (FCFA)</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : prix_jour #}
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.prix_jour.id_for_label }}" class="form-label fw-semibold">{{ form.prix_jour.label }}</label>
+                                        {{ form.prix_jour|add_class:"form-control" }}
+                                        {{ form.prix_jour_modifie }}
+                                        <div class="form-text small text-muted">{{ form.prix_jour.help_text }}</div>
+                                        {% for error in form.prix_jour.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : heures_totales #}
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.heures_totales.id_for_label }}" class="form-label fw-semibold">{{ form.heures_totales.label }}</label>
+                                        {{ form.heures_totales|add_class:"form-control" }}
+                                        {% for error in form.heures_totales.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                        <div class="form-text small text-muted" id="aide-heures">{{ form.heures_totales.help_text }}</div>
+                                    </div>
+                                </div>
+
+                                {# Champ : MontantSalle #}
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.MontantSalle.id_for_label }}" class="form-label fw-semibold">{{ form.MontantSalle.label }}</label>
+                                        {{ form.MontantSalle|add_class:"form-control" }}
+                                        {{ form.montant_salle_modifie }}
+                                        <div class="form-text small text-muted">{{ form.MontantSalle.help_text }}</div>
+                                        {% for error in form.MontantSalle.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.montant_total.id_for_label }}" class="form-label fw-semibold">{{ form.montant_total.label }}</label>
+                                        {{ form.montant_total|add_class:"form-control" }}
+                                        <div class="form-text small text-muted">Montant de la salle + options sélectionnées.</div>
+                                    </div>
+                                </div>
+                                {# Champ : AvanceVerse #}
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.AvanceVerse.id_for_label }}" class="form-label fw-semibold">{{ form.AvanceVerse.label }}{% if form.AvanceVerse.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.AvanceVerse|add_class:"form-control" }}
+                                        {% if form.AvanceVerse.help_text %}<div class="form-text small text-muted">{{ form.AvanceVerse.help_text }}</div>{% endif %}
+                                        {% for error in form.AvanceVerse.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                               
+                                <div class="col-12 col-md-4 d-flex align-items-end">
+                                    <div>
+                                        <span class="resa-form-note">Reste à payer :</span>
+                                        <span class="resa-reste" id="resa-reste">0</span> <span class="resa-form-note">FCFA</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ---------- Pièces ---------- #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-paperclip"></i></div>
+                                <h5 class="section-title">Justificatif et observation</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : piece_justificative #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.piece_justificative.id_for_label }}" class="form-label fw-semibold">{{ form.piece_justificative.label }}</label>
+                                        {{ form.piece_justificative|add_class:"form-control" }}
+                                        {% for error in form.piece_justificative.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : observation #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.observation.id_for_label }}" class="form-label fw-semibold">{{ form.observation.label }}</label>
+                                        {{ form.observation|add_class:"form-control" }}
+                                        {% for error in form.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ---------- Statut de la demande (en bas du formulaire) ---------- #}
+                        {% if form.StatusDemande %}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-flag"></i></div>
+                                <h5 class="section-title">Statut de la demande</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : StatusDemande (« En attente » imposé et non modifiable à la création) #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.StatusDemande.id_for_label }}" class="form-label fw-semibold">{{ form.StatusDemande.label }}</label>
+                                        {{ form.StatusDemande|add_class:"form-control" }}
+                                        {% if form.StatusDemande.help_text %}<div class="form-text small text-muted">{{ form.StatusDemande.help_text }}</div>{% endif %}
+                                        {% for error in form.StatusDemande.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="pres-actions">
+                            <a href="{% if reservation %}{% url 'reservation_salle_detail' reservation.pk %}{% else %}{% url 'reservation_salle_list' %}{% endif %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-times me-1"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-pres-primary px-4">
+                                <i class="fas fa-save me-1"></i>Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% include 'includes/montant_js.html' %}
+{{ form.tarifs|json_script:"tarifs-data" }}
+{{ form.options_json|json_script:"options-data" }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('form-reservation');
+    if (!form) return;
+
+    var tarifs = JSON.parse(document.getElementById('tarifs-data').textContent || '[]');
+    var optionsData = JSON.parse(document.getElementById('options-data').textContent || '[]');
+    var salle = document.getElementById('id_salle');
+    var nature = document.getElementById('id_NatureProgramme');
+    var debut = document.getElementById('id_datedebut_programme');
+    var fin = document.getElementById('id_datefin_programme');
+    var statut = document.getElementById('id_StatusDemande');
+    var champClimatisation = document.getElementById('id_climatisation');
+    var champPrix = document.getElementById('id_prix_jour');
+    var champPrixJourModifie = document.getElementById('id_prix_jour_modifie');
+    var champHeures = document.getElementById('id_heures_totales');
+    var champMontant = document.getElementById('id_montant_total');
+    var champMontantSalle = document.getElementById('id_MontantSalle');
+    var champMontantSalleModifie = document.getElementById('id_montant_salle_modifie');
+
+    function grouper(n) { return Math.round(n * 100) / 100; }
+    function afficher(n) {
+        var arrondi = grouper(n);
+        var txt = (Number.isInteger(arrondi) ? arrondi.toFixed(0) : arrondi.toFixed(2).replace('.', ','));
+        var morceaux = txt.split(',');
+        morceaux[0] = morceaux[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+        return morceaux.join(',');
+    }
+    function nombre(id) {
+        var el = document.getElementById(id);
+        var v = el ? String(el.value).replace(/\s/g, '').replace(',', '.') : '';
+        var n = parseFloat(v);
+        return isNaN(n) ? 0 : n;
+    }
+    function tarifChoisi() {
+        if (!salle || !nature || !champClimatisation) return null;
+        var s = salle.value.trim().toLowerCase(), n = nature.value.trim().toLowerCase();
+        for (var i = 0; i < tarifs.length; i++) {
+            if (tarifs[i].salle.toLowerCase() === s
+                && tarifs[i].nature.toLowerCase() === n
+                && tarifs[i].climatisation === champClimatisation.value) return tarifs[i];
+        }
+        return null;
+    }
+
+    // ---- Nature : seules les natures qui ont un prix pour la salle choisie ----
+    function remplirNatures() {
+        if (!salle || !nature) return;
+        var courante = nature.value;
+        var s = salle.value.trim().toLowerCase();
+        var natures = [];
+        tarifs.forEach(function (t) {
+            if ((!s || t.salle.toLowerCase() === s) && natures.indexOf(t.nature) === -1) natures.push(t.nature);
+        });
+        nature.innerHTML = '';
+        var vide = document.createElement('option');
+        vide.value = ''; vide.textContent = 'Choisir la nature du programme...';
+        nature.appendChild(vide);
+        natures.forEach(function (n) {
+            var o = document.createElement('option');
+            o.value = n; o.textContent = n;
+            if (n === courante) o.selected = true;
+            nature.appendChild(o);
+        });
+        if (natures.length === 1 && !nature.value) nature.value = natures[0];
+        if (window.jQuery && jQuery.fn.select2
+            && jQuery(nature).hasClass('select2-hidden-accessible')) {
+            jQuery(nature).trigger('change.select2');
+        }
+    }
+
+    // ---- Climatisation : seules les variantes tarifées pour la salle et la nature choisies ----
+    function remplirClimatisations() {
+        if (!salle || !nature || !champClimatisation) return;
+        var courante = champClimatisation.value;
+        var s = salle.value.trim().toLowerCase();
+        var n = nature.value.trim().toLowerCase();
+        var climatisations = [];
+        tarifs.forEach(function (t) {
+            if (t.salle.toLowerCase() === s && (!n || t.nature.toLowerCase() === n)
+                && !climatisations.some(function (c) { return c.value === t.climatisation; })) {
+                climatisations.push({
+                    value: t.climatisation,
+                    label: t.climatisation_label
+                });
+            }
+        });
+        champClimatisation.innerHTML = '';
+        var vide = document.createElement('option');
+        vide.value = ''; vide.textContent = 'Choisir la climatisation...';
+        champClimatisation.appendChild(vide);
+        climatisations.forEach(function (climatisation) {
+            var option = document.createElement('option');
+            option.value = climatisation.value; option.textContent = climatisation.label;
+            if (climatisation.value === courante) option.selected = true;
+            champClimatisation.appendChild(option);
+        });
+        if (climatisations.length === 1 && !champClimatisation.value && n) {
+            champClimatisation.value = climatisations[0].value;
+        }
+        if (window.jQuery && jQuery.fn.select2
+            && jQuery(champClimatisation).hasClass('select2-hidden-accessible')) {
+            jQuery(champClimatisation).trigger('change.select2');
+        }
+    }
+
+    // ---- Prix journalier, jours facturés, montant total et reste à payer ----
+    // (affichage ; le calcul définitif est refait par le serveur)
+    function heures() {
+        if (!debut || !fin || !debut.value || !fin.value) return 0;
+        var ms = new Date(fin.value) - new Date(debut.value);
+        return ms > 0 ? grouper(ms / 3600000) : 0;
+    }
+    var montant = 0;
+    var prixJourManuel = champPrixJourModifie
+        && ['true', '1', 'on'].indexOf(champPrixJourModifie.value.toLowerCase()) !== -1;
+    var montantSalleManuel = champMontantSalleModifie
+        && ['true', '1', 'on'].indexOf(champMontantSalleModifie.value.toLowerCase()) !== -1;
+    if (champPrix) {
+        champPrix.addEventListener('input', function () {
+            prixJourManuel = true;
+            if (champPrixJourModifie) champPrixJourModifie.value = 'true';
+            montantSalleManuel = false;
+            if (champMontantSalleModifie) champMontantSalleModifie.value = 'false';
+            majCalculs();
+        });
+    }
+    if (champMontantSalle) {
+        champMontantSalle.addEventListener('input', function () {
+            montantSalleManuel = true;
+            if (champMontantSalleModifie) champMontantSalleModifie.value = 'true';
+            majCalculs();
+        });
+    }
+    function joursCalendaires() {
+        if (!debut || !fin || !debut.value || !fin.value) return 1;
+        var a = new Date(debut.value), b = new Date(fin.value);
+        if (isNaN(a.getTime()) || isNaN(b.getTime()) || b < a) return 1;
+        var premier = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+        var dernier = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+        return Math.max(1, Math.round((dernier - premier) / 86400000) + 1);
+    }
+    function majCalculs() {
+        var t = tarifChoisi();
+        var prixBase = t ? parseFloat(t.prix_jour) : 0;
+        var prix = prixJourManuel && champPrix ? nombre('id_prix_jour') : prixBase;
+        var jours = joursCalendaires();
+        var montantCalcule = grouper(prix * jours);
+        if (champPrix && !prixJourManuel) champPrix.value = t ? afficher(prixBase) : '';
+        if (champHeures) champHeures.value = heures() ? afficher(heures()) : '';
+        if (champMontantSalle && !montantSalleManuel) {
+            champMontantSalle.value = t && jours ? afficher(montantCalcule) : '';
+        }
+        var montantSalle = champMontantSalle ? nombre('id_MontantSalle') : montantCalcule;
+        var totalOptions = 0;
+        optionsData.forEach(function (option) {
+            var selection = document.getElementById('id_selection_option_' + option.id);
+            var prixOption = document.getElementById('id_prix_option_' + option.id);
+            if (selection && selection.checked && prixOption) {
+                totalOptions += nombre('id_prix_option_' + option.id) * jours;
+            }
+        });
+        montant = grouper(montantSalle + totalOptions);
+        if (champMontant) champMontant.value = afficher(montant);
+        var compteurJours = document.getElementById('resa-jours-options');
+        if (compteurJours) compteurJours.textContent = jours;
+        var paye = Math.max(nombre('id_TotalPaye'), nombre('id_AvanceVerse'));
+        document.getElementById('resa-reste').textContent = afficher(Math.max(montant - paye, 0));
+    }
+    ['id_AvanceVerse', 'id_TotalPaye'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', majCalculs);
+    });
+
+    // ---- Salle disponible ? Contrôle instantané (le serveur recontrôle toujours à l'enregistrement) ----
+    var boite = document.getElementById('resa-dispo');
+    var minuteur = null;
+
+    function verifier() {
+        var t = tarifChoisi();
+        if (!t || !debut || !fin || !debut.value || !fin.value) {
+            boite.className = 'resa-dispo alert'; return;
+        }
+        // Refusée / Reportée : la salle n'est pas réclamée, aucun contrôle.
+        if (statut && (statut.value === 'Refusée' || statut.value === 'Annulée' || statut.value === 'Reportée')) {
+            boite.className = 'resa-dispo alert'; return;
+        }
+        var params = new URLSearchParams({
+            base: t.id, debut: debut.value, fin: fin.value, pk: form.dataset.pk || ''
+        });
+        fetch(form.dataset.urlDispo + '?' + params.toString(), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d.verifiable) { boite.className = 'resa-dispo alert'; return; }
+                boite.textContent = (d.disponible ? '✔ ' : '✖ ') + d.message;
+                boite.className = 'resa-dispo visible alert ' + (d.disponible ? 'alert-success' : 'alert-danger');
+            })
+            .catch(function () { boite.className = 'resa-dispo alert'; });
+    }
+    function planifier() { clearTimeout(minuteur); minuteur = setTimeout(verifier, 350); }
+
+    // Select2 (appliqué à tous les <select> par base.html) ne déclenche que des évènements
+    // jQuery : un simple addEventListener('change') ne réagit donc jamais quand on choisit
+    // une valeur dans la liste. On écoute le « change » natif ET celui de jQuery/Select2.
+    function ecouter(el, fonction) {
+        if (!el) return;
+        el.addEventListener('change', fonction);
+        if (window.jQuery) { jQuery(el).on('change select2:select select2:clear', fonction); }
+    }
+    ecouter(salle, function () {
+        prixJourManuel = false;
+        if (champPrixJourModifie) champPrixJourModifie.value = 'false';
+        montantSalleManuel = false;
+        if (champMontantSalleModifie) champMontantSalleModifie.value = 'false';
+        remplirNatures(); remplirClimatisations(); majCalculs(); planifier();
+    });
+    ecouter(nature, function () {
+        prixJourManuel = false;
+        if (champPrixJourModifie) champPrixJourModifie.value = 'false';
+        montantSalleManuel = false;
+        if (champMontantSalleModifie) champMontantSalleModifie.value = 'false';
+        remplirClimatisations(); majCalculs(); planifier();
+    });
+    ecouter(champClimatisation, function () {
+        prixJourManuel = false;
+        if (champPrixJourModifie) champPrixJourModifie.value = 'false';
+        montantSalleManuel = false;
+        if (champMontantSalleModifie) champMontantSalleModifie.value = 'false';
+        majCalculs(); planifier();
+    });
+    optionsData.forEach(function (option) {
+        ['id_selection_option_' + option.id, 'id_prix_option_' + option.id].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('input', majCalculs);
+            if (el) el.addEventListener('change', majCalculs);
+        });
+    });
+    [debut, fin, statut].forEach(function (el) {
+        if (el) {
+            el.addEventListener('input', function () { majCalculs(); planifier(); });
+            el.addEventListener('change', function () { majCalculs(); planifier(); });
+        }
+    });
+    remplirNatures();
+    remplirClimatisations();
+    majCalculs();
+    verifier();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+/* Adaptation des listes et formulaires à toutes les tailles d'écran.
+   Uniquement à l'écran : l'impression n'est pas modifiée. */
+@media screen {
+  *, *::before, *::after { box-sizing: border-box; }
+  img { max-width: 100%; }
+  .page-wrapper, .main-content, .card, .card-body, .row > * { min-width: 0; }
+
+  /* Zones de saisie : jamais plus larges que leur colonne */
+  input:not([type=checkbox]):not([type=radio]), select, textarea,
+  .select2-container { max-width: 100% !important; }
+  .pres-card form[method="post" i] { width: 100%; min-width: 0; max-width: var(--form-largeur, 1100px); }
+
+  /* Listes : les colonnes gardent leur forme, le tableau défile */
+  .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* En-têtes, filtres, boutons et pagination passent à la ligne */
+  .card-header, .filter-row, .filter-actions, .pres-actions, .actions-bar,
+  .pagination, .nav-pills { flex-wrap: wrap; }
+}
+
+/* Petit portable et tablette : les champs se réorganisent sans s'écraser */
+@media screen and (max-width: 1280px) {
+  .pres-card form[method="post" i] .row > [class*="col-"]:not([class*="-12"]):not(.col-auto) {
+    flex: 1 1 260px; width: auto; max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .filter-row > .filter-group { flex: 1 1 200px; min-width: 0; }
+  .filter-group input, .filter-group select { width: 100%; }
+  /* Tableaux sans conteneur défilant */
+  .main-content table:not(.table-responsive table), body > * table:not(.table-responsive table) {
+    display: block; max-width: 100%; overflow-x: auto;
+  }
+}
+
+/* Téléphone : un champ par ligne */
+@media screen and (max-width: 640px) {
+  .main-content { padding: 10px !important; }
+  .row > [class*="col-md-"], .row > [class*="col-lg-"], .row > [class*="col-sm-"],
+  .pres-card form[method="post" i] .row > [class*="col-"]:not(.col-auto) {
+    flex: 0 0 100%; width: 100%; max-width: 100%;
+  }
+  /* 16px : évite le zoom automatique sur iPhone */
+  input, select, textarea, .form-control, .form-select { font-size: 16px !important; }
+  .filter-row > .filter-group, .filter-actions { flex: 1 1 100%; }
+}
+
+/* Champ caché du calendrier : reste à 1px dans son champ (sinon il élargit la page) */
+:has(> input.date-picker-hidden) { position: relative; }
+input[type="date"].date-picker-hidden {
+  width: 1px !important; min-width: 0 !important; height: 1px !important;
+  left: 0; bottom: 0; padding: 0; margin: 0;
+}
+
+/* Rangées de boutons des en-têtes : retour à la ligne au lieu de déborder */
+.card-header .d-flex:not(.flex-column) { flex-wrap: wrap; min-width: 0; }

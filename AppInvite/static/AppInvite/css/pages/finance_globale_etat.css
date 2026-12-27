@@ -1,0 +1,57 @@
+/* Styles de la page « finance_globale_etat.html » */
+
+:root { --bleu:#013947; --bleu2:#006987; --gris:#e8eef1; --texte:#1f2937; --vert:#166534; --rouge:#b91c1c; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--texte); background:#eef2f5; margin:0; padding:20px; }
+.barre { max-width:210mm; margin:0 auto 14px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.barre a, .barre button { border:0; border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; color:#fff; background:var(--bleu2); }
+.barre .sec { background:#6b7280; }
+.page { max-width:210mm; margin:0 auto; background:#fff; padding:14mm 14mm 12mm; box-shadow:0 4px 18px rgba(0,0,0,.12); }
+.titre { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid var(--bleu); padding-bottom:10px; margin-bottom:14px; }
+.titre .marque { display:flex; align-items:center; gap:14px; }
+.titre .logo { height:68px; width:auto; display:block; }
+.titre h1 { margin:0; font-size:20px; color:var(--bleu); }
+.titre .eglise { margin-top:4px; font-size:13px; color:#4b5563; }
+.numero { text-align:right; font-size:13px; }
+.numero strong { display:block; font-size:18px; color:var(--bleu2); }
+.filtres { font-size:12px; color:#4b5563; margin:0 0 12px; }
+.filtres span { display:inline-block; margin-right:14px; font-weight:600; }
+.totaux { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.case { border:1px solid #cfd8dc; border-top:4px solid var(--bleu2); border-radius:6px; padding:9px 10px; text-align:center; background:#fafcfd; }
+.case small { display:block; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.3px; }
+.case strong { display:block; font-size:18px; margin-top:4px; white-space:nowrap; }
+.case em { display:block; font-size:10px; color:#6b7280; font-style:normal; margin-top:2px; }
+.case.ent { border-top-color:var(--vert); } .case.ent strong { color:var(--vert); }
+.case.dep { border-top-color:var(--rouge); } .case.dep strong { color:var(--rouge); }
+.case.sol strong { color:var(--bleu2); }
+.case.glo { border-top-color:var(--bleu); background:var(--gris); } .case.glo strong { color:var(--bleu); }
+.neg { color:var(--rouge) !important; }
+h2 { font-size:14px; color:var(--bleu); margin:18px 0 8px; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { background:var(--bleu); color:#fff; padding:7px 6px; text-align:left; border:1px solid var(--bleu); }
+td { padding:6px; border:1px solid #cfd8dc; }
+tbody tr:nth-child(even) td { background:#f7fafb; }
+.d { text-align:right; white-space:nowrap; }
+tfoot td { background:var(--gris); font-weight:700; }
+.v { color:var(--vert); } .r { color:var(--rouge); }
+.signatures { display:flex; justify-content:space-between; gap:30px; margin-top:46px; font-size:13px; }
+.signatures div { flex:1; text-align:center; border-top:1px solid #6b7280; padding-top:6px; }
+.pied { margin-top:22px; font-size:11px; color:#6b7280; text-align:center; }
+@media print {
+    body { background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .barre { display:none; }
+    .page { box-shadow:none; margin:0; max-width:none; padding:0; }
+    @page { size: A4; margin: 12mm; }
+    thead { display: table-header-group; } tr { page-break-inside: avoid; }
+    .totaux { page-break-inside: avoid; }
+}
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.ex-text-align-1 {
+    text-align: center;
+    color: #6b7280;
+    padding: 14px;
+}
+.ex-width-70px {
+    width: 70px;
+}

@@ -1,0 +1,35 @@
+/* Module Inventaires : tableau des lignes, fiche de consultation, couleurs des écarts. */
+
+.inv-section-title { font-size: 1.05rem; font-weight: 700; color: #006987; margin-bottom: .85rem; }
+
+/* Tableau des lignes (formulaire et fiche) */
+.inv-table th, .inv-table td { vertical-align: middle; white-space: nowrap; }
+.inv-table td:first-child { white-space: normal; min-width: 180px; }
+.inv-table .form-control, .inv-table .form-select { padding: .25rem .5rem; font-size: .9rem; }
+
+/* Écart : négatif = manquant (rouge), positif = excédent (vert), nul = neutre */
+.inv-neg { color: #b91c1c; }
+.inv-pos { color: #15803d; }
+.inv-nul { color: #6b7280; }
+
+/* Fiche de consultation */
+.inv-item { min-width: 0; }
+.inv-label { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #4b5563; font-weight: 600; }
+.inv-value { margin: 0; font-size: 1rem; }
+.inv-texte { white-space: pre-line; }
+.inv-fiche-entete { display: none; text-align: center; margin-bottom: 12px; }
+.inv-fiche-entete .eglise { font-size: 1.2rem; font-weight: 700; }
+.inv-signature { display: none; justify-content: space-between; margin-top: 48px; }
+.inv-signature div { width: 40%; text-align: center; border-top: 1px solid #000; padding-top: 6px; }
+
+@media print {
+    .sidebar, .topbar, .app-footer, .sidebar-backdrop, .no-print, .messages-container { display: none !important; }
+    .pres-card { box-shadow: none !important; border: none !important; }
+    .pres-header { display: none !important; }
+    .pres-body { padding: 10px 0 0 !important; }
+    .section-card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
+    .inv-fiche-entete { display: block; }
+    .inv-signature { display: flex; }
+    .inv-neg, .inv-pos, .inv-nul { color: #000 !important; }
+    .inv-table { font-size: 11px; }
+}

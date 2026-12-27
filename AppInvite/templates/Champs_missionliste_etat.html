@@ -1,0 +1,77 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/Champs_missionliste_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        {% if avec_periode %}
+        <form class="periode" method="get" action="{{ url_etat }}">
+            <div><label for="date_debut">Période du</label><input id="date_debut" type="text" name="date_debut" value="{{ periode.date_debut }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="date_fin">au</label><input id="date_fin" type="text" name="date_fin" value="{{ periode.date_fin }}" placeholder="JJ/MM/AAAA"></div>
+            {% for nom, valeur in champs_filtres.items %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+            <button type="submit">Appliquer la période</button>
+        </form>
+        {% endif %}
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{{ url_retour }}{% if query_string %}?{{ query_string }}{% endif %}">Retour à la liste</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>{{ titre }}</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+            <div class="numero"></strong>Imprimé le {% now "d/m/Y à H:i" %}</div>
+        </div>
+
+        {% if filtres_txt %}
+        <div class="filtres">{% for f in filtres_txt %}<span>{{ f }}</span>{% endfor %}</div>
+        {% endif %}
+
+        <div class="totaux">
+            {% for libelle, valeur in cartes %}
+            <div class="case"><small>{{ libelle }}</small><strong>{{ valeur }}</strong></div>
+            {% endfor %}
+        </div>
+
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-34px">N°</th>
+                    {% for libelle, largeur in colonnes %}
+                    <th{% if largeur %} class="lg-{{ largeur }}"{% endif %}>{{ libelle }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <td class="c">{{ forloop.counter }}</td>
+                    {% for texte, classe in ligne %}<td{% if classe %} class="{{ classe }}"{% endif %}>{{ texte }}</td>{% endfor %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="{{ nb_colonnes }}" class="c ex-padding-1">Aucun enregistrement pour ces critères.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if lignes %}
+            <tfoot><tr><td colspan="{{ nb_colonnes }}">TOTAL : {{ total }} enregistrement{{ total|pluralize }}</td></tr></tfoot>
+            {% endif %}
+        </table>
+
+        <div class="signatures">
+            {% for s in signatures %}<div>{{ s }}</div>{% endfor %}
+        </div>
+        <div class="pied">EPBOMI — {{ eglise_nom_affiche }} — {{ numero_etat }} — imprimé par {{ imprime_par }}</div>
+    </div>
+</body>
+</html>

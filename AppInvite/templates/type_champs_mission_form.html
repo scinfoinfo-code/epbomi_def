@@ -1,0 +1,33 @@
+{% extends 'mission_hierarchy_base.html' %}
+{# TypeChampsMission : un bloc <div> par propriété de la classe #}
+{% block champs %}
+            {# Champ : lib_type_champ #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.lib_type_champ.id_for_label }}" class="form-label fw-semibold">{{ form.lib_type_champ.label }}{% if form.lib_type_champ.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.lib_type_champ }}
+                    {% if form.lib_type_champ.help_text %}<div class="form-text small text-muted">{{ form.lib_type_champ.help_text }}</div>{% endif %}
+                    {% for error in form.lib_type_champ.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ResponsableTypeChamp #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ResponsableTypeChamp.id_for_label }}" class="form-label fw-semibold">{{ form.ResponsableTypeChamp.label }}{% if form.ResponsableTypeChamp.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ResponsableTypeChamp }}
+                    {% if form.ResponsableTypeChamp.help_text %}<div class="form-text small text-muted">{{ form.ResponsableTypeChamp.help_text }}</div>{% endif %}
+                    {% for error in form.ResponsableTypeChamp.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ContactResponsableTypeChamps #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ContactResponsableTypeChamps.id_for_label }}" class="form-label fw-semibold">{{ form.ContactResponsableTypeChamps.label }}{% if form.ContactResponsableTypeChamps.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ContactResponsableTypeChamps }}
+                    {% if form.ContactResponsableTypeChamps.help_text %}<div class="form-text small text-muted">{{ form.ContactResponsableTypeChamps.help_text }}</div>{% endif %}
+                    {% for error in form.ContactResponsableTypeChamps.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+{% endblock %}

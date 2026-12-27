@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ meta.titre_pluriel }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/inventaire.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0"><i class="fas {{ meta.icone }} me-2"></i>{{ meta.titre_pluriel }}</h3>
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center ex-width-1">
+                            <span class="fs-4 fw-bold">{{ inventaires.paginator.count }}</span>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'materiel_list' %}" class="btn btn-light btn-sm"><i class="fas fa-toolbox me-1"></i>Matériel</a>
+                            {% if type_slug != 'base' %}<a href="{% url 'inventaire_list' 'base' %}" class="btn btn-light btn-sm"><i class="fas fa-boxes-stacked me-1"></i>Stock de référence</a>{% endif %}
+                            {% if type_slug != 'avant' %}<a href="{% url 'inventaire_list' 'avant' %}" class="btn btn-light btn-sm"><i class="fas fa-clipboard-check me-1"></i>Avant activité</a>{% endif %}
+                            {% if type_slug != 'apres' %}<a href="{% url 'inventaire_list' 'apres' %}" class="btn btn-light btn-sm"><i class="fas fa-clipboard-list me-1"></i>Après activité</a>{% endif %}
+                            {% if peut_creer %}
+                            <a href="{% url 'inventaire_create' type_slug %}" class="btn btn-add btn-sm"><i class="fas fa-plus me-1"></i>{{ meta.bouton }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <small class="opacity-75 d-block mt-2">{{ meta.aide }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search }}" placeholder="Libellé, responsable{% if type_slug != 'base' %} ou événement{% endif %}" autocomplete="off">
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter"><i class="fas fa-search me-1"></i>Filtrer</button>
+                                    <a href="{% url 'inventaire_list' type_slug %}" class="btn btn-reset"><i class="fas fa-undo me-1"></i>Réinitialiser</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% if inventaires %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-list-header">
+                                <tr>
+                                    <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                                    <th>Date</th>
+                                    <th>Libellé</th>
+                                    {% if type_slug != 'base' %}<th>Événement</th>{% endif %}
+                                    <th>Responsable</th>
+                                    <th class="text-end">Lignes</th>
+                                    <th class="text-end">Total constaté</th>
+                                    {% if type_slug == 'apres' %}<th class="text-end">Écart total (après - avant)</th><th class="text-end">Lignes en écart</th>{% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in inventaires %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'inventaire_etat' type_slug inv.pk %}" target="_blank" class="btn btn-outline-secondary" title="État imprimable"><i class="fas fa-print"></i></a>
+                                            <a href="{% url 'inventaire_detail' type_slug inv.pk %}" class="btn btn-outline-primary" title="Consulter"><i class="fas fa-eye"></i></a>
+                                            {% if peut_modifier %}<a href="{% url 'inventaire_update' type_slug inv.pk %}" class="btn btn-outline-warning" title="Modifier"><i class="fas fa-edit"></i></a>{% endif %}
+                                           
+                                        </div>
+                                    </td>
+                                    <td>{{ inv.date_inventaire|date:"d/m/Y" }}</td>
+                                    <td class="fw-semibold">{{ inv.libelle }}</td>
+                                    {% if type_slug != 'base' %}<td>{{ inv.evenement.date_programmeActivite|date:"d/m/Y" }} — {{ inv.evenement.nature_programmeActivite|default_if_none:"" }}</td>{% endif %}
+                                    <td>{{ inv.responsable }}</td>
+                                    <td class="text-end">{{ inv.nb_lignes }}</td>
+                                    <td class="text-end">{{ inv.total_constate }}</td>
+                                    {% if type_slug == 'apres' %}
+                                    <td class="text-end fw-bold {% if inv.ecart_total < 0 %}inv-neg{% elif inv.ecart_total > 0 %}inv-pos{% else %}inv-nul{% endif %}">{% if inv.ecart_total > 0 %}+{% endif %}{{ inv.ecart_total }}</td>
+                                    <td class="text-end">{{ inv.nb_ecarts }}</td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Aucun inventaire trouvé.{% if peut_creer %} Utilisez « {{ meta.bouton }} » pour commencer.{% endif %}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

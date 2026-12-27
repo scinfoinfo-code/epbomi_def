@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/enfant_protege_list.css' %}">{% endblock %}
+
+{% block title %}Liste des enfants protégés{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>Liste des enfants protégés
+                        </h3>
+                        <a href="{% url 'enfant_protege_create' %}" class="btn btn-add btn-sm">
+                            <i class="fas fa-plus me-1"></i>Ajouter un enfant protégé
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche générale</label>
+                                    <input id="search" type="text" name="search" value="{{ search|default_if_none:'' }}" placeholder="Nom, profession" />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="nom_prenoms_enfadop">Nom complet</label>
+                                    <input id="nom_prenoms_enfadop" type="text" name="nom_prenoms_enfadop" value="{{ nom_prenoms_enfadop|default_if_none:'' }}" placeholder="Nom de l'enfant" />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="sexe">Sexe</label>
+                                    <select id="sexe" name="sexe">
+                                        <option value="">Tous</option>
+                                        <option value="HOMME" {% if sexe == 'HOMME' %}selected{% endif %}>Homme</option>
+                                        <option value="FEMME" {% if sexe == 'FEMME' %}selected{% endif %}>Femme</option>
+                                    </select>
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="profession_enf">Profession</label>
+                                    <input id="profession_enf" type="text" name="profession_enf" value="{{ profession_enf|default_if_none:'' }}" placeholder="Profession" />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="vit_aveclafamille">Vit avec la famille</label>
+                                    <select id="vit_aveclafamille" name="vit_aveclafamille">
+                                        <option value="">Tous</option>
+                                        <option value="oui" {% if vit_aveclafamille == 'oui' %}selected{% endif %}>Oui</option>
+                                        <option value="non" {% if vit_aveclafamille == 'non' %}selected{% endif %}>Non</option>
+                                    </select>
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">Filtrer</button>
+                                    <a href="{% url 'enfant_protege_list' %}" class="btn btn-reset">Réinitialiser</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% if enfants_proteges %}
+        <div class="table-responsive">
+                <table class="table table-striped table-hover">
+            <thead class="table-list-header">
+                    <tr>
+                    <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                    <th><i class="fas fa-user me-1"></i>Nom complet</th>
+                    <th><i class="fas fa-calendar me-1"></i>Date de naissance</th>
+                    <th><i class="fas fa-birthday-cake me-1"></i>Âge</th>
+                    <th><i class="fas fa-venus-mars me-1"></i>Sexe</th>
+                    <th><i class="fas fa-briefcase me-1"></i>Profession</th>
+                    <th><i class="fas fa-home me-1"></i>Vit avec famille</th>
+                    <th><i class="fas fa-info-circle me-1"></i>Nom du pasteur</th>
+                    
+                </tr>
+            </thead>
+                <tbody>
+                {% for enfant_protege in enfants_proteges %}
+                    <tr>
+                        <td>
+                        <div class="d-flex gap-2" role="group">
+                            <a href="{% url 'enfant_protege_detail' enfant_protege.pk %}" class="btn btn-outline-info" title="Voir les détails" data-bs-toggle="tooltip"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'enfant_protege_update' enfant_protege.pk %}" class="btn btn-outline-warning" title="Modifier" data-bs-toggle="tooltip"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'enfant_protege_delete' enfant_protege.pk %}" class="btn btn-outline-danger" title="Supprimer" data-bs-toggle="tooltip"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                        <td>{{ enfant_protege.nom_prenoms_enfadop }}</td>
+                        <td>{{ enfant_protege.date_nais|date:'d/m/Y' }}</td>
+                        <td>{{ enfant_protege.age_enftleg }}</td>
+                        <td>{{ enfant_protege.sexe|default:"Aucun" }}</td>
+                        <td>{{ enfant_protege.profession_enf }}</td>
+                        <td>
+                            {% if enfant_protege.vit_aveclafamille %}
+                                <span class="ex-color-059669">Oui</span>
+                            {% else %}
+                                <span class="ex-color-dc2626">Non</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ enfant_protege.pasteur.nom_complet|default:"Non spécifié" }}</td>
+                        
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+            </div>
+                    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            Aucun enfant protégé n'a été enregistré pour le moment.
+            <a href="{% url 'enfant_protege_create' %}" class="alert-link">Créer le premier enfant protégé</a>.
+        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

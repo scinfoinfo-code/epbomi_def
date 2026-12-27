@@ -1,0 +1,75 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : {{ champ.nomduchamp }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/champs_mission_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>        
+        <a class="sec" href="{% url 'champs_mission_list' %}">Retour à la liste</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>Champ de mission : {{ champ.nomduchamp }}</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+           
+        </div>
+
+        {# ===== le champ de mission ===== #}
+        <div class="entete">
+            <div><span class="lib">Type de champ</span><span>{{ champ.typedechamp|default:"Aucun" }}</span></div>
+            <div><span class="lib">Nom du champ</span><span>{{ champ.nomduchamp|default:"Aucun" }}</span></div>
+            <div><span class="lib">Responsable du champ</span><span>{{ champ.ResponsableChamp|default:"Aucun" }}</span></div>
+            <div><span class="lib">Contact du responsable</span><span>{{ champ.ContactResponsableChamps|default:"Aucun" }}</span></div>
+        </div>
+
+        <h3 class="sous-titre">Stations, régions et zones</h3>
+        <table class="detail">
+            <thead>
+                <tr><th>Station</th><th>Responsable</th><th>Contact</th><th>Régions et zones</th></tr>
+            </thead>
+            <tbody>
+                {% for station in stations %}
+                <tr>
+                    <td>{{ station.nom_station }}</td>
+                    <td>{{ station.ResponsableStation }}</td>
+                    <td>{{ station.ContactResponsableStation }}</td>
+                    <td>
+                        {% for region in station.regionchampsmission_set.all %}
+                            <div><strong>{{ region.nom_region }}</strong> — {{ region.ResponsableRegion }} ({{ region.ContactResponsableRegion }})
+                                {% for zone in region.zonechampsmission_set.all %}
+                                    <div class="ms-3">{{ zone.nom_zone }} — {{ zone.ResponsableZone }} ({{ zone.ContactResponsableZone }})</div>
+                                {% endfor %}
+                            </div>
+                        {% empty %}
+                            —
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="c ex-padding-1">Aucune station enregistrée pour ce champ.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</body>
+<footer>
+    <div class="signatures">
+            
+            <div>Le Pasteur</div>
+        </div>
+    <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+</footer>
+</html>

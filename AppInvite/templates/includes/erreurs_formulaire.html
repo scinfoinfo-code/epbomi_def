@@ -1,0 +1,15 @@
+{% comment %}
+Bandeau récapitulatif des erreurs d'un formulaire (champs obligatoires, etc.).
+Remplace l'ancienne page d'erreur 500 : l'utilisateur voit quels champs corriger.
+Usage : {% include 'includes/erreurs_formulaire.html' %}   (variable `form` requise)
+{% endcomment %}
+{% if form.errors %}
+<div class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i><strong>Enregistrement impossible.</strong>
+    Veuillez corriger les points suivants :
+    <ul class="mb-0 mt-2">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        {% for field in form %}{% if field.errors %}<li><strong>{{ field.label }}</strong> : {% for e in field.errors %}{{ e }} {% endfor %}</li>{% endif %}{% endfor %}
+    </ul>
+</div>
+{% endif %}

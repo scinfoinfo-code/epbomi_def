@@ -1,0 +1,61 @@
+/* Styles de la page « culte_detail_etat.html » */
+
+:root { --bleu:#013947; --bleu2:#006987; --gris:#e8eef1; --texte:#1f2937; --vert:#166534; --rouge:#b91c1c; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--texte); background:#eef2f5; margin:0; padding:20px; }
+.barre { max-width: 210mm; margin: 0 auto 14px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.barre a, .barre button { border:0; border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; color:#fff; background:var(--bleu2); }
+.barre .sec { background:#6b7280; }
+.page { max-width:210mm; margin:0 auto; background:#fff; padding:14mm 14mm 12mm; box-shadow:0 4px 18px rgba(0,0,0,.12); }
+.titre { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid var(--bleu); padding-bottom:10px; margin-bottom:16px; }
+.titre .marque { display:flex; align-items:center; gap:14px; }
+.titre .logo { height:68px; width:auto; display:block; }
+.titre h1 { margin:0; font-size:20px; color:var(--bleu); letter-spacing:.5px; }
+.titre .eglise { margin-top:4px; font-size:13px; color:#4b5563; }
+.numero { text-align:right; font-size:13px; }
+.numero strong { display:block; font-size:18px; color:var(--bleu2); }
+.blocs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+.bloc { border:1px solid #cfd8dc; border-radius:6px; padding:10px 12px; font-size:13px; }
+.bloc h2 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.4px; color:var(--bleu); border-bottom:1px solid var(--gris); padding-bottom:5px; }
+.bloc dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; }
+.bloc dt { color:#6b7280; } .bloc dd { margin:0; font-weight:600; }
+.statut { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; color:#fff; background:#6b7280; }
+.statut.solde { background:var(--vert); } .statut.partiel { background:#b45309; } .statut.nonpaye { background:var(--rouge); }
+.totaux { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+.case { border:1px solid #cfd8dc; border-top:4px solid var(--bleu2); border-radius:6px; padding:9px 10px; text-align:center; background:#fafcfd; }
+.case small { display:block; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.3px; }
+.case strong { display:block; font-size:18px; margin-top:4px; white-space:nowrap; color:var(--bleu2); }
+.case em { display:block; font-size:10px; color:#6b7280; font-style:normal; margin-top:2px; }
+.case.ver { border-top-color:var(--vert); } .case.ver strong { color:var(--vert); }
+.case.res { border-top-color:var(--rouge); } .case.res strong { color:var(--rouge); }
+.case.ok strong { color:var(--vert); }
+.jauge { height:12px; background:var(--gris); border-radius:6px; overflow:hidden; margin:0 0 4px; }
+.jauge span { display:block; height:100%; background:var(--vert); }
+.jauge-txt { font-size:11px; color:#4b5563; text-align:right; margin-bottom:14px; }
+h3 { font-size:14px; color:var(--bleu); margin:16px 0 8px; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { background:var(--bleu); color:#fff; padding:7px 6px; text-align:left; border:1px solid var(--bleu); }
+td { padding:6px; border:1px solid #cfd8dc; }
+tbody tr:nth-child(even) td { background:#f7fafb; }
+.d { text-align:right; white-space:nowrap; } .c { text-align:center; }
+tfoot td { background:var(--gris); font-weight:700; }
+.signatures { display:flex; justify-content:space-between; gap:30px; margin-top:50px; font-size:13px; }
+.signatures div { flex:1; text-align:center; border-top:1px solid #6b7280; padding-top:6px; }
+.pied { margin-top:22px; font-size:11px; color:#6b7280; text-align:center; }
+@media print {
+    body { background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .barre { display:none; }
+    .page { box-shadow:none; margin:0; max-width:none; padding:0; }
+    @page { size: A4; margin: 12mm; }
+    thead { display: table-header-group; } tr { page-break-inside: avoid; }
+    .totaux, .blocs { page-break-inside: avoid; }
+}
+
+.entete { display:grid; grid-template-columns:1fr 1fr; gap:8px 18px; border:1px solid #cfd8dc; border-radius:6px; padding:10px 12px; margin-bottom:6px; font-size:13px; }
+.entete div { display:flex; gap:8px; }
+.entete .lib { color:#6b7280; min-width:140px; }
+.entete span:not(.lib) { font-weight:600; }
+h3.section { font-size:13px; text-transform:uppercase; letter-spacing:.4px; color:var(--bleu); border-bottom:1px solid var(--gris); padding-bottom:4px; margin:18px 0 8px; }
+.bloc { border:1px solid #cfd8dc; border-radius:6px; padding:10px 12px; font-size:13px; min-height:34px; }
+.bloc.texte { white-space:pre-wrap; }
+.bloc.resume { min-height:120px; line-height:1.5; }

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% load static %}
+{% block extra_head %}
+    {{ form.media }}
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/affectation_form.css' %}">
+{% endblock %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-history me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie libre : nom, prénom, date de début et date de fin</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-clock me-1"></i>Chronologie</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Pasteur</h5>
+                            </div>
+                            <div class="row g-3">
+                                {% if form.eglise %}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.eglise.id_for_label }}" class="form-label fw-semibold">{{ form.eglise.label }}<span class="text-danger ms-1">*</span></label>
+                                        {{ form.eglise|add_class:"form-control" }}
+                                        {% for error in form.eglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_libre.id_for_label }}" class="form-label fw-semibold">{{ form.nom_libre.label }}<span class="text-danger ms-1">*</span></label>
+                                        {{ form.nom_libre|add_class:"form-control" }}
+                                        {% for error in form.nom_libre.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.prenom_libre.id_for_label }}" class="form-label fw-semibold">{{ form.prenom_libre.label }}<span class="text-danger ms-1">*</span></label>
+                                        {{ form.prenom_libre|add_class:"form-control" }}
+                                        {% for error in form.prenom_libre.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {# Champ : fonction #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.fonction.id_for_label }}" class="form-label fw-semibold">{{ form.fonction.label }}{% if form.fonction.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.fonction|add_class:"form-control" }}
+                                        {% if form.fonction.help_text %}<div class="form-text small text-muted">{{ form.fonction.help_text }}</div>{% endif %}
+                                        {% for error in form.fonction.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <h5 class="section-title">Période</h5>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.anneedebut.id_for_label }}" class="form-label fw-semibold">{{ form.anneedebut.label }}<span class="text-danger ms-1">*</span></label>
+                                        {{ form.anneedebut|add_class:"form-control" }}
+                                        {% for error in form.anneedebut.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.anneefin.id_for_label }}" class="form-label fw-semibold">{{ form.anneefin.label }}</label>
+                                        {{ form.anneefin|add_class:"form-control" }}
+                                        <div class="form-text small text-muted">Laisser vide si la personne est toujours en poste.</div>
+                                        {% for error in form.anneefin.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'affectation_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-times me-1"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-pres-primary px-4">
+                                <i class="fas fa-save me-1"></i>Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

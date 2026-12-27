@@ -1,0 +1,19 @@
+{% load finance_tags %}{% if personnes %}
+<table class="table table-sm table-bordered bg-white mb-0">
+    <thead class="table-light">
+        <tr><th>Nom complet</th><th>Téléphone</th><th class="text-end">Engagé</th><th>Dernier versement</th><th class="text-end">Total versé</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+        {% for p in personnes %}
+        <tr>
+            <td>{{ p.nom_complet_pie }}</td>
+            <td>{{ p.telephone_pie|default:"—" }}</td>
+            <td class="text-end">{{ p.montant_pers_engag|monnaie }}</td>
+            <td>{% if p.date_versement %}{{ p.date_versement|date:"d/m/Y" }} — {{ p.montant_verse|monnaie }}{% else %}—{% endif %}</td>
+            <td class="text-end">{{ p.montant_total_verse|monnaie }}</td>
+            <td>{% include 'includes/badge_statut_engag.html' %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}<span class="text-muted">Aucune personne inscrite pour cet engagement.</span>{% endif %}

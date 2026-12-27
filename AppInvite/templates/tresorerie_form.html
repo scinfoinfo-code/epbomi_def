@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/tresorerie_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-coins me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie d'un mouvement de trésorerie : Débit ou Crédit</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-coins me-1"></i>Trésorerie</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" enctype="multipart/form-data" id="form-tresorerie">
+                        {% csrf_token %}
+
+                        {% if form_debit.non_field_errors or form_credit.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form_debit.non_field_errors %}{{ error }} {% endfor %}
+                                {% for error in form_credit.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <p class="text-muted mb-4">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Renseignez <strong>une seule colonne</strong> : entrée <em>ou</em> dépense.
+                            L'autre se désactive automatiquement dès qu'un montant est saisi.
+                        </p>
+
+                        <div class="row g-3">
+                            {# ============ Colonne Entrée (recette) ============ #}
+                            <div class="col-md-6">
+                                <div class="section-card h-100 mb-0 tresorerie-col" id="col-debit" data-sens="debit">
+                                    <div class="section-header">
+                                        <div class="section-icon ex-background-2">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </div>
+                                        <h5 class="section-title">Entrée (recette)</h5>
+                                    </div>
+                                    <div class="row g-3">
+                    {# Champ : date #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.date.id_for_label }}" class="form-label fw-semibold">{{ form_debit.date.label }}{% if form_debit.date.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_debit.date|add_class:"form-control" }}
+                            {% if form_debit.date.help_text %}<div class="form-text small text-muted">{{ form_debit.date.help_text }}</div>{% endif %}
+                            {% for error in form_debit.date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : type_entree #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.type_entree.id_for_label }}" class="form-label fw-semibold">{{ form_debit.type_entree.label }}{% if form_debit.type_entree.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            <div class="input-group">
+                                {{ form_debit.type_entree|add_class:"form-control" }}
+                                {% if peut_creer_type %}
+                                <button type="button" class="btn btn-outline-success"
+                                        data-type-ajout="entree"
+                                        data-target="{{ form_debit.type_entree.id_for_label }}" title="Créer un nouveau type">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% if form_debit.type_entree.help_text %}<div class="form-text small text-muted">{{ form_debit.type_entree.help_text }}</div>{% endif %}
+                            {% for error in form_debit.type_entree.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : libelle #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.libelle.id_for_label }}" class="form-label fw-semibold">{{ form_debit.libelle.label }}{% if form_debit.libelle.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_debit.libelle|add_class:"form-control" }}
+                            {% if form_debit.libelle.help_text %}<div class="form-text small text-muted">{{ form_debit.libelle.help_text }}</div>{% endif %}
+                            {% for error in form_debit.libelle.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : entree #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.entree.id_for_label }}" class="form-label fw-semibold">{{ form_debit.entree.label }}{% if form_debit.entree.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_debit.entree|add_class:"form-control" }}
+                            {% if form_debit.entree.help_text %}<div class="form-text small text-muted">{{ form_debit.entree.help_text }}</div>{% endif %}
+                            {% for error in form_debit.entree.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : piece_justificative #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.piece_justificative.id_for_label }}" class="form-label fw-semibold">{{ form_debit.piece_justificative.label }}{% if form_debit.piece_justificative.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_debit.piece_justificative|add_class:"form-control" }}
+                            {% if form_debit.piece_justificative.help_text %}<div class="form-text small text-muted">{{ form_debit.piece_justificative.help_text }}</div>{% endif %}
+                            {% for error in form_debit.piece_justificative.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : observation #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_debit.observation.id_for_label }}" class="form-label fw-semibold">{{ form_debit.observation.label }}{% if form_debit.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_debit.observation|add_class:"form-control" }}
+                            {% if form_debit.observation.help_text %}<div class="form-text small text-muted">{{ form_debit.observation.help_text }}</div>{% endif %}
+                            {% for error in form_debit.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# ============ Colonne Dépense (charge) ============ #}
+                            <div class="col-md-6">
+                                <div class="section-card h-100 mb-0 tresorerie-col" id="col-credit" data-sens="credit">
+                                    <div class="section-header">
+                                        <div class="section-icon ex-background-1">
+                                            <i class="fas fa-arrow-up"></i>
+                                        </div>
+                                        <h5 class="section-title">Dépense (charge)</h5>
+                                    </div>
+                                    <div class="row g-3">
+                    {# Champ : date #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.date.id_for_label }}" class="form-label fw-semibold">{{ form_credit.date.label }}{% if form_credit.date.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_credit.date|add_class:"form-control" }}
+                            {% if form_credit.date.help_text %}<div class="form-text small text-muted">{{ form_credit.date.help_text }}</div>{% endif %}
+                            {% for error in form_credit.date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : type_sortie #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.type_sortie.id_for_label }}" class="form-label fw-semibold">{{ form_credit.type_sortie.label }}{% if form_credit.type_sortie.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            <div class="input-group">
+                                {{ form_credit.type_sortie|add_class:"form-control" }}
+                                {% if peut_creer_type %}
+                                <button type="button" class="btn btn-outline-danger"
+                                        data-type-ajout="sortie"
+                                        data-target="{{ form_credit.type_sortie.id_for_label }}" title="Créer un nouveau type">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% if form_credit.type_sortie.help_text %}<div class="form-text small text-muted">{{ form_credit.type_sortie.help_text }}</div>{% endif %}
+                            {% for error in form_credit.type_sortie.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : libelle #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.libelle.id_for_label }}" class="form-label fw-semibold">{{ form_credit.libelle.label }}{% if form_credit.libelle.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_credit.libelle|add_class:"form-control" }}
+                            {% if form_credit.libelle.help_text %}<div class="form-text small text-muted">{{ form_credit.libelle.help_text }}</div>{% endif %}
+                            {% for error in form_credit.libelle.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : depense #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.depense.id_for_label }}" class="form-label fw-semibold">{{ form_credit.depense.label }}{% if form_credit.depense.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_credit.depense|add_class:"form-control" }}
+                            {% if form_credit.depense.help_text %}<div class="form-text small text-muted">{{ form_credit.depense.help_text }}</div>{% endif %}
+                            {% for error in form_credit.depense.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : piece_justificative #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.piece_justificative.id_for_label }}" class="form-label fw-semibold">{{ form_credit.piece_justificative.label }}{% if form_credit.piece_justificative.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_credit.piece_justificative|add_class:"form-control" }}
+                            {% if form_credit.piece_justificative.help_text %}<div class="form-text small text-muted">{{ form_credit.piece_justificative.help_text }}</div>{% endif %}
+                            {% for error in form_credit.piece_justificative.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    {# Champ : observation #}
+                    <div class="col-12">
+                        <div class="field-block">
+                            <label for="{{ form_credit.observation.id_for_label }}" class="form-label fw-semibold">{{ form_credit.observation.label }}{% if form_credit.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                            {{ form_credit.observation|add_class:"form-control" }}
+                            {% if form_credit.observation.help_text %}<div class="form-text small text-muted">{{ form_credit.observation.help_text }}</div>{% endif %}
+                            {% for error in form_credit.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'tresorerie_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-times me-1"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-pres-primary px-4">
+                                <i class="fas fa-save me-1"></i>Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'includes/type_finance_ajout.html' %}
+{% if peut_gerer_types %}
+<div class="container-fluid mt-2 mb-4">
+    <div class="row justify-content-center"><div class="col-12 col-xl-10 text-end small">
+        <i class="fas fa-cog me-1"></i>Gérer :
+        <a href="{% url 'type_entree_list' %}">types d'entrée</a> ·
+        <a href="{% url 'type_sortie_list' %}">types de sortie</a>
+    </div></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var cols = {
+        debit:  { el: document.getElementById('col-debit'),  montant: document.getElementById('id_debit-entree') },
+        credit: { el: document.getElementById('col-credit'), montant: document.getElementById('id_credit-depense') }
+    };
+
+    function aMontant(c) {
+        var v = (c.montant.value || '').replace(/\s/g, '').replace(',', '.');
+        return v !== '' && parseFloat(v) !== 0;
+    }
+
+    function basculer(actif, autre) {
+        var inactif = cols[autre];
+        inactif.el.classList.add('col-inactive');
+        inactif.el.querySelectorAll('input, select, textarea, button[data-type-ajout]').forEach(function (f) { f.disabled = true; });
+    }
+
+    function reinitialiser() {
+        ['debit', 'credit'].forEach(function (k) {
+            cols[k].el.classList.remove('col-inactive');
+            cols[k].el.querySelectorAll('input, select, textarea, button[data-type-ajout]').forEach(function (f) { f.disabled = false; });
+        });
+    }
+
+    function maj() {
+        reinitialiser();
+        var d = aMontant(cols.debit), c = aMontant(cols.credit);
+        if (d && !c) basculer('debit', 'credit');
+        else if (c && !d) basculer('credit', 'debit');
+    }
+
+    ['debit', 'credit'].forEach(function (k) {
+        cols[k].montant.addEventListener('input', maj);
+    });
+    maj();
+
+    // Montants : affichage « 12 000 000 » pendant la saisie (le serveur retire les espaces).
+    function grouper(chiffres) { return chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function formater(valeur) {
+        var v = String(valeur).replace(/\s/g, '').replace(',', '.');
+        var morceaux = v.split('.');
+        var entier = morceaux[0].replace(/\D/g, '');
+        var res = grouper(entier);
+        if (morceaux.length > 1) {
+            var dec = morceaux.slice(1).join('').replace(/\D/g, '').slice(0, 2);
+            if (/^0*$/.test(dec) && !/[.,]$/.test(valeur)) dec = '';   // « 1000.00 » -> « 1 000 »
+            if (dec !== '' || /[.,]$/.test(valeur)) res += ',' + dec;
+        }
+        return res;
+    }
+    document.querySelectorAll('input[data-montant]').forEach(function (input) {
+        input.value = formater(input.value);
+        input.addEventListener('input', function () {
+            var pos = input.selectionStart;
+            var avant = input.value.slice(0, pos).replace(/\s/g, '').length;   // caractères utiles avant le curseur
+            input.value = formater(input.value);
+            var n = 0, nouvelle = input.value.length;
+            for (var i = 0; i < input.value.length; i++) {
+                if (n === avant) { nouvelle = i; break; }
+                if (!/\s/.test(input.value[i])) n++;
+            }
+            input.setSelectionRange(nouvelle, nouvelle);
+        });
+    });
+});
+</script>
+{% endblock %}

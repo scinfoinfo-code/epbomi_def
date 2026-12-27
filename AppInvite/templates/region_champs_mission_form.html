@@ -1,0 +1,53 @@
+{% extends 'mission_hierarchy_base.html' %}
+{# RegionChampsMission : un bloc <div> par propriété de la classe #}
+{% block champs %}
+            {# Champ : nom_station #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.nom_station.id_for_label }}" class="form-label fw-semibold">{{ form.nom_station.label }}{% if form.nom_station.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.nom_station }}
+                    {% if form.nom_station.help_text %}<div class="form-text small text-muted">{{ form.nom_station.help_text }}</div>{% endif %}
+                    {% for error in form.nom_station.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : nom_region #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.nom_region.id_for_label }}" class="form-label fw-semibold">{{ form.nom_region.label }}{% if form.nom_region.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.nom_region }}
+                    {% if form.nom_region.help_text %}<div class="form-text small text-muted">{{ form.nom_region.help_text }}</div>{% endif %}
+                    {% for error in form.nom_region.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ResponsableRegion #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ResponsableRegion.id_for_label }}" class="form-label fw-semibold">{{ form.ResponsableRegion.label }}{% if form.ResponsableRegion.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ResponsableRegion }}
+                    {% if form.ResponsableRegion.help_text %}<div class="form-text small text-muted">{{ form.ResponsableRegion.help_text }}</div>{% endif %}
+                    {% for error in form.ResponsableRegion.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ContactResponsableRegion #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ContactResponsableRegion.id_for_label }}" class="form-label fw-semibold">{{ form.ContactResponsableRegion.label }}{% if form.ContactResponsableRegion.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ContactResponsableRegion }}
+                    {% if form.ContactResponsableRegion.help_text %}<div class="form-text small text-muted">{{ form.ContactResponsableRegion.help_text }}</div>{% endif %}
+                    {% for error in form.ContactResponsableRegion.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : eglises #}
+            <div class="col-12 col-md-12">
+                <div class="field-block">
+                    <label for="{{ form.eglises.id_for_label }}" class="form-label fw-semibold">{{ form.eglises.label }}{% if form.eglises.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.eglises }}
+                    {% if form.eglises.help_text %}<div class="form-text small text-muted">{{ form.eglises.help_text }}</div>{% endif %}
+                    {% for error in form.eglises.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+{% endblock %}

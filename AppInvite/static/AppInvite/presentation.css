@@ -1,0 +1,150 @@
+/* ════════════════════════════════════════════════════════════════
+   PRÉSENTATION EN BLOCS — pages *_form.html et *_detail.html
+   Reprend le rendu de invite_form.html (en-tête dégradé, blocs
+   « section-card » avec icône, champs arrondis).
+   ════════════════════════════════════════════════════════════════ */
+.pres-card {
+    border: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #fff;
+}
+.pres-header {
+    background: linear-gradient(135deg, #006987 0%, #013947 100%);
+    color: #fff;
+    border: 0;
+    padding: 1.5rem 1.75rem;
+}
+.pres-header .pres-badge {
+    background: #fff;
+    color: #006987;
+    padding: .5rem 1rem;
+    border-radius: 50rem;
+    font-weight: 600;
+    font-size: .85rem;
+}
+.pres-body { padding: 1.5rem; }
+@media (min-width: 992px) { .pres-body { padding: 2.25rem; } }
+
+.section-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding-bottom: .5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+.section-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(0, 105, 135, .1);
+    color: #006987;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+.section-title { color: #0f172a; font-weight: 700; margin: 0; font-size: 1.1rem; }
+
+/* ---------- champs de formulaire ---------- */
+.field-block { display: flex; flex-direction: column; gap: .45rem; height: 100%; }
+.field-block .form-label { color: #334155; font-size: .92rem; margin-bottom: 0; }
+.field-block input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.field-block select,
+.field-block textarea {
+    width: 100%;
+    border: 1px solid #dbe2ea;
+    border-radius: 12px;
+    padding: .7rem .85rem;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.field-block input[type=file] { width: 100%; }
+.field-block input:focus,
+.field-block select:focus,
+.field-block textarea:focus {
+    border-color: #006987;
+    box-shadow: 0 0 0 .2rem rgba(0, 105, 135, .15);
+    outline: none;
+}
+/* Liste « Pasteur (père) » des formulaires enfant : le nom du père choisi doit
+   s'afficher en texte normal (jamais grisé comme un champ désactivé). */
+select.champ-pasteur-pere {
+    color: #212529;
+    background-color: #fff;
+    opacity: 1;
+}
+.champ-pasteur-pere + .select2-container .select2-selection__rendered {
+    color: #212529 !important;
+    opacity: 1 !important;
+}
+.champ-pasteur-pere + .select2-container .select2-selection__placeholder {
+    color: #6c757d !important;
+}
+.field-block .invalid-feedback { color: #dc3545; font-size: .8rem; }
+.field-block .form-text { margin-top: 0; }
+
+.pres-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+.btn-pres-primary {
+    background: linear-gradient(135deg, #006987 0%, #013947 100%);
+    border: none;
+    color: #fff;
+}
+.btn-pres-primary:hover { color: #fff; filter: brightness(1.1); }
+
+/* ---------- pages de détail ---------- */
+.detail-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: .65rem .9rem;
+    height: 100%;
+}
+.detail-label {
+    display: block;
+    color: #64748b;
+    font-size: .78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: .15rem;
+}
+.detail-value { color: #0f172a; font-weight: 500; word-break: break-word; margin: 0; }
+.detail-value:empty::after { content: "—"; color: #94a3b8; }
+
+@media (max-width: 767.98px) {
+    .section-card { padding: 1rem; }
+    .pres-header { padding: 1.2rem 1rem; }
+}
+@media print { .pres-actions, .no-print { display: none !important; } }
+
+/* Pasteur (père) verrouillé à l'ajout d'un enfant depuis la fiche du pasteur : champ grisé */
+select.champ-pasteur-pere:disabled {
+    background-color: #e9ecef;
+    color: #495057;
+    cursor: not-allowed;
+}
+select.champ-pasteur-pere:disabled + .select2-container .select2-selection {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+}
+select.champ-pasteur-pere:disabled + .select2-container .select2-selection__rendered {
+    color: #495057 !important;
+}

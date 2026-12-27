@@ -1,0 +1,101 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/eglise_hierarchie_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <form class="filtre" method="get" action="{{ url_etat }}">
+            <div><label for="f_type">Type de champ</label>
+                <select id="f_type" name="type"><option value="">Tous</option>
+                {% for o in choix_types %}<option value="{{ o.pk }}"{% if f.type == o.pk %} selected{% endif %}>{{ o.lib_type_champ }}</option>{% endfor %}</select></div>
+            <div><label for="f_champ">Champ</label>
+                <select id="f_champ" name="champ"><option value="">Tous</option>
+                {% for o in choix_champs %}<option value="{{ o.pk }}"{% if f.champ == o.pk %} selected{% endif %}>{{ o.nomduchamp }}</option>{% endfor %}</select></div>
+            <div><label for="f_station">Station</label>
+                <select id="f_station" name="station"><option value="">Toutes</option>
+                {% for o in choix_stations %}<option value="{{ o.pk }}"{% if f.station == o.pk %} selected{% endif %}>{{ o.nom_station }}</option>{% endfor %}</select></div>
+            <div><label for="f_region">Région</label>
+                <select id="f_region" name="region"><option value="">Toutes</option>
+                {% for o in choix_regions %}<option value="{{ o.pk }}"{% if f.region == o.pk %} selected{% endif %}>{{ o.nom_region }}</option>{% endfor %}</select></div>
+            <div><label for="f_zone">Zone</label>
+                <select id="f_zone" name="zone"><option value="">Toutes</option>
+                {% for o in choix_zones %}<option value="{{ o.pk }}"{% if f.zone == o.pk %} selected{% endif %}>{{ o.nom_zone }} ({{ o.nom_region.nom_region }})</option>{% endfor %}</select></div>
+            <button type="submit">Appliquer</button>
+            <a class="sec" href="{{ url_etat }}">Réinitialiser</a>
+        </form>
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{{ url_retour }}">Retour à la liste</a>
+    </div>
+
+     <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>{{ titre }}</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+            <div class="numero">Imprimé le {% now "d/m/Y à H:i" %}</div>
+        </div>
+
+        <div class="filtres">{% for t in filtres_txt %}<span>{{ t }}</span>{% endfor %}</div>
+
+        <div class="totaux">
+            <div class="case"><small>Églises</small><strong>{{ total }}</strong></div>
+            <div class="case"><small>Types de champ</small><strong>{{ stats.types }}</strong></div>
+            <div class="case"><small>Champs</small><strong>{{ stats.champs }}</strong></div>
+            <div class="case"><small>Stations</small><strong>{{ stats.stations }}</strong></div>
+            <div class="case"><small>Régions</small><strong>{{ stats.regions }}</strong></div>
+            <div class="case"><small>Zones</small><strong>{{ stats.zones }}</strong></div>
+        </div>
+
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-34px">N°</th>
+                    <th>Église</th>
+                    <th class="ex-width-100px">Type d'église</th>
+                    <th class="ex-width-140px">Ville / Quartier</th>
+                    <th>Pasteur actuel</th>
+                    <th class="ex-width-90px">Contact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lignes %}
+                    {% if l.kind == 'groupe' %}
+                    <tr class="g {% if l.niveau == 'Type de champ' %}g-type{% elif l.niveau == 'Champ' %}g-champ{% elif l.niveau == 'Station' %}g-station{% elif l.niveau == 'Région' %}g-region{% elif l.niveau == 'Zone' %}g-zone{% else %}g-sans{% endif %}">
+                        <td colspan="6" class="pad-{{ l.pad }}"><span class="niv">{{ l.niveau }}</span>{{ l.libelle }}<span class="nb">{{ l.nb }} église{{ l.nb|pluralize }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td class="c">{{ l.num }}</td>
+                        <td class="pad-{{ l.pad }}">{{ l.eglise.nom_eglise }}</td>
+                        <td>{{ l.eglise.typeEglise|default:"" }}</td>
+                        <td>{{ l.eglise.ville|default:"" }}{% if l.eglise.quartier %} / {{ l.eglise.quartier }}{% endif %}</td>
+                        <td>{{ l.eglise.pasteur_actuel.nom_complet|default:"" }}</td>
+                        <td class="nw">{{ l.eglise.contact|default:"" }}</td>
+                    </tr>
+                    {% endif %}
+                {% empty %}
+                <tr><td colspan="6" class="c ex-padding-1">Aucune église pour ces critères.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if total %}
+            <tfoot><tr><td colspan="6">TOTAL : {{ total }} église{{ total|pluralize }}</td></tr></tfoot>
+            {% endif %}
+        </table>
+
+        <div class="signatures">
+            
+        </div>
+        <div class="pied">EPBOMI — {{ eglise_nom_affiche }} — imprimé par {{ user.first_name }} {{ user.last_name }}</div>
+    </div>
+</body>
+</html>

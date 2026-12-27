@@ -1,0 +1,40 @@
+/* Styles communs : réservation de salles (liste, fiche, formulaire, états, récapitulatif) */
+
+/* ---- Badges de statut ---- */
+.resa-statut { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.78rem; font-weight:600; white-space:nowrap; border:1px solid transparent; }
+.resa-statut-validee  { background:#dcfce7; color:#166534; border-color:#86efac; }
+.resa-statut-attente  { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+.resa-statut-refusee  { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+.resa-statut-reportee { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; }
+
+/* ---- Pastille de nature (couleur calculée par nature, voir couleurs_programme.py) ---- */
+.resa-nature { display:inline-flex; align-items:center; gap:6px; }
+.resa-pastille { display:inline-block; width:12px; height:12px; border-radius:3px; flex:0 0 12px; border:1px solid rgba(0,0,0,.15); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.resa-periode { display:inline-block; padding:2px 8px; border-radius:6px; font-size:.82rem; font-weight:600; white-space:nowrap; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+/* ---- Liste ---- */
+.resa-stats .card { min-width:170px; }
+.resa-actions { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.resa-actions form { display:inline; margin:0; }
+.resa-actions .btn { padding:2px 8px; font-size:.78rem; }
+.resa-verrou { color:#6b7280; }
+
+/* ---- Fiche ---- */
+.resa-dl { display:grid; grid-template-columns:minmax(150px, 230px) 1fr; gap:.55rem 1rem; margin:0; }
+.resa-dl dt { color:#4b5563; font-weight:600; }
+.resa-dl dd { margin:0; }
+.resa-alerte-verrou { border-left:5px solid #6b7280; }
+
+/* ---- Formulaire ---- */
+.resa-dispo { display:none; margin-top:.5rem; }
+.resa-dispo.visible { display:block; }
+.resa-reste { font-size:1.25rem; font-weight:700; color:#006987; }
+.resa-form-note { font-size:.85rem; color:#4b5563; }
+
+/* Les champs remplissent leur colonne (l'application leur impose sinon une largeur fixe en « ch »). */
+#form-reservation .form-control, #form-reservation .form-select { width:100% !important; max-width:100% !important; box-sizing:border-box; }
+#form-reservation .field-block { min-width:0; }
+/* Le formulaire s'adapte à la largeur de sa carte (au lieu des 1100 px fixes de formulaires-fixes.css). */
+#form-reservation { width:100%; min-width:0; }
+#form-prix-location { width:100%; min-width:0; }
+#form-prix-location .form-control, #form-prix-location .form-select { width:100% !important; max-width:100% !important; box-sizing:border-box; }

@@ -1,0 +1,97 @@
+{% load form_tags %}
+{% comment %}
+Formulaire présenté en blocs (même rendu que invite_form.html).
+Paramètres : title, icon, subtitle, badge, badge_icon, sections
+(voir grouper_champs), cancel_url, readonly, edit_url, object_pk,
+cancel_label, submit_label, enctype, temp_file_field.
+{% endcomment %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold">{% if icon %}<i class="{{ icon }} me-2"></i>{% endif %}{{ title }}</h3>
+                            {% if subtitle %}<small class="opacity-75">{{ subtitle }}</small>{% endif %}
+                        </div>
+                        {% if badge %}
+                        <span class="pres-badge"><i class="{{ badge_icon|default:'fas fa-id-card' }} me-1"></i>{{ badge }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" {% if enctype %}enctype="{{ enctype }}"{% endif %} novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% if temp_file_field %}
+                            <input type="hidden" id="{{ temp_file_field }}" name="{{ temp_file_field }}" value="{{ temp_file_value|default:'' }}">
+                        {% endif %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% grouper_champs form sections as groupes %}
+                        {% for groupe in groupes %}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="{{ groupe.icone }}"></i></div>
+                                <h5 class="section-title">{{ groupe.titre }}</h5>
+                            </div>
+                            <div class="row g-3">
+                                {% for item in groupe.champs %}
+                                    {% with field=item.field %}
+                                    <div class="{{ item.col }}">
+                                        <div class="field-block">
+                                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                                {{ field.label }}{% if field.field.required %}<span class="text-danger ms-1">*</span>{% endif %}
+                                            </label>
+                                            {% if field.field.widget.input_type == 'checkbox' %}
+                                                <div class="form-check">
+                                                    {{ field|add_class:"form-check-input" }}
+                                                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                </div>
+                                            {% else %}
+                                                {{ field|add_class:"form-control" }}
+                                            {% endif %}
+                                            {% if field.help_text %}
+                                                <div class="form-text small text-muted">{{ field.help_text }}</div>
+                                            {% endif %}
+                                            {% for error in field.errors %}
+                                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endwith %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="pres-actions">
+                            <a href="{% url cancel_url %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}{{ cancel_label|default:'Annuler' }}{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if edit_url and object_pk %}
+                                <a href="{% url edit_url object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>{{ submit_label|default:'Enregistrer' }}
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

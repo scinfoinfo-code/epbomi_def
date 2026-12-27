@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }} - EPBOMI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}">
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/pasteur_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+<div class="row justify-content-center">
+<div class="col-12 col-xl-10">
+<div class="card shadow pres-card">
+    <div class="card-header pres-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h3 class="mb-1 fw-bold"><i class="fas fa-user-tie me-2"></i>{{ title }}</h3>
+                <small class="opacity-75">Fiche d’ identification du pasteur</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                
+                {% if pasteur and pasteur.pk %}
+                <a href="{% url 'pasteur_fiche_imprimer' pasteur.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-light rounded-pill">
+                    <i class="fas fa-print me-1"></i> Imprimer la fiche
+                </a>
+                {% endif %}
+                <a href="{% url 'pasteur_list' %}" class="btn btn-sm btn-light rounded-pill">
+                    <i class="fas fa-arrow-left me-1"></i> Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body pres-body">
+
+<form method="post" enctype="multipart/form-data" novalidate id="pasteurForm" class="{% if readonly %}form-readonly{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="temp_photo_pst" value="{{ temp_photo_pst|default:'' }}">
+    <input type="hidden" name="temp_photo_epouse" value="{{ temp_photo_epouse|default:'' }}">
+    <input type="hidden" name="apres" id="champApres" value="">
+
+    {% include 'includes/erreurs_formulaire.html' %}
+
+    {% if pasteur and pasteur.pk %}
+    <!-- ============ ÉGLISE ACTUELLE (affectation en cours) ============ -->
+    <div class="eglise-actuelle-bandeau">
+        <div class="eglise-actuelle-icone"><i class="fas fa-church"></i></div>
+        <div>
+            <div class="eglise-actuelle-label">Église actuelle</div>
+            {% with eglise=pasteur.eglise_actuelle %}
+            {% if eglise %}
+                <div class="eglise-actuelle-nom">{{ eglise.nom_eglise }}</div>
+                <div class="eglise-actuelle-detail">
+                    {{ eglise.ville }} / {{ eglise.quartier }}
+                    {% if pasteur.fonction_eglise_actuelle %} · {{ pasteur.fonction_eglise_actuelle }}{% endif %}
+                    {% if pasteur.affectation_actuelle.anneedebut %} · depuis le {{ pasteur.affectation_actuelle.anneedebut|date:"d/m/Y" }}{% endif %}
+                </div>
+            {% else %}
+                <div class="eglise-actuelle-nom aucune">Aucune église (pasteur non affecté)</div>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ============ INFOS PERSONNELLES ============ -->
+    <div class="fiche-card">
+        <div class="fiche-card-header">
+            <i class="fas fa-user"></i> Informations personnelles
+            <!-- « Est établi » : automatique, activé dès que le pasteur est rattaché à une église -->
+            <div class="toggle-switch-row toggle-header" title="S'active automatiquement quand le pasteur est rattaché à une église (affectation en cours, pasteur actuel ou second d'une église).">
+                <div class="form-check form-switch mb-0">
+                    {{ form.est_etabli|add_class:"form-check-input" }}
+                </div>
+                <label for="{{ form.est_etabli.id_for_label }}">{{ form.est_etabli.label }} (sur une église) <small class="opacity-75">· automatique</small></label>
+            </div>
+        </div>
+        <div class="fiche-card-body">
+            <div class="row">
+                <div class="col-md-3 field-group">
+                    <label>{{ form.mle_pst.label }}</label>
+                    {{ form.mle_pst }}
+                    {% for e in form.mle_pst.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-3 field-group">
+                    <label>{{ form.titre.label }}{% if form.titre.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.titre }}
+                </div>
+                <div class="col-md-3 field-group">
+                    <label>{{ form.fonction.label }}{% if form.fonction.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.fonction }}
+                </div>
+                <div class="col-md-3 field-group">
+                    <label>{{ form.sexe.label }}{% if form.sexe.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.sexe }}
+                </div>
+
+                <div class="col-md-6 field-group">
+                    <label>{{ form.nom_pst.label }}{% if form.nom_pst.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.nom_pst }}
+                    {% for e in form.nom_pst.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6 field-group">
+                    <label>{{ form.prenoms_pst.label }}{% if form.prenoms_pst.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.prenoms_pst }}
+                    {% for e in form.prenoms_pst.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+
+                <div class="col-md-4 field-group">
+                    <label>{{ form.date_nais.label }}{% if form.date_nais.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.date_nais }}
+                </div>
+                <div class="col-md-2 field-group">
+                    <label>{{ form.agepst.label }} <span class="text-muted ex-font-weight-400">(auto)</span></label>
+                    {{ form.agepst }}
+                </div>
+                <div class="col-md-6 field-group">
+                    <label>{{ form.pays_origine.label }}{% if form.pays_origine.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                    {{ form.pays_origine }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Autres infos ============ -->
+    <div class="fiche-card">
+        <div class="fiche-card-header"><i class="fas fa-cross"></i> Pastoral &amp; Photo</div>
+        <div class="fiche-card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.statut.label }}</label>
+                            {{ form.statut }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.date_bapt.label }}{% if form.date_bapt.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.date_bapt }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.date_prise_fonction.label }}{% if form.date_prise_fonction.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.date_prise_fonction }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.promotion.label }}{% if form.promotion.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.promotion }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label class="label-une-ligne">{{ form.anciennete_txt.label }} <span class="text-muted">(auto, ex. 2 ans 9 mois)</span></label>
+                            {{ form.anciennete_txt }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.prem_chp_mis.label }}{% if form.prem_chp_mis.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.prem_chp_mis }}
+                        </div>
+                        <div class="col-md-12 field-group mb-0">
+                            <label>{{ form.autre_responsabilite.label }}{% if form.autre_responsabilite.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.autre_responsabilite }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="photo-upload-box">
+                        <div class="photo-title"><i class="fas fa-camera me-1"></i>Photo du pasteur</div>
+                        <img id="photoPstPreview"
+                             src="{% if pasteur.photo_pst %}{{ pasteur.photo_pst.url }}{% endif %}"
+                             class="photo-preview{% if not pasteur.photo_pst %} photo-cachee{% endif %}"
+                             alt="Photo du pasteur">
+                        {% if not pasteur.photo_pst %}
+                        <i class="fas fa-user-circle ex-font-size-2" id="photoPstPlaceholder"></i>
+                        {% endif %}
+                        <div class="mt-2 file-pick">{{ form.photo_pst }}<label for="{{ form.photo_pst.id_for_label }}" class="file-pick-btn"><i class="fas fa-upload me-1"></i>Choisir une photo</label><span class="file-pick-name" data-for="photo_pst">Aucun fichier choisi</span></div>
+                        {% if temp_photo_pst %}<div class="form-text text-success"><i class="fas fa-check-circle me-1"></i>Photo conservée de votre saisie précédente.</div>{% endif %}
+                        {% for e in form.photo_pst.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <!-- ============ FAMILLE ============ -->
+            <div class="fiche-card">
+                <div class="fiche-card-header"><i class="fas fa-people-roof"></i> Famille</div>
+                <div class="fiche-card-body">
+                    <div class="row">
+                        <div class="col-md-6 field-group">
+                            <label>{{ form.situationmatri.label }}{% if form.situationmatri.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.situationmatri }}
+                        </div>
+                        <div class="col-md-6 field-group">
+                            <label>{{ form.date_mariage.label }}{% if form.date_mariage.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.date_mariage }}
+                        </div>
+                        <div class="col-md-8 field-group">
+                            <label>{{ form.nom_prenoms_epouse.label }}{% if form.nom_prenoms_epouse.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.nom_prenoms_epouse }}
+                        </div>
+                        <div class="col-md-4 field-group">
+                            <label>{{ form.nb_enfants.label }}{% if form.nb_enfants.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.nb_enfants }}
+                        </div>
+                        <div class="col-md-6 field-group mb-0">
+                            <label>{{ form.contact_epouse.label }}{% if form.contact_epouse.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                            {{ form.contact_epouse }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="photo-upload-box ex-padding-12px">
+                                <div class="photo-title ex-font-size-p76rem"><i class="fas fa-camera me-1"></i>Photo de l'épouse</div>
+                                <img id="photoEpousePreview"
+                                     src="{% if pasteur.photo_epouse %}{{ pasteur.photo_epouse.url }}{% endif %}"
+                                     class="photo-preview photo-epouse{% if not pasteur.photo_epouse %} photo-cachee{% endif %}"
+                                     alt="Photo de l'épouse">
+                                {% if not pasteur.photo_epouse %}
+                                <i class="fas fa-user-circle ex-font-size-1" id="photoEpousePlaceholder"></i>
+                                {% endif %}
+                                <div class="mt-1 file-pick">{{ form.photo_epouse }}<label for="{{ form.photo_epouse.id_for_label }}" class="file-pick-btn"><i class="fas fa-upload me-1"></i>Choisir une photo</label><span class="file-pick-name" data-for="photo_epouse">Aucun fichier choisi</span></div>
+                                {% if temp_photo_epouse %}<div class="form-text text-success ex-font-size-p72rem"><i class="fas fa-check-circle me-1"></i>Photo conservée.</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <!-- ============ CONTACT ============ -->
+            <div class="fiche-card">
+                <div class="fiche-card-header"><i class="fas fa-address-book"></i> Contact</div>
+                <div class="fiche-card-body">
+                    <div class="field-group">
+                        <label><i class="fas fa-phone me-1 ex-color-ff7900"></i>{{ form.cel1.label }}{% if form.cel1.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                        {{ form.cel1 }}
+                        {% for e in form.cel1.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="field-group">
+                        <label><i class="fas fa-phone me-1 ex-color-ffcc00"></i>{{ form.cel2.label }}{% if form.cel2.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                        {{ form.cel2 }}
+                        {% for e in form.cel2.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="field-group mb-0">
+                        <label>{{ form.email.label }}{% if form.email.field.required %}<span class="required-star">*</span>{% endif %}</label>
+                        {{ form.email }}
+                        {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ AUTRES INFOS ============ -->
+            <div class="fiche-card">
+                <div class="fiche-card-header"><i class="fas fa-circle-info"></i> Autres informations</div>
+                <div class="fiche-card-body">
+                    <div class="field-group mb-1">
+                        <label>{{ form.autres_info.label }}</label>
+                        {{ form.autres_info }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if pasteur and pasteur.pk %}
+        {% include 'includes/pasteur_enfants_onglets.html' %}
+    {% endif %}
+
+    <div class="actions-bar">
+        <a href="{% url 'pasteur_list' %}" class="btn btn-cancel"><i class="fas fa-arrow-left me-1"></i> Retour à la liste</a>
+        {% if readonly %}
+            <a href="{% url 'pasteur_fiche_imprimer' pasteur.pk %}" target="_blank" rel="noopener" class="btn btn-cancel"><i class="fas fa-print me-1"></i> Imprimer la fiche</a>
+            {% if peut_imprimer_chrono %}<a href="{% url 'pasteur_parcours_etat' pasteur.pk %}" target="_blank" rel="noopener" class="btn btn-cancel"><i class="fas fa-route me-1"></i> Parcours du pasteur</a>{% endif %}
+            <a href="{% url 'pasteur_update' pasteur.pk %}" class="btn btn-save"><i class="fas fa-pen me-1"></i> Modifier</a>
+        {% else %}
+            {% if not pasteur or not pasteur.pk %}
+            <button type="button" class="btn btn-cancel" data-apres="enfants"><i class="fas fa-children me-1"></i> Enregistrer et ajouter des enfants</button>
+            {% endif %}
+            <button type="submit" class="btn btn-save"><i class="fas fa-check me-1"></i> Enregistrer</button>
+        {% endif %}
+    </div>
+</form>
+    </div>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'form-age.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function wirePreview(inputSelector, previewId, placeholderId) {
+        const input = document.querySelector(inputSelector);
+        const preview = document.getElementById(previewId);
+        const placeholder = document.getElementById(placeholderId);
+        if (!input || !preview) return;
+        input.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            const nom = document.querySelector('.file-pick-name[data-for="' + this.name + '"]');
+            if (nom) { nom.textContent = file ? file.name : 'Aucun fichier choisi'; nom.title = file ? file.name : ''; }
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    wirePreview('input[name="photo_pst"]', 'photoPstPreview', 'photoPstPlaceholder');
+    wirePreview('input[name="photo_epouse"]', 'photoEpousePreview', 'photoEpousePlaceholder');
+
+    // Boutons « Ajouter » (enfant) : on ENREGISTRE d'abord le formulaire du pasteur,
+    // photos comprises, puis le serveur ouvre la saisie de l'enfant (champ caché « apres »).
+    var formulaire = document.getElementById('pasteurForm');
+    var champApres = document.getElementById('champApres');
+    if (formulaire && champApres) {
+        document.querySelectorAll('[data-apres]').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                champApres.value = bouton.getAttribute('data-apres');
+                if (formulaire.requestSubmit) { formulaire.requestSubmit(); } else { formulaire.submit(); }
+            });
+        });
+        // Retour arrière du navigateur : ne jamais garder une valeur « apres » périmée.
+        window.addEventListener('pageshow', function () { champApres.value = ''; });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-clock me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Chronologie pastorale d une église</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-clock me-1"></i>Chronologie</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Pasteur ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Pasteur</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : pasteur #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pasteur.id_for_label }}" class="form-label fw-semibold">{{ form.pasteur.label }}{% if form.pasteur.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.pasteur|add_class:"form-control" }}
+                                        {% if form.pasteur.help_text %}<div class="form-text small text-muted">{{ form.pasteur.help_text }}</div>{% endif %}
+                                        {% for error in form.pasteur.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : nom_complet #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_complet.id_for_label }}" class="form-label fw-semibold">{{ form.nom_complet.label }}{% if form.nom_complet.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_complet|add_class:"form-control" }}
+                                        {% if form.nom_complet.help_text %}<div class="form-text small text-muted">{{ form.nom_complet.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_complet.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Période ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <h5 class="section-title">Période</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : date_arriv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_arriv.id_for_label }}" class="form-label fw-semibold">{{ form.date_arriv.label }}{% if form.date_arriv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_arriv|add_class:"form-control" }}
+                                        {% if form.date_arriv.help_text %}<div class="form-text small text-muted">{{ form.date_arriv.help_text }}</div>{% endif %}
+                                        {% for error in form.date_arriv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : date_depart #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_depart.id_for_label }}" class="form-label fw-semibold">{{ form.date_depart.label }}{% if form.date_depart.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_depart|add_class:"form-control" }}
+                                        {% if form.date_depart.help_text %}<div class="form-text small text-muted">{{ form.date_depart.help_text }}</div>{% endif %}
+                                        {% for error in form.date_depart.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Détails ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-align-left"></i></div>
+                                <h5 class="section-title">Détails</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : motifs #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.motifs.id_for_label }}" class="form-label fw-semibold">{{ form.motifs.label }}{% if form.motifs.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.motifs|add_class:"form-control" }}
+                                        {% if form.motifs.help_text %}<div class="form-text small text-muted">{{ form.motifs.help_text }}</div>{% endif %}
+                                        {% for error in form.motifs.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : observation #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.observation.id_for_label }}" class="form-label fw-semibold">{{ form.observation.label }}{% if form.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.observation|add_class:"form-control" }}
+                                        {% if form.observation.help_text %}<div class="form-text small text-muted">{{ form.observation.help_text }}</div>{% endif %}
+                                        {% for error in form.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'chrono_pastoral_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'chrono_pastoral_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_list.css' %}">{% endblock %}
+{% load finance_tags %}
+
+{% block title %}Engagements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-hand-holding-usd me-2"></i>Engagements{% if admin_financier %} — Toutes les églises{% endif %}
+                        </h3>
+                        <div class="d-flex gap-2">
+                            </a>
+                            <a target="_blank" rel="noopener" href="{% url 'engagement_liste_etat' %}{% if query_string %}?{{ query_string }}{% endif %}" class="btn btn-info btn-sm" title="Imprimer la liste des engagements avec leurs inscrits et versements">
+                                <i class="fas fa-print me-1"></i>Imprimer l'état
+                            </a>
+                            <a href="{% url 'engagement_export_excel' %}?date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&type_entree={{ type_entree_id }}&etat={{ etat }}&search={{ search|urlencode }}" class="btn btn-success btn-sm" title="Exporter en Excel les engagements, inscrits et versements de la période affichée">
+                                <i class="fas fa-file-excel me-1"></i>Excel
+                            </a>
+                            {% if peut_creer %}
+                            <a href="{% url 'engagement_create' %}" class="btn btn-add btn-sm">
+                                <i class="fas fa-plus me-1"></i>Nouvel engagement
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search }}" placeholder="Libellé, type, objectif, personne ou téléphone..." autocomplete="off" />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="etat">État</label>
+                                    <select id="etat" name="etat" class="form-select">
+                                        <option value="">Tous</option>
+                                        <option value="en_cours" {% if etat == 'en_cours' %}selected{% endif %}>En cours (objectif non atteint)</option>
+                                        <option value="solde" {% if etat == 'solde' %}selected{% endif %}>Soldés (objectif atteint)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="date_debut">Date de début</label>
+                                    <input id="date_debut" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA" />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="date_fin">Date de fin</label>
+                                    <input id="date_fin" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA" />
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">Filtrer</button>
+                                    <a href="{% url 'engagement_list' %}" class="btn btn-reset">Réinitialiser</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row mt-3 text-center">
+                        <div class="col-md-3 mb-3"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-dark mb-0">{{ total_global|monnaie }}</h4><small>Montant global visé (FCFA)</small></div></div></div>
+                        <div class="col-md-3 mb-3"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-primary mb-0">{{ total_engage|monnaie }}</h4><small>Total promis par les inscrits (FCFA)</small></div></div></div>
+                        <div class="col-md-3 mb-3"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-success mb-0">{{ total_verse|monnaie }}</h4><small>Total versé — en trésorerie (FCFA)</small></div></div></div>
+                        <div class="col-md-3 mb-3"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-danger mb-0">{{ total_reste|monnaie }}</h4><small>Reste à collecter (FCFA)</small></div></div></div>
+                    </div>
+
+                    {% if engagements %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-list-header">
+                                    <tr>
+                                        <th class="ex-width-50px"></th>
+                                        <th>Actions</th>
+                                        <th>N°</th>
+                                        <th>Date</th>
+                                        {% if admin_financier %}<th>Église</th>{% endif %}
+                                        <th>Libellé</th>
+                                        <th>Objectif</th>
+                                        <th class="text-center">Inscrits</th>
+                                        <th class="text-end">Montant global</th>
+                                        <th class="text-end">Promis</th>
+                                        <th class="text-end">Versé</th>
+                                        <th class="text-end">Reste à verser</th>
+                                        <th>État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for e in engagements %}
+                                        <tr>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary btn-deroule" data-cible="detail-{{ e.pk }}" title="Voir les personnes inscrites" aria-expanded="false">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-2" role="group">
+                                                    <a href="{% url 'engagement_detail' e.pk %}" class="btn btn-outline-info" title="Voir"><i class="fas fa-eye"></i></a>
+                                                    {% if peut_creer %}
+                                                    <a href="{% url 'engagement_detail' e.pk %}?ouvrir=popup" class="btn btn-outline-success" title="Inscrire une personne / enregistrer un versement"><i class="fas fa-user-plus"></i></a>
+                                                    {% endif %}
+                                        
+                                                </div>
+                                            </td>
+                                            <td>{{ e.pk }}</td>
+                                            <td>{{ e.date_engagement|date:"d/m/Y" }}</td>
+                                            {% if admin_financier %}<td>{{ e.eglise.nom_eglise }}</td>{% endif %}
+                                            <td><strong>{{ e.libelle_engag }}</strong></td>
+                                            <td>{{ e.objectif_engag|default:"Aucun" }}</td>
+                                            <td class="text-center">{{ e.nb_personnes }}</td>
+                                            <td class="text-end">{{ e.montant_global|monnaie }}</td>
+                                            <td class="text-end">{{ e.total_engage|monnaie }}</td>
+                                            <td class="text-end text-success">{{ e.total_verse|monnaie }}</td>
+                                            <td class="text-end {% if e.est_solde %}text-success{% else %}text-danger{% endif %}">{{ e.reste_a_verser|monnaie }}</td>
+                                            <td>{% if e.est_solde %}<span class="badge bg-success">Soldé</span>{% else %}<span class="badge bg-warning text-dark">En cours</span>{% endif %}</td>
+                                        </tr>
+                                        <tr id="detail-{{ e.pk }}" class="d-none">
+                                            <td></td>
+                                            <td colspan="{% if admin_financier %}11{% else %}10{% endif %}" class="ex-background-f8fafc">
+                                                <div class="py-2">
+                                                    <div class="fw-semibold mb-2"><i class="fas fa-users me-1"></i>Personnes inscrites ({{ e.nb_personnes }})</div>
+                                                    <div class="apercu-inscrits" data-url="{% url 'engagement_personnes_apercu' e.pk %}"><span class="text-muted small">Chargement…</span></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>Aucun engagement trouvé.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.btn-deroule').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var ligne = document.getElementById(btn.getAttribute('data-cible'));
+        var ouvert = ligne.classList.toggle('d-none') === false;
+        btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        btn.querySelector('i').className = ouvert ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+        var zone = ligne.querySelector('.apercu-inscrits');
+        if (ouvert && zone && !zone.dataset.charge) {
+            zone.dataset.charge = '1';   // un seul chargement par ligne
+            fetch(zone.dataset.url, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+                .then(function (html) { zone.innerHTML = html; })
+                .catch(function () { zone.dataset.charge = ''; zone.innerHTML = '<span class="text-danger small">Chargement impossible, réessayez.</span>'; });
+        }
+    });
+});
+</script>
+{% endblock %}

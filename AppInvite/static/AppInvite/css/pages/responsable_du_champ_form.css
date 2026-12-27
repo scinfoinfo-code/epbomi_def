@@ -1,0 +1,154 @@
+/* Styles de la page « responsable_du_champ_form.html » */
+
+.fiche-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.fiche-header h3 {
+    color: var(--primary-dark, #013947);
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.designation-box { min-width: 260px; flex: 1; max-width: 380px; }
+.designation-box label {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #013947;
+    margin-bottom: 4px;
+    display: block;
+}
+.designation-box .form-control {
+    border: 1px solid #8fb8e0;
+    background: #eaf3fb;
+    border-radius: 8px;
+    padding: 9px 12px;
+}
+
+.fiche-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(1, 57, 71, .08);
+    border: 1px solid #dbeaee;
+    margin-bottom: 22px;
+    padding: 22px 26px;
+}
+
+.section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.section-badge {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,.15);
+}
+.section-badge.s1 { background: linear-gradient(135deg, #2d5aa0, #1a3a6b); }
+.section-badge.s2 { background: linear-gradient(135deg, #02afd7, #006987); }
+.section-badge.s3 { background: linear-gradient(135deg, #8b6fe8, #5b3fc4); }
+
+.section-title-row h4 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.section-title-row.s1 h4 { color: #1a3a6b; }
+.section-title-row.s2 h4 { color: #006987; }
+.section-title-row.s3 h4 { color: #5b3fc4; }
+
+.fiche-card.s1 { border-left: 4px solid #2d5aa0; }
+.fiche-card.s2 { border-left: 4px solid #02afd7; }
+.fiche-card.s3 { border-left: 4px solid #8b6fe8; }
+
+.field-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding-left: 52px;
+}
+.field-row label {
+    width: 110px;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-size: .88rem;
+    color: #222;
+}
+.field-row .field-wrap { flex: 1; max-width: 480px; }
+.field-row .form-control {
+    width: 100%;
+    border: 1px solid #8fb8e0;
+    background: #eaf3fb;
+    border-radius: 6px;
+    padding: 9px 12px;
+}
+.field-row .form-control:focus {
+    border-color: #02afd7;
+    box-shadow: 0 0 0 .2rem rgba(2,175,215,.15);
+    background: #fff;
+}
+.field-row .invalid-feedback { display: block; font-size: .78rem; }
+
+.actions-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+.actions-bar .btn-save {
+    background: linear-gradient(135deg, #006987, #02afd7);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 10px;
+}
+.actions-bar .btn-save:hover { opacity: .92; color: #fff; }
+.actions-bar .btn-cancel {
+    background: #fdeceb;
+    color: #b8323c;
+    border: 1px solid #f3c9cc;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 10px;
+}
+.actions-bar .btn-cancel:hover { background: #f8d7d9; color: #b8323c; }
+
+@media (max-width: 700px) {
+    .field-row { flex-direction: column; align-items: stretch; padding-left: 0; }
+    .field-row label { width: auto; }
+    .field-row .field-wrap { max-width: 100%; }
+}
+
+/* ── Harmonisation avec invite_form.html ── */
+.fiche-card, .fiche-card.s1, .fiche-card.s2, .fiche-card.s3 {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px;
+    box-shadow: none; padding: 1.25rem; margin-bottom: 1.5rem;
+}
+.section-title-row { padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 1rem; }
+.section-title-row h4 { text-decoration: none; font-size: 1.1rem; color: #0f172a !important; }
+.field-row .form-control, .designation-box .form-control {
+    border: 1px solid #dbe2ea; background: #fff; border-radius: 12px; padding: .7rem .85rem;
+}
+.field-row .form-control:focus, .designation-box .form-control:focus {
+    border-color: #006987; box-shadow: 0 0 0 .2rem rgba(0,105,135,.15);
+}
+.designation-box { max-width: 100%; }
+.actions-bar { margin-bottom: 0; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+.actions-bar .btn-save { background: linear-gradient(135deg, #006987 0%, #013947 100%); border-radius: 12px; }
+.actions-bar .btn-cancel { border-radius: 12px; }

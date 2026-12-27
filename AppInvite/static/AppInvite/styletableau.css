@@ -1,0 +1,10 @@
+.table td, .table th {
+    white-space: nowrap;
+}
+
+.btn {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    border-radius: 0.2rem;
+}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_form.css' %}">
+<div class="container-fluid py-4">
+    <div class="engag-wrap">
+        <div>
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-hand-holding-usd me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Fixez l'objectif et le montant global ; les personnes s'inscrivent ensuite sur la fiche de l'engagement.</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-hand-holding-usd me-1"></i>Engagement</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" enctype="multipart/form-data" class="form-engagement">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>{% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="row g-3">
+                            {# Champ : date_engagement #}
+                            <div class="col-4">
+                                <div class="field-block">
+                                    <label for="{{ form.date_engagement.id_for_label }}" class="form-label fw-semibold">{{ form.date_engagement.label }}{% if form.date_engagement.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                    {{ form.date_engagement|add_class:"form-control" }}
+                                    {% if form.date_engagement.help_text %}<div class="form-text small text-muted">{{ form.date_engagement.help_text }}</div>{% endif %}
+                                    {% for error in form.date_engagement.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+
+                            {# Champ : objectif_engag #}
+                          
+
+                            {# Champ : libelle_engag #}
+                            <div class="col-7">
+                                <div class="field-block">
+                                    <label for="{{ form.libelle_engag.id_for_label }}" class="form-label fw-semibold">{{ form.libelle_engag.label }}{% if form.libelle_engag.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                    {{ form.libelle_engag|add_class:"form-control" }}
+                                    {% if form.libelle_engag.help_text %}<div class="form-text small text-muted">{{ form.libelle_engag.help_text }}</div>{% endif %}
+                                    {% for error in form.libelle_engag.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+
+                            {# Champ : montant_global #}
+                            <div class="col-4">
+                                <div class="field-block">
+                                    <label for="{{ form.montant_global.id_for_label }}" class="form-label fw-semibold">{{ form.montant_global.label }}{% if form.montant_global.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                    {{ form.montant_global|add_class:"form-control" }}
+                                    {% if form.montant_global.help_text %}<div class="form-text small text-muted">{{ form.montant_global.help_text }}</div>{% endif %}
+                                    {% for error in form.montant_global.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+
+                            {# Champ : piece_justificative #}
+                            <div class="col-8">
+                                <div class="field-block">
+                                    <label for="{{ form.piece_justificative.id_for_label }}" class="form-label fw-semibold">{{ form.piece_justificative.label }}{% if form.piece_justificative.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                    {{ form.piece_justificative|add_class:"form-control" }}
+                                    {% if form.piece_justificative.help_text %}<div class="form-text small text-muted">{{ form.piece_justificative.help_text }}</div>{% endif %}
+                                    {% for error in form.piece_justificative.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+
+                            {# Champ : observation #}
+                            <div class="col-12">
+                                <div class="field-block">
+                                    <label for="{{ form.observation.id_for_label }}" class="form-label fw-semibold">{{ form.observation.label }}{% if form.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                    {{ form.observation|add_class:"form-control" }}
+                                    {% if form.observation.help_text %}<div class="form-text small text-muted">{{ form.observation.help_text }}</div>{% endif %}
+                                    {% for error in form.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pres-actions">
+                            <a href="{% if engagement %}{% url 'engagement_detail' engagement.pk %}{% else %}{% url 'engagement_list' %}{% endif %}" class="btn btn-secondary px-4"><i class="fas fa-times me-1"></i>Annuler</a>
+                            <button type="submit" class="btn btn-pres-primary px-4"><i class="fas fa-save me-1"></i>Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% include 'includes/montant_js.html' %}
+<script>
+// Confirmation avant d'enregistrer l'engagement
+(function () {
+    var form = document.querySelector('form[method="post"]');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+        var lib = document.getElementById('id_libelle_engag'), mt = document.getElementById('id_montant_global');
+        var msg = 'Confirmez-vous l\'enregistrement de l\'engagement « ' + (lib ? lib.value.trim() : '') + ' »'
+                + (mt && mt.value.trim() ? ' d\'un montant global de ' + mt.value.trim() + ' FCFA' : '') + ' ?';
+        if (!window.confirm(msg)) e.preventDefault();
+    });
+})();
+</script>
+{% endblock %}

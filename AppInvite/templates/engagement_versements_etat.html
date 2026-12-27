@@ -1,0 +1,97 @@
+{% load static %}{% load finance_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if mode == 'jour' %}Versements du {{ date_debut|date:"d-m-Y" }}{% else %}Montants versés du {{ date_debut|date:"d-m-Y" }} au {{ date_fin|date:"d-m-Y" }}{% endif %} : {{ e.libelle_engag }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'engagement_detail' e.pk %}">Retour à la fiche</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>{% if mode == 'jour' %}VERSEMENTS DU {{ date_debut|date:"d/m/Y" }}{% else %}MONTANTS VERSÉS DU {{ date_debut|date:"d/m/Y" }} AU {{ date_fin|date:"d/m/Y" }}{% endif %}</h1>
+                    <div class="eglise">{{ e.eglise.nom_eglise }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="entete">
+            <div><span class="lib">Engagement</span><span>{{ e.libelle_engag }}</span></div>
+            <div><span class="lib">Date de l'engagement</span><span>{{ e.date_engagement|date:"d/m/Y" }}</span></div>
+            <div><span class="lib">Montant global visé (FCFA)</span><span>{{ e.montant_global|monnaie }}</span></div>
+            <div><span class="lib">Total versé à ce jour (FCFA)</span><span>{{ e.total_verse|monnaie }}</span></div>
+            <div><span class="lib">{% if mode == 'jour' %}Versé ce jour (FCFA){% else %}Versé sur la période (FCFA){% endif %}</span><span><strong>{{ total|monnaie }}</strong></span></div>
+            <div><span class="lib">Versements / personnes</span><span>{{ versements|length }} / {{ personnes|length }}</span></div>
+        </div>
+
+        {% if mode == 'jour' %}
+        <table class="detail">
+            <thead><tr>
+                <th class="ex-width-26px">N°</th><th>Nom complet</th><th class="ex-width-100px">Téléphone</th>
+                <th class="d ex-width-100px">Montant versé</th><th>Observation</th><th>Enregistré par</th>
+            </tr></thead>
+            <tbody>
+                {% for v in versements %}
+                <tr>
+                    <td class="c">{{ forloop.counter }}</td><td>{{ v.personne.nom_complet_pie }}</td>
+                    <td>{{ v.personne.telephone_pie|default:"Aucun" }}</td><td class="d">{{ v.montant|monnaie }}</td>
+                    <td>{{ v.observation|default:"Aucun" }}</td><td>{{ v.enregistre_par }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="c">Aucun versement à cette date.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if versements %}<tfoot><tr><td colspan="3">TOTAL</td><td class="d">{{ total|monnaie }}</td><td colspan="2"></td></tr></tfoot>{% endif %}
+        </table>
+        {% else %}
+        <table class="detail">
+            <thead><tr>
+                <th class="ex-width-26px">N°</th><th>Nom complet</th><th class="ex-width-100px">Téléphone</th>
+                <th class="d ex-width-78px">Montant engagé</th><th class="c ex-width-70px">Nb vers.</th>
+                <th class="d ex-width-85px">Versé sur la période</th><th class="d ex-width-78px">Total versé à ce jour</th>
+                <th class="d ex-width-70px">Reste à verser</th>
+            </tr></thead>
+            <tbody>
+                {% for l in personnes %}
+                <tr>
+                    <td class="c">{{ forloop.counter }}</td><td>{{ l.p.nom_complet_pie }}</td>
+                    <td>{{ l.p.telephone_pie|default:"Aucun" }}</td><td class="d">{{ l.p.montant_pers_engag|monnaie }}</td>
+                    <td class="c">{{ l.nb }}</td><td class="d"><strong>{{ l.montant|monnaie }}</strong></td>
+                    <td class="d">{{ l.p.montant_total_verse|monnaie }}</td><td class="d">{{ l.p.reste_a_verser|monnaie }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="c">Aucun versement sur cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if personnes %}<tfoot><tr><td colspan="4">TOTAL</td><td class="c">{{ versements|length }}</td><td class="d">{{ total|monnaie }}</td><td colspan="2"></td></tr></tfoot>{% endif %}
+        </table>
+
+        {% if jours %}
+        <div class="recap-liste">
+            <h2>Récapitulatif par date</h2>
+            <table class="detail">
+                <thead><tr><th>Date</th><th class="c">Nombre de versements</th><th class="d">Montant versé</th></tr></thead>
+                <tbody>
+                    {% for j in jours %}<tr><td>{{ j.date|date:"d/m/Y" }}</td><td class="c">{{ j.nb }}</td><td class="d">{{ j.montant|monnaie }}</td></tr>{% endfor %}
+                </tbody>
+                <tfoot><tr><td>TOTAL</td><td class="c">{{ versements|length }}</td><td class="d">{{ total|monnaie }}</td></tr></tfoot>
+            </table>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <div class="signatures"><div>Le Responsable Financier</div><div>Le Pasteur</div></div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-route me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie des informations de la visite</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-route me-1"></i>Fiche visite</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Visiteur ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user"></i></div>
+                                <h5 class="section-title">Visiteur</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : identite_visiteur #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.identite_visiteur.id_for_label }}" class="form-label fw-semibold">{{ form.identite_visiteur.label }}{% if form.identite_visiteur.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.identite_visiteur|add_class:"form-control" }}
+                                        {% if form.identite_visiteur.help_text %}<div class="form-text small text-muted">{{ form.identite_visiteur.help_text }}</div>{% endif %}
+                                        {% for error in form.identite_visiteur.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : organisation #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.organisation.id_for_label }}" class="form-label fw-semibold">{{ form.organisation.label }}{% if form.organisation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.organisation|add_class:"form-control" }}
+                                        {% if form.organisation.help_text %}<div class="form-text small text-muted">{{ form.organisation.help_text }}</div>{% endif %}
+                                        {% for error in form.organisation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : respo_visiteur #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.respo_visiteur.id_for_label }}" class="form-label fw-semibold">{{ form.respo_visiteur.label }}{% if form.respo_visiteur.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.respo_visiteur|add_class:"form-control" }}
+                                        {% if form.respo_visiteur.help_text %}<div class="form-text small text-muted">{{ form.respo_visiteur.help_text }}</div>{% endif %}
+                                        {% for error in form.respo_visiteur.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : membres_delegation #}
+                                <div class="col-12">
+                                    <div class="field-block">
+                                        <label for="{{ form.membres_delegation.id_for_label }}" class="form-label fw-semibold">{{ form.membres_delegation.label }}{% if form.membres_delegation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.membres_delegation|add_class:"form-control" }}
+                                        {% if form.membres_delegation.help_text %}<div class="form-text small text-muted">{{ form.membres_delegation.help_text }}</div>{% endif %}
+                                        {% for error in form.membres_delegation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Visite ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-route"></i></div>
+                                <h5 class="section-title">Visite</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : date_visite #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_visite.id_for_label }}" class="form-label fw-semibold">{{ form.date_visite.label }}{% if form.date_visite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_visite|add_class:"form-control" }}
+                                        {% if form.date_visite.help_text %}<div class="form-text small text-muted">{{ form.date_visite.help_text }}</div>{% endif %}
+                                        {% for error in form.date_visite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : motif_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.motif_inv.id_for_label }}" class="form-label fw-semibold">{{ form.motif_inv.label }}{% if form.motif_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.motif_inv|add_class:"form-control" }}
+                                        {% if form.motif_inv.help_text %}<div class="form-text small text-muted">{{ form.motif_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.motif_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : est_responsable_siege #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.est_responsable_siege.id_for_label }}" class="form-label fw-semibold">{{ form.est_responsable_siege.label }}{% if form.est_responsable_siege.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        <div class="form-check">
+                                            {{ form.est_responsable_siege|add_class:"form-check-input" }}
+                                            <label class="form-check-label" for="{{ form.est_responsable_siege.id_for_label }}">{{ form.est_responsable_siege.label }}</label>
+                                        </div>
+                                        {% if form.est_responsable_siege.help_text %}<div class="form-text small text-muted">{{ form.est_responsable_siege.help_text }}</div>{% endif %}
+                                        {% for error in form.est_responsable_siege.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'visite_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'visite_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

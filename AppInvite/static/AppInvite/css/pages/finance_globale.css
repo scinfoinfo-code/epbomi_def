@@ -1,0 +1,20 @@
+/* Styles de la page « finance_globale.html » */
+
+.print-only { display: none; }
+@media print {
+    .sidebar, .topbar, .app-footer, .sidebar-backdrop, .no-print, .filter-zone { display: none !important; }
+    .page-wrapper { margin-left: 0 !important; width: 100% !important; }
+    .main-content { padding: 0 !important; }
+    .card { box-shadow: none !important; border: 0 !important; }
+    .print-only { display: block; margin-bottom: 14px; }
+    .print-only h2 { font-size: 20px; margin: 0 0 4px; }
+    .table-list-header th { background: #eee !important; color: #000 !important; }
+    table { page-break-inside: auto; } tr { page-break-inside: avoid; }
+}
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.ex-height-1 {
+    height: 60px;
+    width: auto;
+    margin-bottom: 6px;
+}

@@ -1,0 +1,85 @@
+/* ════════════════════════════════════════════════════════════════════
+   FORMULAIRES DE SAISIE À TAILLE FIXE (non responsive)
+   --------------------------------------------------------------------
+   Problème : en réduisant la fenêtre, les colonnes Bootstrap
+   (col-md-*, col-lg-*...) s'empilent / se juxtaposent et désorganisent
+   la page.  Solution : chaque formulaire POST garde une largeur fixe et
+   ses colonnes gardent leur proportion « bureau » ; si la fenêtre est
+   plus étroite, une barre de défilement horizontale apparaît.
+
+   >>> Pour modifier à la main :
+   1. LARGEUR du formulaire      -> variable --form-largeur ci-dessous
+   2. LARGEUR d'UN champ         -> AppInvite/form.py, méthode
+                                    DateFormatModelForm._largeur_ch (en « ch »)
+   3. Largeur d'un champ précis  -> ajouter style="width:20ch" au widget
+                                    dans la classe *Form concernée (attrs)
+   ════════════════════════════════════════════════════════════════════ */
+:root { --form-largeur: 1100px; }
+
+/* Le bloc qui contient le formulaire défile horizontalement au lieu de se casser */
+.pres-card .pres-body { overflow-x: auto; }
+
+/* Formulaire de saisie (méthode POST) : taille fixe */
+.pres-card form[method="post" i] {
+    width: var(--form-largeur);
+    min-width: var(--form-largeur);
+}
+
+/* Les lignes ne passent jamais à la ligne suivante « par réflexe responsive » */
+.pres-card form[method="post" i] .row { flex-wrap: wrap; }
+
+.pres-card form[method="post" i] .col-sm-1 { flex: 0 0 auto; width: 8.333333%; }
+.pres-card form[method="post" i] .col-sm-2 { flex: 0 0 auto; width: 16.666667%; }
+.pres-card form[method="post" i] .col-sm-3 { flex: 0 0 auto; width: 25.0%; }
+.pres-card form[method="post" i] .col-sm-4 { flex: 0 0 auto; width: 33.333333%; }
+.pres-card form[method="post" i] .col-sm-5 { flex: 0 0 auto; width: 41.666667%; }
+.pres-card form[method="post" i] .col-sm-6 { flex: 0 0 auto; width: 50.0%; }
+.pres-card form[method="post" i] .col-sm-7 { flex: 0 0 auto; width: 58.333333%; }
+.pres-card form[method="post" i] .col-sm-8 { flex: 0 0 auto; width: 66.666667%; }
+.pres-card form[method="post" i] .col-sm-9 { flex: 0 0 auto; width: 75.0%; }
+.pres-card form[method="post" i] .col-sm-10 { flex: 0 0 auto; width: 83.333333%; }
+.pres-card form[method="post" i] .col-sm-11 { flex: 0 0 auto; width: 91.666667%; }
+.pres-card form[method="post" i] .col-sm-12 { flex: 0 0 auto; width: 100.0%; }
+.pres-card form[method="post" i] .col-md-1 { flex: 0 0 auto; width: 8.333333%; }
+.pres-card form[method="post" i] .col-md-2 { flex: 0 0 auto; width: 16.666667%; }
+.pres-card form[method="post" i] .col-md-3 { flex: 0 0 auto; width: 25.0%; }
+.pres-card form[method="post" i] .col-md-4 { flex: 0 0 auto; width: 33.333333%; }
+.pres-card form[method="post" i] .col-md-5 { flex: 0 0 auto; width: 41.666667%; }
+.pres-card form[method="post" i] .col-md-6 { flex: 0 0 auto; width: 50.0%; }
+.pres-card form[method="post" i] .col-md-7 { flex: 0 0 auto; width: 58.333333%; }
+.pres-card form[method="post" i] .col-md-8 { flex: 0 0 auto; width: 66.666667%; }
+.pres-card form[method="post" i] .col-md-9 { flex: 0 0 auto; width: 75.0%; }
+.pres-card form[method="post" i] .col-md-10 { flex: 0 0 auto; width: 83.333333%; }
+.pres-card form[method="post" i] .col-md-11 { flex: 0 0 auto; width: 91.666667%; }
+.pres-card form[method="post" i] .col-md-12 { flex: 0 0 auto; width: 100.0%; }
+.pres-card form[method="post" i] .col-lg-1 { flex: 0 0 auto; width: 8.333333%; }
+.pres-card form[method="post" i] .col-lg-2 { flex: 0 0 auto; width: 16.666667%; }
+.pres-card form[method="post" i] .col-lg-3 { flex: 0 0 auto; width: 25.0%; }
+.pres-card form[method="post" i] .col-lg-4 { flex: 0 0 auto; width: 33.333333%; }
+.pres-card form[method="post" i] .col-lg-5 { flex: 0 0 auto; width: 41.666667%; }
+.pres-card form[method="post" i] .col-lg-6 { flex: 0 0 auto; width: 50.0%; }
+.pres-card form[method="post" i] .col-lg-7 { flex: 0 0 auto; width: 58.333333%; }
+.pres-card form[method="post" i] .col-lg-8 { flex: 0 0 auto; width: 66.666667%; }
+.pres-card form[method="post" i] .col-lg-9 { flex: 0 0 auto; width: 75.0%; }
+.pres-card form[method="post" i] .col-lg-10 { flex: 0 0 auto; width: 83.333333%; }
+.pres-card form[method="post" i] .col-lg-11 { flex: 0 0 auto; width: 91.666667%; }
+.pres-card form[method="post" i] .col-lg-12 { flex: 0 0 auto; width: 100.0%; }
+.pres-card form[method="post" i] .col-xl-1 { flex: 0 0 auto; width: 8.333333%; }
+.pres-card form[method="post" i] .col-xl-2 { flex: 0 0 auto; width: 16.666667%; }
+.pres-card form[method="post" i] .col-xl-3 { flex: 0 0 auto; width: 25.0%; }
+.pres-card form[method="post" i] .col-xl-4 { flex: 0 0 auto; width: 33.333333%; }
+.pres-card form[method="post" i] .col-xl-5 { flex: 0 0 auto; width: 41.666667%; }
+.pres-card form[method="post" i] .col-xl-6 { flex: 0 0 auto; width: 50.0%; }
+.pres-card form[method="post" i] .col-xl-7 { flex: 0 0 auto; width: 58.333333%; }
+.pres-card form[method="post" i] .col-xl-8 { flex: 0 0 auto; width: 66.666667%; }
+.pres-card form[method="post" i] .col-xl-9 { flex: 0 0 auto; width: 75.0%; }
+.pres-card form[method="post" i] .col-xl-10 { flex: 0 0 auto; width: 83.333333%; }
+.pres-card form[method="post" i] .col-xl-11 { flex: 0 0 auto; width: 91.666667%; }
+.pres-card form[method="post" i] .col-xl-12 { flex: 0 0 auto; width: 100.0%; }
+.pres-card form[method="post" i] .col-12 { flex: 0 0 auto; width: 100%; }
+
+/* Les champs ne dépassent jamais leur colonne ; leur largeur propre est posée
+   par form.py (attribut style="width:Nch") d'après la longueur de la propriété. */
+.pres-card form[method="post" i] .form-control,
+.pres-card form[method="post" i] .form-select { max-width: 100%; }
+.pres-card form[method="post" i] textarea.form-control { width: 100%; }

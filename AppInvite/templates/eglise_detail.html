@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail de l'église{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-church me-2"></i>Détail de l'église</h3>
+                            <small class="opacity-75">Consultation de la fiche</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                <a href="{% url 'eglise_update' eglise.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>
+                <a href="{% url 'eglise_list' %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-file-alt"></i></div>
+                    <h5 class="section-title">Informations</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nom de l'église</span>
+                            <p class="detail-value">{{ eglise.nom_eglise }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Type</span>
+                            <p class="detail-value">{{ eglise.typeEglise }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Ville</span>
+                            <p class="detail-value">{{ eglise.ville }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Quartier</span>
+                            <p class="detail-value">{{ eglise.quartier }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Sous-quartier</span>
+                            <p class="detail-value">{{ eglise.sous_quartier }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Repère</span>
+                            <p class="detail-value">{{ eglise.repere }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Construite</span>
+                            <p class="detail-value">{{ eglise.construite|yesno:"Oui,Non" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact</span>
+                            <p class="detail-value">{{ eglise.contact }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Pasteur actuel</span>
+                            <p class="detail-value">{{ eglise.pasteur_actuel }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Pasteur second</span>
+                            <p class="detail-value">{{ eglise.pasteur_second }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Téléphone église</span>
+                            <p class="detail-value">{{ eglise.cel_eglise }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date d'ouverture</span>
+                            <p class="detail-value">{{ eglise.date_ouverture|date:'d/m/Y' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Pays</span>
+                            <p class="detail-value">{{ eglise.pays }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

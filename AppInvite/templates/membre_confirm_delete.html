@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong>Attention !</strong> Cette action est irréversible.
+                        Le membre sera définitivement supprimé de la base de données.
+                    </div>
+
+                    <div class="card bg-light mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Détails du membre à supprimer</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <p><strong>Nom complet :</strong> {{ membre.nom_complet }}</p>
+                                    <p><strong>Sexe :</strong> {{ membre.sexe }}</p>
+                                    <p><strong>Profession :</strong> {{ membre.profession }}</p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <p><strong>Statut :</strong> {{ membre.statut }}</p>
+                                    <p><strong>Commune :</strong> {{ membre.commune }}</p>
+                                    <p><strong>Église :</strong> {{ membre.eglise|default:"Non assignée" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'membre_detail' membre.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-eye me-1"></i>Voir les détails
+                        </a>
+                        <a href="{% url 'membre_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Annuler
+                        </a>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger"
+                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce membre ? Cette action ne peut pas être annulée.')">
+                                <i class="fas fa-trash me-1"></i>Supprimer définitivement
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

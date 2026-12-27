@@ -1,0 +1,11 @@
+/* Styles du gabarit base.html (profil lecture seule) */
+
+.lecture-seule-masque { display: none !important; }
+.barre-export { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+@media print {
+    .sidebar, .topbar, .app-footer, .barre-export, .filter-zone, .sidebar-backdrop, .pagination { display: none !important; }
+    .page-wrapper { margin-left: 0 !important; width: 100% !important; }
+    .main-content { padding: 0 !important; }
+    .card { box-shadow: none !important; border: 0 !important; }
+    .table-list-header th { background: #eee !important; color: #000 !important; }
+}

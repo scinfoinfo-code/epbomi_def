@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load finance_tags %}
+{% load reservation_tags %}
+
+{% block title %}Réservation n° {{ r.pk }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+<style>
+    .resa-boutons { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; justify-content: center; align-items: center; gap: 10px; margin-top: 1.5rem; }
+    .resa-boutons .btn { position: static !important; display: inline-block !important; flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; margin: 0 !important; white-space: nowrap; }
+    .resa-boutons .btn-success { background: #198754 !important; border-color: #198754 !important; color: #fff !important; }
+    .resa-boutons .btn-danger { background: #dc3545 !important; border-color: #dc3545 !important; color: #fff !important; }
+    .resa-boutons .btn-reporter { background: #0d6efd !important; border-color: #0d6efd !important; color: #fff !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-door-open me-2"></i>Réservation n° {{ r.pk }} — {{ r.nom_salle }}</h3>
+                            <small class="opacity-75">{{ r.NatureProgramme }} · {{ r.datedebut_programme|date:"d/m/Y H:i" }} → {{ r.datefin_programme|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <span class="resa-statut {{ r.StatusDemande|classe_statut }}">{% if r.est_validee %}<i class="fas fa-lock me-1"></i>{% endif %}{{ r.StatusDemande }}</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    {% if r.est_validee %}
+                    <div class="alert alert-secondary resa-alerte-verrou"><i class="fas fa-lock me-2"></i>Demande validée : elle ne peut plus être modifiée ni supprimée.</div>
+                    {% endif %}
+                    {% if conflits and not r.est_validee %}
+                    <div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i><strong>Salle non disponible</strong> — déjà accordée sur ce créneau :
+                        {% for c in conflits %}« {{ c.NatureProgramme }} » du {{ c.datedebut_programme|date:"d/m/Y H:i" }} au {{ c.datefin_programme|date:"d/m/Y H:i" }} ({{ c.demandeur }}){% if not forloop.last %} ; {% endif %}{% endfor %}.
+                        Cette demande ne pourra pas être validée tant que le créneau est pris.</div>
+                    {% endif %}
+
+                    <div class="section-card">
+                        <div class="section-header"><div class="section-icon"><i class="fas fa-info-circle"></i></div><h5 class="section-title">Demande</h5></div>
+                        <dl class="resa-dl">
+                            {% if admin_financier %}<dt>Église</dt><dd>{{ r.eglise.nom_eglise }}</dd>{% endif %}
+                            <dt>Demandeur</dt><dd>{{ r.demandeur }}</dd>
+                            <dt>Date de réservation</dt><dd>{{ r.date_reservation|date:"d/m/Y" }}</dd>
+                            <dt>Salle</dt><dd>{{ r.nom_salle }}</dd>
+                            <dt>Climatisation</dt><dd>{{ r.climatisation }}</dd>
+                            <dt>Nature du programme</dt><dd><span class="resa-nature"><span class="resa-pastille" style="background:{{ r.NatureProgramme|couleur_nature }}"></span>{{ r.NatureProgramme }}</span></dd>
+                            <dt>Début</dt><dd>{{ r.datedebut_programme|date:"l d/m/Y à H:i" }}</dd>
+                            <dt>Fin</dt><dd>{{ r.datefin_programme|date:"l d/m/Y à H:i" }}</dd>
+                            <dt>Observation</dt><dd>{{ r.observation }}</dd>
+                            {% if r.piece_justificative %}<dt>Pièce justificative</dt><dd><a href="{{ r.piece_justificative.url }}" target="_blank" rel="noopener"><i class="fas fa-paperclip me-1"></i>Ouvrir</a></dd>{% endif %}
+                        </dl>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header"><div class="section-icon"><i class="fas fa-coins"></i></div><h5 class="section-title">Finances (FCFA)</h5></div>
+                        <dl class="resa-dl">
+                            <dt>Forfait par jour</dt><dd>{{ r.PrixJour|monnaie }}</dd>
+                            <dt>Jours facturés</dt><dd>{{ r.jours_factures }}</dd>
+                            <dt>Heures totales</dt><dd>{{ r.HeuresTotales|floatformat:"-2" }} h</dd>
+                            <dt>Montant de la salle</dt><dd>{{ r.MontantSalle|monnaie }}</dd>
+                            {% for option in r.options_selectionnees.all %}
+                            <dt>Option : {{ option.libelle }}</dt><dd>{{ option.jours }} jour(s) × {{ option.prix_jour|monnaie }} = {{ option.total|monnaie }}</dd>
+                            {% endfor %}
+                            <dt>Montant total à payer</dt><dd class="fw-bold">{{ r.PrixLocation|monnaie }}</dd>
+                            <dt>Avance versée</dt><dd>{{ r.AvanceVerse|monnaie }}</dd>
+
+                            <dt>Reste à payer</dt><dd class="{% if r.reste_a_payer %}text-danger fw-bold{% endif %}">{{ r.reste_a_payer|monnaie }}</dd>
+                            {% if r.est_validee %}
+                            <dt>Trésorerie</dt>
+                            <dd>{% if r.mouvement_id %}<i class="fas fa-check-circle text-success me-1"></i>{{ r.TotalPaye|monnaie }} FCFA versés en entrée le {{ r.mouvement.date|date:"d/m/Y" }} (mouvement n° {{ r.mouvement_id }}){% else %}Aucun montant encaissé : rien versé en trésorerie.{% endif %}</dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header"><div class="section-icon"><i class="fas fa-stamp"></i></div><h5 class="section-title">Suivi</h5></div>
+                        <dl class="resa-dl">
+                            <dt>Validé par</dt><dd>{{ r.ValiderPar|default:"Aucun" }}{% if r.date_validation %} le {{ r.date_validation|date:"d/m/Y" }}{% endif %}</dd>
+                            <dt>Enregistré par</dt><dd>{{ r.enregistre_par }} le {{ r.date_creation|date:"d/m/Y H:i" }}</dd>
+                            <dt>Modifié par</dt><dd>{{ r.modif_par|default:"—" }}{% if r.modif_par %} le {{ r.modifie_le|date:"d/m/Y H:i" }}{% endif %}</dd>
+                        </dl>
+                    </div>
+
+                                <div class="resa-boutons">
+                        <a href="{% url 'reservation_salle_list' %}" class="btn btn-secondary px-3"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        <a href="{% url 'reservation_salle_facture' r.pk %}" class="btn btn-outline-primary px-3"><i class="fas fa-print me-1"></i>Imprimer la facture</a>
+                        {% if peut_statuer and not r.est_validee %}
+                            <form method="post" action="{% url 'reservation_salle_statut' r.pk %}" style="display: contents;">
+                                {% csrf_token %}
+                                <button type="submit" name="statut" value="Validée" class="btn btn-success px-3" onclick="return confirm('Valider cette demande ? Elle ne sera plus modifiable et le montant encaissé ira en trésorerie.');"><i class="fas fa-check me-1"></i>Valider</button>
+                                {% if r.StatusDemande != 'Annulée' %}<button type="submit" name="statut" value="Annulée" class="btn btn-danger px-3"><i class="fas fa-times me-1"></i>Refuser</button>{% endif %}
+                                {% if r.StatusDemande != 'Reportée' %}<button type="submit" name="statut" value="Reportée" class="btn btn-primary btn-reporter px-3"><i class="fas fa-clock me-1"></i>Reporter</button>{% endif %}
+                                {% if r.StatusDemande != 'En attente' %}<button type="submit" name="statut" value="En attente" class="btn btn-warning px-3"><i class="fas fa-hourglass-half me-1"></i>En attente</button>{% endif %}
+                            </form>
+                            <a href="{% url 'reservation_salle_update' r.pk %}" class="btn btn-pres-primary px-3"><i class="fas fa-pen me-1"></i>Modifier</a>
+                        
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

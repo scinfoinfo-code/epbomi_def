@@ -1,0 +1,20 @@
+/* Styles de la page « engagement_form.html » */
+
+/* Page « Engagement » : formulaire à taille fixe ADAPTÉE à la carte (aucune barre de défilement).
+   Pour changer la largeur : modifier --engag-largeur. */
+.engag-wrap { --engag-largeur: 820px; width: 100%; max-width: var(--engag-largeur); margin: 0 auto; }
+.engag-wrap .pres-card .pres-body { overflow-x: visible; padding: 1.5rem 1.75rem; }
+.engag-wrap .pres-card form.form-engagement[method="post" i] { width: 100%; min-width: 0; }
+.engag-wrap .field-block { height: auto; }
+.engag-wrap .field-block .form-control,
+.engag-wrap .field-block .form-select { max-width: 100%; }
+.engag-wrap .engag-type { display: flex; align-items: flex-start; gap: .5rem; }
+.engag-wrap .engag-type .engag-select { flex: 1 1 auto; min-width: 0; }
+.engag-wrap .engag-type .select2-container { width: 100% !important; }
+.engag-wrap .engag-type .btn { flex: 0 0 auto; }
+.engag-wrap .pres-actions { margin-top: 1.25rem; }
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.ex-engag-largeur-820px {
+    --engag-largeur: 820px;
+}

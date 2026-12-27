@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4"><div class="row justify-content-center"><div class="col-12 col-xl-10"><div class="card shadow pres-card">
+  <div class="card-header pres-header"><h3 class="mb-1 fw-bold"><i class="fas fa-church me-2"></i>{{ title }}</h3></div>
+  <div class="card-body pres-body"><form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="section-card">
+      <div class="row g-3">
+
+      {# Champ : date_Culte #}
+      <div class="col-12 col-md-6">
+        <div class="field-block">
+          <label for="{{ form.date_Culte.id_for_label }}" class="form-label fw-semibold">{{ form.date_Culte.label }}{% if form.date_Culte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.date_Culte|add_class:"form-control" }}
+          {% for error in form.date_Culte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {# Champ : NomCompletOrateurCulte #}
+      <div class="col-12 col-md-6">
+        <div class="field-block">
+          <label for="{{ form.NomCompletOrateurCulte.id_for_label }}" class="form-label fw-semibold">{{ form.NomCompletOrateurCulte.label }}{% if form.NomCompletOrateurCulte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.NomCompletOrateurCulte|add_class:"form-control" }}
+          {% for error in form.NomCompletOrateurCulte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {# Champ : FonctionOrateurCulte #}
+      <div class="col-12 col-md-6">
+        <div class="field-block">
+          <label for="{{ form.FonctionOrateurCulte.id_for_label }}" class="form-label fw-semibold">{{ form.FonctionOrateurCulte.label }}{% if form.FonctionOrateurCulte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.FonctionOrateurCulte|add_class:"form-control" }}
+          {% for error in form.FonctionOrateurCulte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {# Champ : ThemeTraiteCulte #}
+      <div class="col-12 col-md-6">
+        <div class="field-block">
+          <label for="{{ form.ThemeTraiteCulte.id_for_label }}" class="form-label fw-semibold">{{ form.ThemeTraiteCulte.label }}{% if form.ThemeTraiteCulte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.ThemeTraiteCulte|add_class:"form-control" }}
+          {% for error in form.ThemeTraiteCulte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {# Champ : RefBibliqueCulte #}
+      <div class="col-12 col-md-12">
+        <div class="field-block">
+          <label for="{{ form.RefBibliqueCulte.id_for_label }}" class="form-label fw-semibold">{{ form.RefBibliqueCulte.label }}{% if form.RefBibliqueCulte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.RefBibliqueCulte|add_class:"form-control" }}
+          {% for error in form.RefBibliqueCulte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {# Champ : ResumeMessageCulte #}
+      <div class="col-12 col-md-12">
+        <div class="field-block">
+          <label for="{{ form.ResumeMessageCulte.id_for_label }}" class="form-label fw-semibold">{{ form.ResumeMessageCulte.label }}{% if form.ResumeMessageCulte.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+          {{ form.ResumeMessageCulte|add_class:"form-control" }}
+          {% for error in form.ResumeMessageCulte.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a href="{% url 'culte_list' %}" class="btn btn-secondary">Annuler</a><button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer</button></div>
+  </form></div></div></div></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+/* Styles de la page « recherche_invite.html » */
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+/* :not(#ex) = hausse de spécificité, pour garder la priorité qu'avait l'attribut style="" sur une règle plus précise. */
+.ex-border-radius-0-12px-12px-0 {
+    border-radius: 0 12px 12px 0;
+}
+.ex-border-radius-12px-0-0-12px:not(#ex) {
+    border-radius: 12px 0 0 12px;
+}

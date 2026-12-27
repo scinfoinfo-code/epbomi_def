@@ -1,0 +1,125 @@
+{% load static %}{% load finance_tags %}{% load reservation_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : État financier des réservations de salles</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/tresorerie_etat.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <form method="get" action="{% url 'reservation_salle_financier_etat' %}">
+            <div><label for="date_debut">Validées du</label><input id="date_debut" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="date_fin">au</label><input id="date_fin" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA"></div>
+            {% if salle %}<input type="hidden" name="salle" value="{{ salle }}">{% endif %}
+            {% if nature %}<input type="hidden" name="nature" value="{{ nature }}">{% endif %}
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+            <button type="submit">Appliquer la période</button>
+        </form>
+        <div class="actions">
+            <button type="button" onclick="window.print()">🖨 Imprimer</button>
+            <a class="sec" href="{% url 'tresorerie_list' %}">Trésorerie</a>
+            <a class="sec" href="{% url 'reservation_salle_list' %}">Retour à la liste</a>
+        </div>
+    </div>
+
+    <div class="page paysage">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>ÉTAT FINANCIER DES SALLES ACCORDÉES</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+            <div class="numero"><strong>{{ numero_etat }}</strong></div>
+        </div>
+
+        <div class="filtres">{% for f in filtres_txt %}<span>{{ f }}</span>{% endfor %}<span>Date prise en compte : date de validation (= date de la trésorerie)</span></div>
+
+        <div class="totaux cinq">
+            <div class="case"><small>Demandes accordées</small><strong>{{ nb_demandes }}</strong><em>sur la période</em></div>
+            <div class="case"><small>Forfait de location</small><strong class="petit">{{ totaux.prix|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case ent"><small>Total encaissé</small><strong class="petit">{{ totaux.total|monnaie }}</strong><em>FCFA → trésorerie</em></div>
+            <div class="case"><small>dont avances</small><strong class="petit">{{ totaux.avance|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case dep"><small>Reste à payer</small><strong class="petit">{{ totaux.reste|monnaie }}</strong><em>FCFA</em></div>
+        </div>
+
+        <h2>Détail des demandes accordées</h2>
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-32px">N°</th>
+                    {% if admin_financier %}<th>Église</th>{% endif %}
+                    <th>Validée le</th><th>Programme</th><th>Salle</th><th>Nature</th><th>Demandeur</th>
+                    <th class="d">Forfait</th><th class="d">Avance</th><th class="d">Total payé</th><th class="d">Reste</th><th class="c">Trés. n°</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in lignes %}
+                <tr>
+                    <td class="c">{{ r.pk }}</td>
+                    {% if admin_financier %}<td>{{ r.eglise.nom_eglise }}</td>{% endif %}
+                    <td>{{ r.date_validation|date:"d/m/Y" }}</td>
+                    <td>{{ r.datedebut_programme|date:"d/m/Y H:i" }}</td>
+                    <td>{{ r.nom_salle }}</td>
+                    <td class="nature"><span class="resa-nature"><span class="resa-pastille" style="background:{{ r.NatureProgramme|couleur_nature }}"></span>{{ r.NatureProgramme }}</span></td>
+                    <td>{{ r.demandeur }}</td>
+                    <td class="d">{{ r.PrixLocation|monnaie }}</td>
+                    <td class="d">{{ r.AvanceVerse|monnaie }}</td>
+                    <td class="d v">{{ r.TotalPaye|monnaie }}</td>
+                    <td class="d {% if r.reste_a_payer %}r{% endif %}">{{ r.reste_a_payer|monnaie }}</td>
+                    <td class="c">{% if r.mouvement_id %}{{ r.mouvement_id }}{% else %}—{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="{% if admin_financier %}12{% else %}11{% endif %}" class="c ex-padding-1">Aucune demande accordée pour cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if lignes %}
+            <tfoot>
+                <tr>
+                    <td colspan="{% if admin_financier %}7{% else %}6{% endif %}">TOTAL ({{ nb_demandes }} demande{{ nb_demandes|pluralize }})</td>
+                    <td class="d">{{ totaux.prix|monnaie }}</td><td class="d">{{ totaux.avance|monnaie }}</td>
+                    <td class="d v">{{ totaux.total|monnaie }}</td><td class="d {% if totaux.reste %}r{% endif %}">{{ totaux.reste|monnaie }}</td><td></td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+
+        <div class="rapprochement {% if not conforme %}ecart{% endif %}">
+            <strong>Rapprochement avec la trésorerie :</strong>
+            {{ nb_mouvements_tresorerie }} entrée{{ nb_mouvements_tresorerie|pluralize }} « Location de salle » liée{{ nb_mouvements_tresorerie|pluralize }} à ces demandes, pour {{ entrees_tresorerie|monnaie }} FCFA.
+            {% if conforme %}✔ Conforme au total encaissé ({{ totaux.total|monnaie }} FCFA).{% else %}✖ Écart avec le total encaissé ({{ totaux.total|monnaie }} FCFA) : vérifier la trésorerie.{% endif %}
+        </div>
+
+        {% if lignes %}
+        <div class="recaps">
+            <div>
+                <h2>Par nature de programme</h2>
+                <table class="detail">
+                    <thead><tr><th>Nature</th><th class="c ex-width-42px">Nb</th><th class="d">Forfait</th><th class="d">Encaissé</th><th class="d">Reste</th></tr></thead>
+                    <tbody>{% for x in recap_natures %}<tr><td class="nature"><span class="resa-nature"><span class="resa-pastille" style="background:{{ x.libelle|couleur_nature }}"></span>{{ x.libelle }}</span></td><td class="c">{{ x.nb }}</td><td class="d">{{ x.prix|monnaie }}</td><td class="d v">{{ x.total|monnaie }}</td><td class="d">{{ x.reste|monnaie }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            <div>
+                <h2>Par salle</h2>
+                <table class="detail">
+                    <thead><tr><th>Salle</th><th class="c ex-width-42px">Nb</th><th class="d">Forfait</th><th class="d">Encaissé</th><th class="d">Reste</th></tr></thead>
+                    <tbody>{% for x in recap_salles %}<tr><td>{{ x.libelle }}</td><td class="c">{{ x.nb }}</td><td class="d">{{ x.prix|monnaie }}</td><td class="d v">{{ x.total|monnaie }}</td><td class="d">{{ x.reste|monnaie }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="signatures">
+            <div>Le Responsable Financier</div>
+            <div>Le Pasteur</div>
+        </div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{# Une ligne d'inventaire (formulaire `lf`). Champs écrits un par un. Utilisée pour les lignes existantes et pour le modèle « Ajouter une ligne ». #}
+<tr class="inv-ligne{% if lf.errors %} table-danger{% endif %}" data-ref="{{ lf.quantite_avant|default_if_none:'' }}">
+    <td>
+        {% for hidden in lf.hidden_fields %}{{ hidden }}{% endfor %}
+        {# Champ : materiel (figé pour une ligne existante, liste pour une nouvelle ligne) #}
+        {% if lf.instance.pk %}
+            <strong>{{ lf.instance.materiel.designation }}</strong>
+        {% else %}
+            {{ lf.materiel }}
+        {% endif %}
+        {% for error in lf.materiel.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        {% for error in lf.non_field_errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </td>
+    <td class="text-muted">{% if lf.instance.pk %}{{ lf.instance.materiel.unite }}{% endif %}</td>
+    {% if avec_ecart %}
+    {# Quantité constatée AVANT l'activité (même matériel) : lecture seule, base du calcul de l'écart #}
+    <td class="inv-avant text-end">{{ lf.quantite_avant|default_if_none:"—" }}</td>
+    {% endif %}
+    <td>
+        {# Champ : quantite_constatee #}
+        {{ lf.quantite_constatee }}
+        {% for error in lf.quantite_constatee.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </td>
+    {% if avec_ecart %}
+    <td class="inv-ecart text-end fw-bold inv-nul">—</td>
+    {% endif %}
+    <td>
+        {# Champ : etat #}
+        {{ lf.etat }}
+        {% for error in lf.etat.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </td>
+    {% if avec_ecart %}
+    <td>
+        {# Champ : motif_ecart #}
+        {{ lf.motif_ecart }}
+        {% for error in lf.motif_ecart.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </td>
+    {% endif %}
+    <td>
+        {# Champ : observation #}
+        {{ lf.observation }}
+        {% for error in lf.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </td>
+    <td class="text-center">
+        {# Case « supprimer la ligne » #}
+        {{ lf.DELETE }}
+    </td>
+</tr>

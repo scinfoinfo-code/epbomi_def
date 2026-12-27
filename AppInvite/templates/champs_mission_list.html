@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load pagination_tags %}
+
+{% block title %}Liste des champs de mission{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-map-marked-alt me-2"></i>Liste des champs de mission
+                        </h3>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <a href="{% url 'champs_mission_liste_etat' %}{% if search %}?search={{ search|urlencode }}{% endif %}" target="_blank" rel="noopener"
+                               class="btn btn-light btn-sm" title="Imprimer la liste des champs de mission{% if search %} (filtre appliqué){% endif %}">
+                                <i class="fas fa-print me-1"></i>Imprimer la liste
+                            </a>
+                            <a href="{% url 'champs_mission_create' %}" class="btn btn-add btn-sm">
+                                <i class="fas fa-plus me-1"></i>Ajouter un champ de mission
+                            </a>
+                            <a href="{% url 'type_champs_mission_list' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-sitemap me-1"></i>Gérer la hiérarchie
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search|default_if_none:'' }}" placeholder="Champ, type, station, région, responsable ou pasteur..." />
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">Filtrer</button>
+                                    <a href="{% url 'champs_mission_list' %}" class="btn btn-reset">Réinitialiser</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% if champs %}
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-info-circle me-1"></i>Cliquez sur <i class="fas fa-chevron-down"></i> pour afficher les stations, régions et zones du champ.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-list-header">
+                                    <tr>
+                                        <th class="ex-width-50px"></th>
+                                        <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                                        <th><i class="fas fa-tag me-1"></i>Type de champ</th>
+                                        <th><i class="fas fa-map-marked-alt me-1"></i>Nom du champ</th>
+                                        <th><i class="fas fa-user-tie me-1"></i>Responsable du champ</th>
+                                        <th><i class="fas fa-phone me-1"></i>Contact du responsable</th>
+                                        <th><i class="fas fa-user-tie me-1"></i>Pasteur(s) affecté(s)</th>
+                                        <th><i class="fas fa-phone me-1"></i>Numéro(s)</th>
+                                    </tr>
+                                </thead>
+                                {% for champ in champs %}
+                                <tbody class="champ-groupe">
+                                    {# ===== le champ de mission ===== #}
+                                    <tr class="champ-pere">
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary btn-deplier"
+                                                    data-bs-toggle="collapse" data-bs-target="#fils-{{ champ.pk }}"
+                                                    aria-expanded="false" aria-controls="fils-{{ champ.pk }}"
+                                                    title="Afficher / masquer les stations et régions">
+                                                <i class="fas fa-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-2" role="group">
+                                                <a href="{% url 'champs_mission_detail' champ.pk %}" class="btn btn-outline-info"
+                                                   title="Voir les détails" data-bs-toggle="tooltip">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'champs_mission_imprimer' champ.pk %}" target="_blank" rel="noopener" class="btn btn-outline-secondary"
+                                                   title="Imprimer le champ avec ses églises" data-bs-toggle="tooltip">
+                                                    <i class="fas fa-print"></i>
+                                                </a>
+                                                <a href="{% url 'champs_mission_update' champ.pk %}" class="btn btn-outline-warning"
+                                                   title="Modifier" data-bs-toggle="tooltip">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge bg-secondary">{{ champ.typedechamp }}</span></td>
+                                        <td><strong>{{ champ.nomduchamp }}</strong></td>
+                                        <td>{{ champ.ResponsableChamp }}</td>
+                                        <td>{{ champ.ContactResponsableChamps }}</td>
+                                        <td>
+                                            {% for p in champ.pasteurs.all %}
+                                                <div>{{ p.nom_complet|default:"Aucun" }}</div>
+                                            {% empty %}
+                                                <span class="text-muted">—</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td>
+                                            {% for p in champ.pasteurs.all %}
+                                                <div>{{ p.cel1|default:"—" }}</div>
+                                            {% empty %}
+                                                <span class="text-muted">—</span>
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                    <tr class="champ-fils">
+                                        <td colspan="8" class="p-0 border-0">
+                                            <div class="collapse" id="fils-{{ champ.pk }}">
+                                                <div class="m-2 ms-5 p-3 rounded-3 border bg-light">
+                                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                                        <div class="fw-semibold">
+                                                            <i class="fas fa-sitemap me-1 text-primary"></i>Stations, régions et zones
+                                                        </div>
+                                                        <a class="btn btn-outline-primary btn-sm" href="{% url 'station_champs_mission_create' %}?champ={{ champ.pk }}">
+                                                            <i class="fas fa-plus me-1"></i>Ajouter une station
+                                                        </a>
+                                                    </div>
+                                                    {% if champ.stationchampsmission_set.all %}
+                                                    <div class="table-responsive mb-3">
+                                                        <table class="table table-sm table-bordered mb-0 bg-white">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Station</th>
+                                                                    <th>Responsable</th>
+                                                                    <th>Contact</th>
+                                                                    <th>Régions et zones</th>
+                                                                    <th>Actions</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for station in champ.stationchampsmission_set.all %}
+                                                                <tr>
+                                                                    <td>{{ station.nom_station }}</td>
+                                                                    <td>{{ station.ResponsableStation }}</td>
+                                                                    <td>{{ station.ContactResponsableStation }}</td>
+                                                                    <td>
+                                                                        {% for region in station.regionchampsmission_set.all %}
+                                                                            <div class="{% if not forloop.first %}border-top pt-1 mt-1{% endif %}">
+                                                                                <strong>{{ region.nom_region }}</strong>
+                                                                                <span class="text-muted">— {{ region.ResponsableRegion }} ({{ region.ContactResponsableRegion }})</span>
+                                                                                {% for zone in region.zonechampsmission_set.all %}
+                                                                                    <div class="ms-3">{{ zone.nom_zone }} — {{ zone.ResponsableZone }} ({{ zone.ContactResponsableZone }})</div>
+                                                                                {% empty %}
+                                                                                    <div class="ms-3 text-muted">Aucune zone.</div>
+                                                                                {% endfor %}
+                                                                                <a class="btn btn-outline-primary btn-sm mt-1" href="{% url 'zone_champs_mission_create' %}?region={{ region.pk }}">
+                                                                                    <i class="fas fa-plus me-1"></i>Ajouter une zone
+                                                                                </a>
+                                                                                <a class="btn btn-outline-warning btn-sm mt-1" href="{% url 'region_champs_mission_update' region.pk %}" title="Modifier la région"><i class="fas fa-edit"></i></a>
+                                                                            </div>
+                                                                        {% empty %}
+                                                                            <span class="text-muted">Aucune région.</span>
+                                                                        {% endfor %}
+                                                                        <a class="btn btn-outline-primary btn-sm mt-1" href="{% url 'region_champs_mission_create' %}?station={{ station.pk }}">
+                                                                            <i class="fas fa-plus me-1"></i>Ajouter une région
+                                                                        </a>
+                                                                    </td>
+                                                                    <td class="text-nowrap">
+                                                                        <a class="btn btn-outline-warning btn-sm" href="{% url 'station_champs_mission_update' station.pk %}" title="Modifier la station"><i class="fas fa-edit"></i></a>
+                                                                    
+                                                                    </td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    {% else %}
+                                                    <p class="text-muted small">Aucune station n’est rattachée à ce champ.</p>
+                                                    {% endif %}
+
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                {% endfor %}
+                            </table>
+                        </div>
+
+                        <div class="row mt-4 g-3">
+                            <div class="col-md-12">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h4 class="text-primary">{{ champs|total }}</h4>
+                                        <p class="mb-0">Champs de mission au total</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Aucun champ de mission n'a été enregistré pour le moment.
+                            <a href="{% url 'champs_mission_create' %}" class="alert-link">Créer le premier champ de mission</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if false %}
+{# Ancienne interface de rattachement des églises aux champs de mission. #}
+<div class="modal fade" id="modal-ajout-eglise" tabindex="-1" aria-labelledby="modal-ajout-eglise-titre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" id="form-ajout-eglise" class="modal-content">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-ajout-eglise-titre">
+                    <i class="fas fa-church me-2 text-primary"></i>Ajouter une église
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Champ de mission : <strong id="ajout-champ-nom"></strong></p>
+                <label for="ajout-eglise-select" class="form-label fw-semibold">Église à rattacher</label>
+                <select name="eglise" id="ajout-eglise-select" class="form-select" data-no-select2 required>
+                    <option value=""></option>
+                    {% for e in eglises_choix %}
+                    <option value="{{ e.pk }}" data-champ="{{ e.champsmission_id|default_if_none:'' }}">{{ e.nom_eglise }} — {{ e.ville }}{% if e.champsmission %} (déjà dans : {{ e.champsmission.nomduchamp }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Une église n'appartient qu'à un seul champ : si elle est déjà rattachée à un autre champ,
+                    elle sera déplacée vers celui-ci.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i>Annuler</button>
+                <button type="submit" class="btn btn-success"><i class="fas fa-plus me-1"></i>Ajouter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/champs_mission_list.css' %}">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
+
+    // ----- Fenêtre « Ajouter une église » -----
+    var modalEl = document.getElementById('modal-ajout-eglise');
+    var formAjout = document.getElementById('form-ajout-eglise');
+    var selectEglise = document.getElementById('ajout-eglise-select');
+    var nomChamp = document.getElementById('ajout-champ-nom');
+    var modal = new bootstrap.Modal(modalEl);
+    if (window.jQuery && jQuery.fn.select2) {
+        jQuery(selectEglise).select2({
+            width: '100%', language: 'fr', dropdownParent: jQuery(modalEl),
+            placeholder: 'Rechercher une église...', allowClear: true
+        });
+    }
+    document.querySelectorAll('.btn-ajout-eglise').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var champId = btn.getAttribute('data-champ-id');
+            formAjout.setAttribute('action', btn.getAttribute('data-action'));
+            nomChamp.textContent = btn.getAttribute('data-champ-nom');
+            // Les églises déjà dans ce champ ne sont pas proposées.
+            Array.prototype.forEach.call(selectEglise.options, function (o) {
+                o.disabled = !!o.value && o.getAttribute('data-champ') === champId;
+            });
+            selectEglise.value = '';
+            if (window.jQuery) { jQuery(selectEglise).val('').trigger('change'); }
+            modal.show();
+        });
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

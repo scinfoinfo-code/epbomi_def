@@ -1,0 +1,46 @@
+/* Boutons d'action des listes + onglets : petits et sur une seule ligne.
+    */
+
+/* ---- Boutons à l'intérieur des tableaux (listes) ---- */
+:where(table) .btn:not(.btn-carre):not(.btn-square) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    gap: 4px;
+    padding: .2rem .45rem;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    border-width: 1px;
+    border-radius: 6px;
+    vertical-align: middle;
+    box-shadow: none;
+}
+:where(table) .btn:not(.btn-carre):not(.btn-square):hover { transform: none; }
+:where(table) .btn i { font-size: .75rem; margin: 0 !important; }
+
+/* Cellule d'actions : tous les boutons côte à côte, jamais de retour à la ligne */
+td:has(> .btn), td:has(> form), td:has(> .d-flex > .btn) { white-space: nowrap; }
+td > form, td > .d-flex > form { display: inline-block; margin: 0; }
+td > .d-flex { flex-wrap: nowrap !important; gap: 4px !important; }
+td > .btn + .btn, td > .btn + form, td > form + .btn, td > form + form { margin-left: 4px; }
+
+/* ---- Onglets : compacts et sur une seule ligne (défilement horizontal si besoin) ---- */
+.nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+.nav-tabs .nav-item { flex: 0 0 auto; }
+.nav-tabs .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .35rem .7rem;
+    font-size: .8rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.nav-tabs .nav-link .badge { font-size: .65rem; padding: .2em .45em; }

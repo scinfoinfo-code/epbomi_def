@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Supprimer le {{ cfg.titre_un }}</h3>
+                </div>
+                <div class="card-body">
+                    <p>Voulez-vous vraiment supprimer le {{ cfg.titre_un }} <strong>{{ objet.libelle }}</strong> ?</p>
+                    {% if nb_mouvements %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-1"></i>Il est utilisé par <strong>{{ nb_mouvements }}</strong> mouvement(s) : la suppression sera refusée.
+                        Modifiez-le et décochez « Actif » pour ne plus le proposer à la saisie.
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url urls.list %}" class="btn btn-secondary"><i class="fas fa-times me-1"></i>Annuler</a>
+                        {% if nb_mouvements %}
+                        <a href="{% url urls.update objet.pk %}" class="btn btn-warning"><i class="fas fa-edit me-1"></i>Modifier</a>
+                        {% else %}
+                        <form method="post" class="d-inline">{% csrf_token %}
+                            <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Supprimer définitivement</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,281 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Invité — {{ invite.nom_complet|default:invite.nom_inv }}</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/fiche_invite_impression.css' %}">
+{% include 'includes/etat_pagination.html' %}
+</head>
+<body>
+
+{# ── TOOLBAR ── #}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <div class="toolbar-logo">✦</div>
+    <div>
+      <div class="toolbar-title">Fiche Invité</div>
+      <div class="toolbar-subtitle">Aperçu avant impression</div>
+    </div>
+  </div>
+  <div class="toolbar-actions">
+    <a href="{% url 'invite_list' %}" class="btn btn-outline">← Retour</a>
+    <button class="btn btn-print" onclick="window.print()">🖨 Imprimer / PDF</button>
+  </div>
+</div>
+
+<div class="page-container">
+<div class="fiche-card">
+
+  {# ── HEADER ── #}
+  <div class="fiche-header">
+
+    <div class="ex-display-7">
+      <img src="{{ MEDIA_URL }}logoneutre.png"
+         alt="Logo"
+         class="ex-width-6">
+    <div class="ex-text-align-5">{{ eglise_nom_affiche }}</div>
+  </div>
+        
+    <div>
+      <div class="fiche-title ex-color-021a41">Fiche d'Enregistrement de l'Invité</BR>
+        <span class="fiche-title ex-color-021a41">{{ invite.nom_inv }} {{ invite.prenoms_inv }}</span>
+      </div>
+      <div class="fiche-meta">
+        <span class="meta-badge ex-color-021a41">📅 {{ invite.date_creation|date:"d/m/Y" }}</span>
+        <span class="meta-badge ex-color-021a41">👤 {{ invite.categorie_inv }}</span>
+      
+        <span class="meta-badge ex-color-021a41" >{{ invite.sexe }}</span>
+        <span class="meta-badge ex-color-021a41" >{{ invite.motif_inv }}</span>
+
+      </div>
+    </div>
+    <div class="fiche-photo">
+      {% if invite.photo_inv %}
+        <img src="{{ invite.photo_inv.url }}" alt="Photo de {{ invite.nom_inv }}">
+      {% else %}
+        <svg width="30" height="30" fill="none" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" stroke="white" stroke-width="1.5"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="ex-font-size-4">Photo<br>identité</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── NUM ROW ── #}
+  <div class="fiche-num-row">
+    <span>Réf. dossier : {% if invite.num_registre %}{{ invite.num_registre }}{% else %}INV-{{ invite.pk|stringformat:"05d" }}{% endif %}
+    </span>
+    <span>Enregistré le <strong>{{ invite.date_creation|date:"d/m/Y à H:i" }}</strong></span>
+    <span>Par : <strong>{{ invite.enregistre_par|default:"—" }}</strong></span>
+  </div>
+
+  {# ── PROGRAMME ── #}
+  {% if invite.nom_programme or invite.natureprogramme %}
+  <div class="programme-wrap">
+    <div class="programme-banner">
+      <div class="programme-icon">📋</div>
+      <div>
+        <div class="programme-nature">{{ invite.natureprogramme|default:"Programme" }} : {{ invite.nom_programme|default:"—" }} -- du: 
+          {% if invite.date_programme %}📅 {{ invite.date_programme|date:"l d F Y" }}{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sections-wrap">
+    {# ── SECTION 1 : IDENTITÉ ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">👤</div>
+        <span class="section-title">Identité</span>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fv">Nom : {{ invite.nom_inv|upper }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Prénoms : {{ invite.prenoms_inv|upper }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Sexe : {{ invite.sexe }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Date de naissance: 
+            {% if invite.date_nais %}{{ invite.date_nais|date:"d/m/Y" }}{% else %}<span class="empty">Non renseignée</span>{% endif %}
+          </div>
+        </div>
+        <div class="f">
+          <div class="fv">Âge : {{ invite.age_inv }} ans</div>
+        </div>
+        <div class="f">
+          <div class="fv">Groupe ethnique: {{ invite.group_ethni|default:"—" }}</div>
+        </div>
+        
+      </div>
+    </div>
+
+    {# ── SECTION 2 : CONTACT & LOCALISATION ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">📍</div>
+        <span class="section-title">Contact & Localisation</span>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fv ex-color-red">Téléphone : {{ invite.telephone_inv }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Nationalité : {{ invite.nationalite|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Pays d'origine : {{ invite.pays_origine|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Ville : {{ invite.ville }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Commune : {{ invite.commune_inv }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Quartier : {{ invite.quartier_inv }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Sous-quartier : {{ invite.sous_quartier_inv|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">N° Appartement : {{ invite.num_appartement|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Point de repère : {{ invite.point_repere|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SECTION 3 : PROFIL SOCIAL ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">💼</div>
+        <span class="section-title">Profil Social</span>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fv">Profession : {{ invite.profession_inv|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Situation matrimoniale : {{ invite.situation_matri }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Groupe sanguin : {{ invite.group_sang }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Qualité : {{ invite.qualite }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Communauté d'origine : {{ invite.communaute_origine|default:"—" }}</div>
+        </div>
+        
+      </div>
+    </div>
+
+    {# ── SECTION 4 : INFORMATIONS ÉGLISE ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">⛪</div>
+        <span class="section-title">Informations Église</span>
+      </div>
+      <div class="fields">
+      <div class="f">
+          <div class="fv">Invité par : {{ invite.invite_par }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Tél de l'invitant : {{ invite.telephone_invite_par|default:"—" }}</div>
+        </div>
+        <div class="f">
+        </div>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fv">Ouvrier de suivi : {{ invite.ouvrier_desuivi|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Église de maison : {{ invite.num_eglisedemaison|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">N° Registre : {{ invite.num_registre|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fv">Motif de visite : {{ invite.motif_inv|default:"—" }}</div>
+        </div>
+        <div class="f f-span2">
+          <div class="fv">Déjà baptisé(e)
+            {% if invite.deja_baptise %}
+              <span class="chk"><span class="chk-box yes">✓</span> Oui</span>
+            {% else %}
+              <span class="chk"><span class="chk-box no">✕</span> Non</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SECTION 5 : INFORMATIONS COMPLÉMENTAIRES ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">📝</div>
+        <span class="section-title">Informations Complémentaires</span>
+      </div>
+      <div class="fields cols-1">
+        <div class="f">
+          <div class="fl ex-margin-bottom-7px">Notes</div>
+          <div class="notes-box {% if not invite.infos_complementaire %}empty{% endif %}">
+            {{ invite.infos_complementaire|default:"Aucune information complémentaire." }}
+          </div>
+        </div>
+        <div class="f ex-display-3">
+          <div class="ex-padding-right-2">
+            <div class="fv">Enregistré par : {{ invite.enregistre_par|default:"—" }}</div>
+          </div>
+          <div class="ex-padding-1">
+            <div class="fv">Modifié par : {{ invite.modif_par|default:"—" }}</div>
+          </div>
+          <div class="ex-padding-left-14px">
+            <div class="fv">Dernière modif : {{ invite.modifle|date:"d/m/Y H:i" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>{# end sections-wrap #}
+
+  {# ── SIGNATURES ── #}
+  <div class="signatures">
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">L'Invité(e)</div>
+    </div>
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">Ouvrier de suivi — {{ invite.ouvrier_desuivi|default:"…" }}</div>
+    </div>
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">Responsable / Pasteur</div>
+    </div>
+  </div>
+
+  {# ── FOOTER ── #}
+  <div class="fiche-footer">
+    <span>Imprimé le : <strong>{% now "d/m/Y à H:i" %}</strong></span>
+    <span>Document confidentiel — EBPOMI</span>
+    <span>Réf. <strong>{% if invite.num_registre %}{{ invite.num_registre }}{% else %}INV-{{ invite.pk|stringformat:"05d" }}{% endif %}</strong></span>
+  </div>
+
+</div>{# end fiche-card #}
+</div>{# end page-container #}
+
+</body>
+</html>

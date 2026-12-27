@@ -1,0 +1,1 @@
+{# Badge du statut d'une personne inscrite : p = PersonneInscriteEngag #}{% if p.statut_engag == 'Soldé' %}<span class="badge bg-success">Soldé</span>{% elif p.statut_engag == 'Non Soldé' %}<span class="badge bg-warning text-dark">Non Soldé</span>{% else %}<span class="badge bg-danger">Non payé</span>{% endif %}

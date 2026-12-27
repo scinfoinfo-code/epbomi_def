@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4"><div class="row justify-content-center"><div class="col-12 col-xl-10"><div class="card shadow pres-card">
+  <div class="card-header pres-header"><h3 class="mb-1 fw-bold"><i class="fas fa-calendar-alt me-2"></i>{{ title }}</h3></div>
+  <div class="card-body pres-body"><form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="section-card">
+      <div class="row g-3">
+              {# Champ : date_programmeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.date_programmeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.date_programmeActivite.label }}{% if form.date_programmeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.date_programmeActivite|add_class:"form-control" }}
+                      {% for error in form.date_programmeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : nature_programmeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.nature_programmeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.nature_programmeActivite.label }}{% if form.nature_programmeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.nature_programmeActivite|add_class:"form-control" }}
+                      {% for error in form.nature_programmeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : NCResponsableProgrammeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.NCResponsableProgrammeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.NCResponsableProgrammeActivite.label }}{% if form.NCResponsableProgrammeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.NCResponsableProgrammeActivite|add_class:"form-control" }}
+                      {% for error in form.NCResponsableProgrammeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : TitreResponsableProgrammeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.TitreResponsableProgrammeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.TitreResponsableProgrammeActivite.label }}{% if form.TitreResponsableProgrammeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.TitreResponsableProgrammeActivite|add_class:"form-control" }}
+                      {% for error in form.TitreResponsableProgrammeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : ContactResponsableProgrammeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.ContactResponsableProgrammeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.ContactResponsableProgrammeActivite.label }}{% if form.ContactResponsableProgrammeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.ContactResponsableProgrammeActivite|add_class:"form-control" }}
+                      {% for error in form.ContactResponsableProgrammeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : ModerateurProgrammeActivite #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.ModerateurProgrammeActivite.id_for_label }}" class="form-label fw-semibold">{{ form.ModerateurProgrammeActivite.label }}{% if form.ModerateurProgrammeActivite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.ModerateurProgrammeActivite|add_class:"form-control" }}
+                      {% for error in form.ModerateurProgrammeActivite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a href="{% url 'programme_activite_list' %}" class="btn btn-secondary">Annuler</a><button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer</button></div>
+  </form></div></div></div></div></div>
+{% endblock %}

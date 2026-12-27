@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronologie pastorale{% if mode == 'eglise' %}{% if blocs|length == 1 %} — {{ blocs.0.eglise.nom_eglise }}{% endif %}{% else %} — {{ titre_pasteur }}{% endif %}</title>
+{% include 'includes/etat_pagination.html' %}
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#dfe9f5;margin:0;color:#111}
+  .barre{background:#fff;padding:8px 16px;display:flex;gap:10px;border-bottom:1px solid #ccc}
+  .barre button,.barre a{font-size:14px;padding:6px 12px;border:1px solid #1a4f9c;background:#1a4f9c;color:#fff;border-radius:4px;text-decoration:none;cursor:pointer}
+  .barre a.sec{background:#fff;color:#1a4f9c}
+  .page{max-width:720px;margin:18px auto;background:#e9f0fa;border:2px solid #1a4f9c;border-radius:10px;padding:22px 22px 26px}
+  .bandeau{width:80%;margin:0 auto 18px;background:#d71f26;color:#fff;text-align:center;border:3px solid #fff;outline:2px solid #d71f26;border-radius:18px;padding:10px 12px;font-size:26px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .sous{text-align:center;font-weight:700;margin:-6px 0 14px;text-transform:uppercase}
+  table{width:100%;border-collapse:separate;border-spacing:5px}
+  th,td{background:#eef0f3;border:2px solid #333;padding:7px 10px;font-weight:700;text-transform:uppercase}
+  th{text-align:center;font-size:15px}
+  td.d{text-align:center;font-size:15px;white-space:nowrap}
+  td .t{display:block;font-size:12px}
+  td .n{display:block;font-size:15px}
+  .vide td{height:30px}
+  .page + .page{page-break-before:always;break-before:page}
+  td.p{text-align:center;font-size:13px}
+  .pied{margin-top:10px;font-size:11px;color:#444;text-align:right}
+  @media print{body{background:#fff}.barre{display:none}.page{margin:0 auto;border-radius:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="barre">
+  <button type="button" onclick="window.print()">🖨 Imprimer</button>
+  <a class="sec" href="{{ retour }}">Retour</a>
+</div>
+{% for bloc in blocs %}
+<div class="page">
+  <div class="bandeau">Chronologie pastorale</div>
+  <div class="sous">{% if mode == 'eglise' %}{{ bloc.eglise.nom_eglise }}{% else %}{{ titre_pasteur }}{% endif %}</div>
+  <table>
+    <thead><tr>
+      <th>{% if mode == 'eglise' %}Noms &amp; prénoms{% else %}Fonction / église{% endif %}</th>
+      <th>Dates d'arrivée</th><th>Dates de départ</th><th>Période d'exercice</th>
+    </tr></thead>
+    <tbody>
+    {% for l in bloc.lignes %}
+      <tr>
+        <td><span class="t">{{ l.titre }}{% if l.fonction %} — {{ l.fonction }}{% endif %}</span><span class="n">{{ l.nom }}</span></td>
+        <td class="d">{{ l.arrivee|date:"d/m/y"|default:"" }}</td>
+        <td class="d">{% if l.depart %}{{ l.depart|date:"d/m/y" }}{% else %}…………{% endif %}</td>
+        <td class="p">{{ l.duree|default:"" }}{% if l.en_poste and l.duree %}<br>(en poste){% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" style="text-align:center">Aucune affectation enregistrée.</td></tr>
+    {% endfor %}
+      <tr class="vide"><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="pied">Édité le {% now "d/m/Y" %}</div>
+</div>
+{% empty %}
+<div class="page"><div class="bandeau">Chronologie pastorale</div><p style="text-align:center">Aucune église à afficher.</p></div>
+{% endfor %}
+</body>
+</html>

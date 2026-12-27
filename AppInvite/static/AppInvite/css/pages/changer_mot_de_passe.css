@@ -1,0 +1,67 @@
+/* Styles de la page « changer_mot_de_passe.html » */
+
+.password-page {
+    max-width: 760px;
+    margin: 0 auto;
+}
+.password-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: var(--primary-dark, #013947);
+}
+.password-header h2 {
+    margin: 0;
+    font-weight: 700;
+}
+.password-card {
+    overflow: hidden;
+    border: 1px solid #dbeaee;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(1, 57, 71, .08);
+    background: #fff;
+}
+.password-card-header {
+    padding: 16px 22px;
+    color: #fff;
+    background: linear-gradient(135deg, #006987, #02afd7);
+    font-weight: 700;
+}
+.password-card-body {
+    padding: 24px;
+}
+.password-card-body .form-label {
+    color: #013947;
+    font-weight: 600;
+}
+.password-card-body input {
+    width: 100%;
+    border: 1px solid #8fb8e0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #eaf3fb;
+}
+.password-card-body input:focus {
+    border-color: #02afd7;
+    box-shadow: 0 0 0 .2rem rgba(2, 175, 215, .15);
+    background: #fff;
+    outline: none;
+}
+.password-submit {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #006987, #02afd7);
+    font-weight: 700;
+}
+.password-submit:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #013947, #006987);
+}
+.password-help {
+    border-color: #b7dce5;
+    color: #285764;
+    background: #eef9fb;
+}

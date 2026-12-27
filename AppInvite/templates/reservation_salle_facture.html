@@ -1,0 +1,111 @@
+{% load static %}{% load finance_tags %}{% load reservation_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ r|libelle_etat_facturation }} — Réservation n° {{ r.pk }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/tresorerie_etat.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+    {% include 'includes/etat_pagination.html' %}
+    <style>
+        @page { size: A4 portrait; margin: 12mm; }
+        .facture-infos { display:grid; grid-template-columns:1fr 1fr; gap:8px 24px; font-size:12px; margin:0 0 12px; }
+        .facture-infos div { border-bottom:1px solid #e5e7eb; padding-bottom:5px; }
+        .facture-infos strong { color:#013947; }
+        .facture-observation { margin:10px 0 0; font-size:12px; }
+    </style>
+</head>
+<body>
+    <div class="barre">
+        <div></div>
+        <div class="actions">
+            <button type="button" onclick="window.print()">🖨 Imprimer</button>
+            <a class="sec" href="{% url 'reservation_salle_detail' r.pk %}">Retour à la réservation</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="Logo EPBOMI">
+                <div>
+                    <h1>{% if r.mouvement_id %}FACTURE{% else %}PROFORMAT{% endif %}</h1>
+                    <div class="eglise">{{ r.eglise.nom_eglise }}</div>
+                    <div class="filtres">
+                <span>{{ r.eglise.ville }}{% if r.eglise.quartier %} — {{ r.eglise.quartier }}{% endif %}</span>
+                <span>Contact : {{ r.eglise.contact }} | Téléphone : {{ r.eglise.cel_eglise }}</span>
+            </div>
+                </div>
+            </div>
+            <div class="numero">
+                <h3>{{ numero_etat }}</h3>
+
+                <span>{{ r.date_reservation|date:"d/m/Y" }}</span>
+            </div>
+        </div>
+
+        
+
+        <div class="totaux">
+            <div class="case"><small>Forfait à payer</small><strong>{{ r.PrixLocation|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case ent"><small>Total payé</small><strong>{{ r.TotalPaye|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case dep"><small>Reste à payer</small><strong>{{ r.reste_a_payer|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case glo"><small>Statut</small><strong>{{ r.StatusDemande }}</strong><em>{{ r|libelle_etat_facturation }}</em></div>
+        </div>
+
+        <h2>Informations de la réservation</h2>
+        <div class="facture-infos">
+            <div><strong>Demandeur :</strong> {{ r.demandeur }}</div>
+            <div><strong>Salle :</strong> {{ r.nom_salle }} — {{ climatisation_info }}</div>
+            <div><strong>Programme :</strong> {{ r.NatureProgramme }}</div>
+            <div><strong>Période :</strong> {{ r.datedebut_programme|date:"d/m/Y H:i" }} au {{ r.datefin_programme|date:"d/m/Y H:i" }}</div>
+        </div>
+
+        <h2>Détail de facturation</h2>
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th>Désignation</th>
+                    <th class="c ex-width-68px">Quantité</th>
+                    <th class="d">Forfait unitaire (FCFA)</th>
+                    <th class="d">Montant (FCFA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Location de salle — {{ r.nom_salle }}</td>
+                    <td class="c">{{ r.jours_factures }} jour(s)</td>
+                    <td class="d">{{ r.PrixJour|monnaie }}</td>
+                    <td class="d">{{ r.MontantSalle|monnaie }}</td>
+                </tr>
+                {% for ligne in r.options_selectionnees.all %}
+                <tr>
+                    <td>{{ ligne.libelle }}</td>
+                    <td class="c">{{ ligne.jours }} jour(s)</td>
+                    <td class="d">{{ ligne.prix_jour|monnaie }}</td>
+                    <td class="d">{{ ligne.total|monnaie }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr><td colspan="3">TOTAL À PAYER</td><td class="d">{{ r.PrixLocation|monnaie }}</td></tr>
+                <tr><td colspan="3">TOTAL PAYÉ</td><td class="d v">{{ r.TotalPaye|monnaie }}</td></tr>
+                <tr><td colspan="3">RESTE À PAYER</td><td class="d r">{{ r.reste_a_payer|monnaie }}</td></tr>
+            </tfoot>
+        </table>
+
+        {% if r.observation and r.observation != "Aucun" %}
+        <p class="facture-observation"><strong>Observation :</strong> {{ r.observation }}</p>
+        {% endif %}
+        <p class="facture-montant-lettres"><strong> {{ MontantTotalettre }}</strong></p>
+
+
+        <div class="signatures">
+            <div>Le Gestionnaire </div>
+            <div>Le Pasteur</div>
+        </div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : membres par ministère — {{ session.libelle }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/session_discipolat_ministeres_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url urls.detail session.pk %}">Retour à la fiche</a>
+    </div>
+
+    {% if en_attente %}
+    <div class="alerte">
+        <strong>Affectations non terminées :</strong> {{ en_attente|length }} inscrit(s) au statut « Terminé » ne sont pas encore affecté(s) à un ministère
+        ({% for x in en_attente %}{{ x.nom_complet }}{% if not forloop.last %}, {% endif %}{% endfor %}).
+        Terminez les affectations depuis la fiche du cours, puis réimprimez cet état.
+    </div>
+    {% endif %}
+
+    {% for g in groupes %}
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>MEMBRES PAR MINISTÈRE</h1>
+                    <div class="eglise">{{ eglise_nom }}</div>
+                </div>
+            </div>
+            <div </strong>Page {{ forloop.counter }} / {{ groupes|length }}</div>
+        </div>
+
+        <div class="entete">
+            <div><span class="lib">Cours de discipolat</span><span>{{ session.libelle }}</span></div>
+            <div><span class="lib">Promotion :</span><b>{{ session.promotion_affichee }}</b></div>
+            <div><span class="lib">Date de début</span><span>{{ session.date_debut|date:"d/m/Y" }}</span></div>
+            <div><span class="lib">Date de fin</span><span>{{ session.date_fin|date:"d/m/Y" }}</span></div>
+        </div>
+
+        <div class="ministere">
+            <span>{{ g.ministere }}</span>
+            <small>{{ g.total }} membre{{ g.total|pluralize }}</small>
+        </div>
+
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-34px">N°</th>
+                    <th class="ex-width-44px">ID</th>
+                    <th>Nom complet</th>
+                    <th class="ex-width-78px">Naissance</th>
+                    <th class="ex-width-70px">Sexe</th>
+                    <th class="ex-width-92px">Téléphone</th>
+                    <th class="ex-width-84px">Affecté le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in g.membres %}
+                <tr>
+                    <td class="c">{{ m.numero }}</td>
+                    <td>{{ m.id }}</td>
+                    <td>{{ m.nom_complet|default:"Aucun" }}</td>
+                    <td>{{ m.date_nais|default:"Aucun" }}</td>
+                    <td>{{ m.sexe }}</td>
+                    <td>{{ m.telephone }}</td>
+                    <td>{{ m.date_affectation|default:"Aucun" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="effectifs">
+            <span>Effectif Homme :<b>{{ g.hommes }}</b></span>
+            <span>Effectif Femme :<b>{{ g.femmes }}</b></span>
+            <span>Effectif Total :<b>{{ g.total }}</b></span>
+        </div>
+
+        <div class="signatures">
+           
+            <div>Le pasteur du département<br><small>{{ session.pasteur_departement }}</small></div>
+        </div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+    {% empty %}
+    <div class="page">
+        <div class="titre">
+            <div class="marque"><img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div><h1>MEMBRES PAR MINISTÈRE</h1><div class="eglise">{{ eglise_nom }}</div></div></div>
+            <div class="numero">N° <strong>{{ numero_etat }}</strong></div>
+        </div>
+        <p class="c ex-padding-1">Aucun inscrit de ce cours n'est encore affecté à un ministère.</p>
+    </div>
+    {% endfor %}
+
+    {% if groupes %}
+    <div class="page">
+        <div class="titre">
+            <div class="marque"><img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div><h1>RÉCAPITULATIF PAR MINISTÈRE</h1><div class="eglise">{{ session.libelle }} — {{ eglise_nom }}</div></div></div>
+         
+        </div>
+        <table class="detail">
+            <thead><tr><th>Ministère</th><th class="c ex-width-80px">Hommes</th><th class="c ex-width-80px">Femmes</th><th class="c ex-width-80px">Total</th></tr></thead>
+            <tbody>
+                {% for g in groupes %}
+                <tr><td>{{ g.ministere }}</td><td class="c">{{ g.hommes }}</td><td class="c">{{ g.femmes }}</td><td class="c">{{ g.total }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="recap">
+            <div><span>Ministères concernés</span><span>{{ nb_ministeres }}</span></div>
+            <div><span>Membres affectés</span><span>{{ total_affectes }}</span></div>
+        </div>
+        {% if sans_affectation %}
+        <p class="sans"><strong>Sans affectation ({{ sans_affectation|length }}) :</strong>
+            {% for x in sans_affectation %}{{ x.nom_complet }} ({{ x.statut }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+        {% endif %}
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail du pasteur{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-user-tie me-2"></i>Détail du pasteur</h3>
+                            <small class="opacity-75">Consultation de la fiche</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                <a href="{% url 'pasteur_update' pasteur.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>
+                <a href="{% url 'pasteur_list' %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-user"></i></div>
+                    <h5 class="section-title">Identité</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nom complet</span>
+                            <p class="detail-value">{{ pasteur.nom_complet }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Titre</span>
+                            <p class="detail-value">{{ pasteur.titre }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Sexe</span>
+                            <p class="detail-value">{{ pasteur.sexe }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date de naissance</span>
+                            <p class="detail-value">{{ pasteur.date_nais|date:'d/m/Y' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Âge</span>
+                            <p class="detail-value">{{ pasteur.agepst }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Pays d'origine</span>
+                            <p class="detail-value">{{ pasteur.pays_origine }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-people-roof"></i></div>
+                    <h5 class="section-title">Famille</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Situation matrimoniale</span>
+                            <p class="detail-value">{{ pasteur.situationmatri }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nom et prénoms épouse</span>
+                            <p class="detail-value">{{ pasteur.nom_prenoms_epouse }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nombre d'enfants</span>
+                            <p class="detail-value">{{ pasteur.nb_enfants }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date de mariage</span>
+                            <p class="detail-value">{{ pasteur.date_mariage|date:'d/m/Y' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact épouse</span>
+                            <p class="detail-value">{{ pasteur.contact_epouse }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-cross"></i></div>
+                    <h5 class="section-title">Ministère</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date de baptême</span>
+                            <p class="detail-value">{{ pasteur.date_bapt|date:'d/m/Y' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date de prise de fonction</span>
+                            <p class="detail-value">{{ pasteur.date_prise_fonction|date:'d/m/Y' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Statut</span>
+                            <p class="detail-value">{{ pasteur.statut }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Promotion</span>
+                            <p class="detail-value">{{ pasteur.promotion }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Autre responsabilité</span>
+                            <p class="detail-value">{{ pasteur.autre_responsabilite }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Établi</span>
+                            <p class="detail-value">{{ pasteur.rattache_a_une_eglise|yesno:"Oui,Non" }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Ancienneté</span>
+                            <p class="detail-value">{{ pasteur.anciennete_texte }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Premier champ missionnaire</span>
+                            <p class="detail-value">{{ pasteur.prem_chp_mis }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-address-book"></i></div>
+                    <h5 class="section-title">Contact</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Cel 1</span>
+                            <p class="detail-value">{{ pasteur.cel1 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Cel 2</span>
+                            <p class="detail-value">{{ pasteur.cel2 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <p class="detail-value">{{ pasteur.email }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-circle-info"></i></div>
+                    <h5 class="section-title">Autres informations</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="detail-item">
+                            <span class="detail-label">Autres infos</span>
+                            <p class="detail-value">{{ pasteur.autres_info }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

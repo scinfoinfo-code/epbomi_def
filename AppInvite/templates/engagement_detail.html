@@ -1,0 +1,720 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_detail.css' %}">{% endblock %}
+{% load finance_tags %}
+
+{% block title %}Engagement : {{ engagement.libelle_engag }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <div class="card shadow mb-3">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-hand-holding-usd me-2"></i>Engagement n° {{ engagement.pk }} : {{ engagement.libelle_engag }}
+                        </h3>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'engagement_list' %}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Liste</a>
+                            <a href="{% url 'engagement_etat' engagement.pk %}" target="_blank" rel="noopener" class="btn btn-info btn-sm"><i class="fas fa-print me-1"></i>Imprimer l'état</a>
+                            {% if peut_creer %}
+                            <button type="button" class="btn btn-add btn-sm" id="btnPopupNouveau"><i class="fas fa-user-plus me-1"></i>Inscrire / Verser</button>
+                            <button type="button" class="btn btn-success btn-sm" id="btnSerie"><i class="fas fa-layer-group me-1"></i>Saisie en série des versements</button>
+                            {% endif %}
+                            {% if peut_modifier %}
+                            <a href="{% url 'engagement_update' engagement.pk %}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i>Modifier</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6 col-md-3 mb-2"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-dark mb-0">{{ engagement.montant_global|monnaie }}</h4><small>Montant global visé (FCFA)</small>
+                        </div></div></div>
+                        <div class="col-6 col-md-3 mb-2"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-primary mb-0">{{ engagement.total_engage|monnaie }}</h4>
+                            <small>Promis par les inscrits ({{ engagement.reste_a_promettre|monnaie }} non couvert)</small>
+                        </div></div></div>
+                        <div class="col-6 col-md-3 mb-2"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="text-success mb-0">{{ engagement.total_verse|monnaie }}</h4><small>Déjà versé — en trésorerie (FCFA)</small>
+                        </div></div></div>
+                        <div class="col-6 col-md-3 mb-2"><div class="card bg-light h-100"><div class="card-body">
+                            <h4 class="{% if engagement.est_solde %}text-success{% else %}text-danger{% endif %} mb-0">{{ engagement.reste_a_verser|monnaie }}</h4>
+                            <small>Reste à collecter (FCFA){% if engagement.est_solde %} — objectif atteint (FCFA){% endif %}</small>
+                        </div></div></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><strong>Date :</strong> {{ engagement.date_engagement|date:"d/m/Y" }}</div>
+                       
+                        {% if admin_financier %}<div class="col-md-4"><strong>Église :</strong> {{ engagement.eglise.nom_eglise }}</div>{% endif %}
+                        <div class="col-md-8"><strong>Observation :</strong> {{ engagement.observation|default:"Aucun" }}</div>
+                        {% if engagement.piece_justificative %}
+                        <div class="col-12"><strong>Pièce justificative :</strong> <a href="{{ engagement.piece_justificative.url }}" target="_blank">Ouvrir</a></div>
+                        {% endif %}
+                    </div>
+
+                    {# ---- Recherche par DATE de versement dans cet engagement ---- #}
+                    <form method="get" class="row g-2 align-items-end mb-3" id="formDateVersements">
+                        <div class="col-auto"><label class="form-label small mb-0" for="dv_debut">Versements : date (ou du)</label>
+                            <input id="dv_debut" type="text" name="date_debut" value="{{ date_debut }}" class="form-control form-control-sm" placeholder="JJ/MM/AAAA" autocomplete="off"></div>
+                        <div class="col-auto"><label class="form-label small mb-0" for="dv_fin">au (facultatif)</label>
+                            <input id="dv_fin" type="text" name="date_fin" value="{{ date_fin }}" class="form-control form-control-sm" placeholder="JJ/MM/AAAA" autocomplete="off"></div>
+                        <div class="col-auto d-flex gap-2">
+                            <button type="submit" class="btn btn-sm btn-filter"><i class="fas fa-search me-1"></i>Rechercher par date</button>
+                            <a href="{% url 'engagement_detail' engagement.pk %}" class="btn btn-sm btn-reset">Réinitialiser</a>
+                        </div>
+                        <div class="col-auto d-flex gap-2 flex-wrap">
+                            <button type="submit" class="btn btn-sm btn-info" formtarget="_blank"
+                                    formaction="{% url 'engagement_versements_jour_etat' engagement.pk %}"><i class="fas fa-print me-1"></i>Versements de la date</button>
+                            <button type="submit" class="btn btn-sm btn-info" formtarget="_blank"
+                                    formaction="{% url 'engagement_versements_periode_etat' engagement.pk %}"><i class="fas fa-print me-1"></i>Montants versés sur la période</button>
+                        </div>
+                    </form>
+                    {% if date_invalide %}<div class="alert alert-warning py-2">Date non reconnue : utilisez le format JJ/MM/AAAA.</div>{% endif %}
+                    {% if periode_active %}
+                    <div class="alert alert-info py-2">
+                        <i class="fas fa-calendar-alt me-1"></i>{% if jour_unique %}Journée du <strong>{{ date_debut }}</strong>{% else %}Période {% if date_debut %}du <strong>{{ date_debut }}</strong>{% endif %}{% if date_fin %} au <strong>{{ date_fin }}</strong>{% endif %}{% endif %} :
+                        <strong>{{ nb_versements_periode }}</strong> versement(s) pour un total de <strong>{{ total_periode|monnaie }}</strong> FCFA.
+                    </div>
+                    {% endif %}
+
+                    <h5 class="mb-2"><i class="fas fa-users me-1"></i>Personnes inscrites ({{ personnes|length }}) — {{ nb_soldes }} soldée(s)</h5>
+                    {% if personnes %}
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-md-6 col-lg-5">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="search" id="rechercheInscrits" class="form-control" autocomplete="off"
+                                       placeholder="Rechercher un inscrit par nom ou numéro de téléphone...">
+                            </div>
+                        </div>
+                        <div class="col-auto small text-muted" id="compteurRecherche"></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-list-header">
+                                <tr>
+                                    <th class="ex-width-44px"></th>
+                                    <th>Nom complet</th><th>Téléphone</th>
+                                    <th class="text-end">Montant engagé</th>
+                                    <th>Dernier versement</th>
+                                    <th class="text-end">Total versé</th>
+                                    <th class="text-end">Reste</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in personnes %}
+                                <tr class="ligne-inscrit" data-cle="{{ p.nom_complet_pie|lower }}" data-tel="{{ p.telephone_pie }}" data-versements="versements-{{ p.pk }}">
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary btn-deroule" data-cible="versements-{{ p.pk }}" title="Historique des versements" aria-expanded="{% if periode_active %}true{% else %}false{% endif %}"><i class="fas {% if periode_active %}fa-chevron-down{% else %}fa-chevron-right{% endif %}"></i></button>
+                                    </td>
+                                    <td><strong>{{ p.nom_complet_pie }}</strong></td>
+                                    <td>{{ p.telephone_pie|default:"—" }}</td>
+                                    <td class="text-end">{{ p.montant_pers_engag|monnaie }}</td>
+                                    <td>{% if p.date_versement %}{{ p.date_versement|date:"d/m/Y" }} — {{ p.montant_verse|monnaie }}{% else %}—{% endif %}</td>
+                                    <td class="text-end text-success">{{ p.montant_total_verse|monnaie }}</td>
+                                    <td class="text-end {% if p.est_solde %}text-success{% else %}text-danger{% endif %}">{{ p.reste_a_verser|monnaie }}</td>
+                                    <td>{% include 'includes/badge_statut_engag.html' %}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'engagement_personne_etat' p.pk %}" target="_blank" class="btn btn-outline-info btn-sm" title="Imprimer la fiche individuelle (avec tous les versements)"><i class="fas fa-print"></i></a>
+                                            {% if peut_creer %}
+                                            <button type="button" class="btn btn-outline-success btn-sm btn-popup-personne"
+                                                    data-mode="versement" title="Enregistrer un versement"
+                                                    data-id="{{ p.pk }}" data-nom="{{ p.nom_pie }}" data-prenom="{{ p.prenom_pie }}"
+                                                    data-tel="{{ p.telephone_pie }}" data-engage="{{ p.montant_pers_engag|floatformat:0 }}"
+                                                    data-verse="{{ p.montant_total_verse|floatformat:0 }}" data-reste="{{ p.reste_a_verser|floatformat:0 }}"
+                                                    {% if p.est_solde %}disabled{% endif %}><i class="fas fa-money-bill-wave"></i></button>
+                                            {% endif %}
+                                            {% if peut_modifier %}
+                                            <button type="button" class="btn btn-outline-warning btn-sm btn-popup-personne"
+                                                    data-mode="edition" title="Modifier la personne"
+                                                    data-id="{{ p.pk }}" data-nom="{{ p.nom_pie }}" data-prenom="{{ p.prenom_pie }}"
+                                                    data-tel="{{ p.telephone_pie }}" data-engage="{{ p.montant_pers_engag|floatformat:0 }}"
+                                                    data-verse="{{ p.montant_total_verse|floatformat:0 }}" data-reste="{{ p.reste_a_verser|floatformat:0 }}"><i class="fas fa-edit"></i></button>
+                                            
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="versements-{{ p.pk }}" class="{% if not periode_active %}d-none{% endif %}">
+                                    <td></td>
+                                    <td colspan="8" class="ex-background-f8fafc">
+                                        {% if p.versements.all %}
+                                        <table class="table table-sm table-bordered bg-white mb-0">
+                                            <thead class="table-light"><tr><th>N°</th><th>Date</th><th class="text-end">Montant versé</th><th>Observation</th><th>Enregistré par</th>{% if peut_modifier %}<th></th>{% endif %}</tr></thead>
+                                            <tbody>
+                                                {% for v in p.versements.all %}
+                                                <tr>
+                                                    <td>{{ v.pk }}</td><td>{{ v.date|date:"d/m/Y" }}</td>
+                                                    <td class="text-end">{{ v.montant|monnaie }}</td>
+                                                    <td>{{ v.observation|default:"Aucun" }}</td><td>{{ v.enregistre_par }}</td>
+                                                    {% if peut_modifier %}<td></td>{% endif %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        {% else %}
+                                        <span class="text-muted">{% if periode_active %}Aucun versement sur cette période.{% else %}Aucun versement pour le moment.{% endif %}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                <tr id="aucunResultat" class="d-none"><td colspan="9" class="text-center text-muted py-3">Aucun inscrit ne correspond à cette recherche.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Aucune personne inscrite pour le moment.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if peut_creer %}
+{# ===================== POPUP : inscription / versement ===================== #}
+<div class="modal fade" id="modalPersonne" tabindex="-1" aria-hidden="true"
+     data-url-recherche="{% url 'engagement_personne_recherche' engagement.pk %}"
+     data-url-enregistrer="{% url 'engagement_personne_enregistrer' engagement.pk %}"
+     data-peut-modifier="{% if peut_modifier %}1{% else %}0{% endif %}">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title" id="popTitre"><i class="fas fa-user-plus me-2"></i>Inscrire / Verser</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger py-2 d-none" id="popErreurGenerale"></div>
+                <input type="hidden" id="pop_personne_id">
+
+                <div class="mb-3 position-relative" id="popBlocRecherche">
+                    <label class="form-label fw-semibold" for="pop_recherche">Rechercher par nom complet</label>
+                    <input type="text" id="pop_recherche" class="form-control" autocomplete="off"
+                           placeholder="Tapez le nom ou le prénom (2 lettres minimum)…">
+                    <div class="list-group position-absolute w-100 shadow d-none ex-z-index-1" id="popSuggestions"></div>
+                    <div class="form-text" id="popAideRecherche">Choisissez une personne connue pour compléter la fiche, ou saisissez une nouvelle personne ci-dessous.</div>
+                </div>
+                <div class="alert alert-info py-2 d-none" id="popResume"></div>
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_nom_pie">Nom <span class="text-danger">*</span></label>
+                        <input type="text" id="pop_nom_pie" class="form-control" data-majuscule="1" autocapitalize="characters" maxlength="100">
+                        <div class="invalid-feedback" id="popErr_nom_pie"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_prenom_pie">Prénoms</label>
+                        <input type="text" id="pop_prenom_pie" class="form-control" data-majuscule="1" autocapitalize="characters" maxlength="150">
+                        <div class="invalid-feedback" id="popErr_prenom_pie"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_telephone_pie">Téléphone</label>
+                        <input type="text" id="pop_telephone_pie" name="telephone_pie" class="form-control" maxlength="14" placeholder="05 05 05 05 05">
+                        <div class="invalid-feedback" id="popErr_telephone_pie"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_montant_pers_engag">Montant engagé (FCFA) <span class="text-danger">*</span></label>
+                        <input type="text" id="pop_montant_pers_engag" class="form-control ex-min-width-24ch" inputmode="decimal" autocomplete="off" placeholder="0">
+                        <div class="invalid-feedback" id="popErr_montant_pers_engag"></div>
+                    </div>
+                    <div class="col-12"><hr class="my-2"><div class="fw-semibold small text-muted"><i class="fas fa-money-bill-wave me-1"></i>Versement (facultatif) — il sera ajouté à la trésorerie</div></div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_date_versement">Date du versement</label>
+                        <input type="date" id="pop_date_versement" class="form-control">
+                        <div class="invalid-feedback" id="popErr_date_versement"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="pop_montant_verse">Montant versé (FCFA)</label>
+                        <input type="text" id="pop_montant_verse" class="form-control ex-min-width-24ch" inputmode="decimal" autocomplete="off" placeholder="0">
+                        <div class="invalid-feedback" id="popErr_montant_verse"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-pres-primary" id="popOk"><i class="fas fa-save me-1"></i>Enregistrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% if peut_creer %}
+{# ===================== POPUP : saisie en série des versements ===================== #}
+<div class="modal fade" id="modalSerie" tabindex="-1" aria-hidden="true"
+     data-url-recherche="{% url 'engagement_versement_recherche' engagement.pk %}"
+     data-url-enregistrer="{% url 'engagement_versement_serie' engagement.pk %}">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-layer-group me-2"></i>Saisie en série des versements</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger py-2 d-none" id="serieErreur"></div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="serie_date">Date du versement</label>
+                        <input type="date" id="serie_date" class="form-control">
+                        <div class="form-text">La date est conservée d'un versement à l'autre.</div>
+                    </div>
+                    <div class="col-md-8 position-relative" id="serieBlocRecherche">
+                        <label class="form-label fw-semibold" for="serie_recherche">Nom complet ou numéro de téléphone</label>
+                        <input type="text" id="serie_recherche" class="form-control" autocomplete="off"
+                               placeholder="Tapez le nom, le prénom ou le numéro (2 caractères minimum)…">
+                        <div class="list-group position-absolute w-100 shadow d-none ex-z-index-1" id="serieSuggestions"></div>
+                        <input type="hidden" id="serie_personne_id">
+                    </div>
+                    <div class="col-12"><div class="alert alert-info py-2 mb-0 d-none" id="serieResume"></div></div>
+                    <div class="col-12 d-none" id="serieBlocNouveau">
+                        <div class="border rounded p-2 row g-2 mx-0">
+                            <div class="col-12 d-flex justify-content-between align-items-center">
+                                <strong><i class="fas fa-user-plus me-1"></i>Personne non inscrite</strong>
+                                <button type="button" class="btn btn-link btn-sm p-0" id="serieAnnulerNouveau">Annuler</button>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="serie_nom">Nom <span class="text-danger">*</span></label>
+                                <input type="text" id="serie_nom" class="form-control text-uppercase" maxlength="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="serie_prenom">Prénoms</label>
+                                <input type="text" id="serie_prenom" class="form-control text-uppercase" maxlength="150">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="serie_tel">Téléphone</label>
+                                <input type="text" id="serie_tel" class="form-control" maxlength="14" placeholder="05 05 05 05 05">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="serie_engage">Montant engagé (FCFA)</label>
+                                <input type="text" id="serie_engage" class="form-control" inputmode="decimal" autocomplete="off" placeholder="Égal au montant versé">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="serie_montant">Montant versé (FCFA)</label>
+                        <input type="text" id="serie_montant" class="form-control" inputmode="decimal" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="col-12 mt-3">
+                        <button type="button" class="btn btn-pres-primary btn-lg w-100 py-3 fs-5 fw-bold" id="serieOk"><i class="fas fa-save me-2"></i>Enregistrer et saisir le suivant</button>
+                    </div>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span><i class="fas fa-list me-1"></i>Versements enregistrés dans cette fenêtre</span>
+                    <span id="serieTotal"></span>
+                </div>
+                <div class="table-responsive" style="max-height:220px;overflow:auto">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light"><tr><th>Date</th><th>Nom complet</th><th class="text-end">Montant</th><th>Statut</th></tr></thead>
+                        <tbody id="serieLignes"><tr id="serieVide"><td colspan="4" class="text-muted text-center">Aucun versement saisi pour le moment.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Terminer et fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Recherche d'un inscrit par nom ou téléphone : la ligne et l'historique de ses versements s'affichent
+(function () {
+    var champ = document.getElementById('rechercheInscrits');
+    if (!champ) return;
+    var lignes = Array.prototype.slice.call(document.querySelectorAll('.ligne-inscrit'));
+    var vide = document.getElementById('aucunResultat'), compteur = document.getElementById('compteurRecherche');
+    function chiffres(t) { return (t || '').replace(/\D/g, ''); }
+    function sansAccent(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function ouvrir(ligne, ouvert) {
+        var detail = document.getElementById(ligne.getAttribute('data-versements'));
+        var bouton = ligne.querySelector('.btn-deroule');
+        detail.classList.toggle('d-none', !ouvert);
+        if (bouton) {
+            bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+            bouton.querySelector('i').className = ouvert ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+        }
+    }
+    function filtrer() {
+        var q = sansAccent(champ.value.trim()), qc = chiffres(q), nb = 0;
+        lignes.forEach(function (l) {
+            var ok = !q || sansAccent(l.getAttribute('data-cle')).indexOf(q) >= 0
+                        || (qc.length > 0 && chiffres(l.getAttribute('data-tel')).indexOf(qc) >= 0);
+            l.classList.toggle('d-none', !ok);
+            if (!ok) document.getElementById(l.getAttribute('data-versements')).classList.add('d-none');
+            else { nb++; if (q) ouvrir(l, true); }
+        });
+        if (!q) lignes.forEach(function (l) { ouvrir(l, false); });
+        if (vide) vide.classList.toggle('d-none', nb > 0);
+        compteur.textContent = q ? (nb + ' résultat' + (nb > 1 ? 's' : '') + ' sur ' + lignes.length) : '';
+    }
+    champ.addEventListener('input', filtrer);
+})();
+// Historique des versements (ligne déroulante)
+document.querySelectorAll('.btn-deroule').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var ligne = document.getElementById(btn.getAttribute('data-cible'));
+        var ouvert = ligne.classList.toggle('d-none') === false;
+        btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        btn.querySelector('i').className = ouvert ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+    });
+});
+</script>
+{% if peut_creer %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalPersonne');
+    if (!modalEl || typeof bootstrap === 'undefined') return;
+    var modal = new bootstrap.Modal(modalEl);
+    var peutModifier = modalEl.getAttribute('data-peut-modifier') === '1';
+    var $ = function (id) { return document.getElementById(id); };
+    var champs = ['nom_pie', 'prenom_pie', 'telephone_pie', 'montant_pers_engag', 'date_versement', 'montant_verse'];
+    var timer = null, seq = 0;
+
+    // ---- montants : « 12 000 000 » en direct -------------------------------
+    function fmt(v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    ['pop_montant_pers_engag', 'pop_montant_verse'].forEach(function (id) {
+        $(id).addEventListener('input', function () { this.value = fmt(this.value); });
+    });
+    function aujourdhui() {
+        var d = new Date(); var m = ('0' + (d.getMonth() + 1)).slice(-2), j = ('0' + d.getDate()).slice(-2);
+        return d.getFullYear() + '-' + m + '-' + j;
+    }
+
+    // ---- état du popup -----------------------------------------------------
+    function verrouiller(identite, montant) {
+        ['pop_nom_pie', 'pop_prenom_pie'].forEach(function (id) { $(id).readOnly = identite; });
+        $('pop_telephone_pie').readOnly = false;
+        $('pop_montant_pers_engag').readOnly = montant;
+    }
+    function reinitialiser() {
+        $('pop_personne_id').value = '';
+        champs.forEach(function (c) { $('pop_' + c).value = ''; });
+        $('pop_recherche').value = '';
+        $('pop_date_versement').value = aujourdhui();
+        $('popSuggestions').classList.add('d-none');
+        $('popResume').classList.add('d-none');
+        $('popBlocRecherche').classList.remove('d-none');
+        verrouiller(false, false);
+        effacerErreurs();
+    }
+    function effacerErreurs() {
+        $('popErreurGenerale').classList.add('d-none');
+        champs.forEach(function (c) { $('pop_' + c).classList.remove('is-invalid'); $('popErr_' + c).textContent = ''; });
+    }
+    function resume(p) {
+        var r = $('popResume');
+        r.innerHTML = '<strong>' + p.nom + '</strong> est inscrite : engagé <strong>' + fmt(p.engage) + '</strong>, déjà versé <strong>'
+            + fmt(p.verse) + '</strong>, reste <strong>' + fmt(p.reste) + '</strong> FCFA.';
+        r.classList.remove('d-none');
+    }
+    // personne déjà inscrite (bouton de la ligne ou résultat de recherche)
+    function chargerInscrite(p, mode) {
+        reinitialiser();
+        $('pop_personne_id').value = p.id;
+        $('pop_nom_pie').value = p.nom; $('pop_prenom_pie').value = p.prenom;
+        $('pop_telephone_pie').value = p.tel || '';
+        $('pop_montant_pers_engag').value = fmt(p.engage);
+        resume(p);
+        var edition = (mode === 'edition');
+        verrouiller(!edition, !edition);
+        $('popBlocRecherche').classList.add('d-none');
+        $('popTitre').innerHTML = edition ? '<i class="fas fa-edit me-2"></i>Modifier la personne' : '<i class="fas fa-money-bill-wave me-2"></i>Enregistrer un versement';
+        modal.show();
+        setTimeout(function () { (edition ? $('pop_nom_pie') : $('pop_montant_verse')).focus(); }, 300);
+    }
+
+    $('btnPopupNouveau') && $('btnPopupNouveau').addEventListener('click', function () {
+        reinitialiser();
+        $('popTitre').innerHTML = '<i class="fas fa-user-plus me-2"></i>Inscrire / Verser';
+        modal.show();
+    });
+    document.querySelectorAll('.btn-popup-personne').forEach(function (b) {
+        b.addEventListener('click', function () {
+            chargerInscrite({id: b.dataset.id, nom: b.dataset.nom, prenom: b.dataset.prenom, tel: b.dataset.tel,
+                             engage: b.dataset.engage, verse: b.dataset.verse, reste: b.dataset.reste}, b.dataset.mode);
+        });
+    });
+    modalEl.addEventListener('shown.bs.modal', function () {
+        if (!$('popBlocRecherche').classList.contains('d-none')) $('pop_recherche').focus();
+    });
+
+    // ---- recherche par nom complet ----------------------------------------
+    var etiquettes = {inscrit: ['Déjà inscrit(e)', 'success'], ancien: ['Autre engagement', 'secondary'], membre: ['Membre', 'primary']};
+    function afficherSuggestions(liste, texte) {
+        var box = $('popSuggestions'); box.innerHTML = '';
+        if (!liste.length) {
+            $('popAideRecherche').textContent = 'Aucune personne trouvée : saisissez une nouvelle personne ci-dessous.';
+            box.classList.add('d-none'); return;
+        }
+        liste.forEach(function (r) {
+            var a = document.createElement('button'); a.type = 'button';
+            a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+            var nom = document.createElement('span'); nom.textContent = r.nom_complet + (r.telephone_pie ? '  ·  ' + r.telephone_pie : '');
+            var badge = document.createElement('span'); var e = etiquettes[r.source];
+            badge.className = 'badge bg-' + e[1]; badge.textContent = e[0];
+            a.appendChild(nom); a.appendChild(badge);
+            a.addEventListener('click', function () { choisir(r); });
+            box.appendChild(a);
+        });
+        box.classList.remove('d-none');
+    }
+    function choisir(r) {
+        $('popSuggestions').classList.add('d-none');
+        if (r.source === 'inscrit') {
+            chargerInscrite({id: r.personne_id, nom: r.nom_pie, prenom: r.prenom_pie, tel: r.telephone_pie,
+                             engage: r.montant_pers_engag, verse: r.montant_total_verse, reste: r.reste}, 'versement');
+            return;
+        }
+        // connu ailleurs (autre engagement / membre) : on complète nom, prénoms, téléphone ; montant à saisir
+        $('pop_personne_id').value = '';
+        $('pop_nom_pie').value = r.nom_pie; $('pop_prenom_pie').value = r.prenom_pie;
+        $('pop_telephone_pie').value = r.telephone_pie || '';
+        $('pop_recherche').value = r.nom_complet;
+        $('popAideRecherche').textContent = 'Fiche complétée : indiquez le montant engagé (et le versement s\'il y en a un).';
+        $('pop_montant_pers_engag').focus();
+    }
+    $('pop_recherche').addEventListener('input', function () {
+        var q = this.value.trim(); clearTimeout(timer);
+        $('pop_personne_id').value = '';
+        if (q.length < 2) { $('popSuggestions').classList.add('d-none'); return; }
+        timer = setTimeout(function () {
+            var mon = ++seq;
+            fetch(modalEl.dataset.urlRecherche + '?q=' + encodeURIComponent(q), {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(function (r) { return r.json(); })
+                .then(function (j) { if (mon === seq) afficherSuggestions(j.resultats || [], q); })
+                .catch(function () {});
+        }, 250);
+    });
+    // Sans choix dans la liste : le texte tapé sert de point de départ pour une nouvelle personne.
+    $('pop_recherche').addEventListener('blur', function () {
+        var q = this.value.trim();
+        setTimeout(function () {
+            if (q && !$('pop_nom_pie').value && !$('pop_personne_id').value) {
+                var mots = q.toUpperCase().split(/\s+/);
+                $('pop_nom_pie').value = mots.shift(); $('pop_prenom_pie').value = mots.join(' ');
+            }
+        }, 200);
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('#popBlocRecherche')) $('popSuggestions').classList.add('d-none');
+    });
+
+    // ---- enregistrement ----------------------------------------------------
+    // ---- confirmation avant validation ------------------------------------
+    function messageConfirmation() {
+        var nom = ($('pop_nom_pie').value + ' ' + $('pop_prenom_pie').value).trim() || 'cette personne';
+        var verse = $('pop_montant_verse').value.trim(), engage = $('pop_montant_pers_engag').value.trim();
+        var inscrite = !!$('pop_personne_id').value;
+        var lignes = [];
+        if (verse) {
+            lignes.push('Confirmez-vous le VERSEMENT de ' + verse + ' FCFA par ' + nom + (inscrite ? '' : ' (nouvelle inscription : engagement de ' + engage + ' FCFA)') + ' ?');
+            lignes.push('');
+            lignes.push('Ce versement sera ajouté à la trésorerie.');
+        } else if (inscrite) {
+            lignes.push('Confirmez-vous la MODIFICATION de la fiche de ' + nom + ' (engagement de ' + engage + ' FCFA) ?');
+        } else {
+            lignes.push('Confirmez-vous l\'INSCRIPTION de ' + nom + ' avec un engagement de ' + engage + ' FCFA ?');
+        }
+        return lignes.join('\n');
+    }
+    $('popOk').addEventListener('click', function () {
+        effacerErreurs();
+        if (!window.confirm(messageConfirmation())) return;
+        var data = new FormData();
+        data.append('personne_id', $('pop_personne_id').value);
+        champs.forEach(function (c) { data.append(c, $('pop_' + c).value); });
+        $('popOk').disabled = true;
+        fetch(modalEl.dataset.urlEnregistrer, {
+            method: 'POST', body: data, credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': modalEl.querySelector('[name=csrfmiddlewaretoken]').value}
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.ok) { modal.hide(); window.location.href = window.location.pathname; return; }
+            var erreurs = j.erreurs || {}, generale = [];
+            Object.keys(erreurs).forEach(function (c) {
+                if (champs.indexOf(c) >= 0) { $('pop_' + c).classList.add('is-invalid'); $('popErr_' + c).textContent = erreurs[c].join(' '); }
+                else generale = generale.concat(erreurs[c]);
+            });
+            if (generale.length) { $('popErreurGenerale').textContent = generale.join(' '); $('popErreurGenerale').classList.remove('d-none'); }
+        }).catch(function () {
+            $('popErreurGenerale').textContent = 'Erreur réseau : réessayez.'; $('popErreurGenerale').classList.remove('d-none');
+        }).finally(function () { $('popOk').disabled = false; });
+    });
+    modalEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'pop_recherche') { e.preventDefault(); $('popOk').click(); }
+    });
+
+    if (new URLSearchParams(window.location.search).get('ouvrir') === 'popup' && $('btnPopupNouveau')) $('btnPopupNouveau').click();
+});
+</script>
+{% endif %}
+{% if peut_creer %}
+<script>
+// ---- Saisie en série des versements : la fenêtre reste ouverte, la date est conservée ----
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalSerie');
+    if (!modalEl || typeof bootstrap === 'undefined') return;
+    var modal = new bootstrap.Modal(modalEl);
+    var $ = function (id) { return document.getElementById(id); };
+    var timer = null, seq = 0, nbSaisis = 0, totalSaisi = 0, modeNouveau = false;
+
+    function fmt(v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function aujourdhui() {
+        var d = new Date(), m = ('0' + (d.getMonth() + 1)).slice(-2), j = ('0' + d.getDate()).slice(-2);
+        return d.getFullYear() + '-' + m + '-' + j;
+    }
+    function erreur(texte) {
+        var e = $('serieErreur');
+        if (!texte) { e.classList.add('d-none'); e.textContent = ''; return; }
+        e.textContent = texte; e.classList.remove('d-none');
+    }
+    function fermerNouveau() {
+        modeNouveau = false; $('serieBlocNouveau').classList.add('d-none');
+        ['serie_nom', 'serie_prenom', 'serie_tel', 'serie_engage'].forEach(function (id) { $(id).value = ''; });
+    }
+    // Ouvre la fiche d'une personne non inscrite, pré-remplie (choix connu ou texte tapé).
+    function ouvrirNouveau(p) {
+        clearTimeout(timer); seq++;
+        var q = $('serie_recherche').value.trim();
+        if (!p) {
+            if (/^[\d\s+.-]+$/.test(q)) p = {nom_pie: '', prenom_pie: '', telephone: q};
+            else { var mots = q.split(/\s+/); p = {nom_pie: mots.shift() || '', prenom_pie: mots.join(' '), telephone: ''}; }
+        }
+        modeNouveau = true; $('serie_personne_id').value = '';
+        $('serie_nom').value = p.nom_pie; $('serie_prenom').value = p.prenom_pie;
+        $('serie_tel').value = p.telephone; $('serie_engage').value = '';
+        $('serieSuggestions').classList.add('d-none'); $('serieResume').classList.add('d-none');
+        $('serieBlocNouveau').classList.remove('d-none');
+        $(p.nom_pie ? 'serie_engage' : 'serie_nom').focus();
+    }
+    $('serieAnnulerNouveau').addEventListener('click', function () { reinitialiserSaisie(); });
+    $('serie_engage').addEventListener('input', function () { this.value = fmt(this.value); });
+    // Remet à zéro la saisie (personne + montant) SANS toucher à la date.
+    function reinitialiserSaisie() {
+        fermerNouveau(); $('serieSuggestions')._liste = [];
+        $('serie_personne_id').value = ''; $('serie_recherche').value = ''; $('serie_montant').value = '';
+        $('serieSuggestions').classList.add('d-none'); $('serieResume').classList.add('d-none');
+        $('serie_recherche').focus();
+    }
+    $('serie_montant').addEventListener('input', function () { this.value = fmt(this.value); });
+
+    $('btnSerie').addEventListener('click', function () {
+        if (!$('serie_date').value) $('serie_date').value = aujourdhui();
+        erreur(''); reinitialiserSaisie(); modal.show();
+    });
+    modalEl.addEventListener('shown.bs.modal', function () { $('serie_recherche').focus(); });
+    // Au retour à la page, les cumuls affichés doivent refléter les versements saisis.
+    modalEl.addEventListener('hidden.bs.modal', function () { if (nbSaisis > 0) window.location.reload(); });
+
+    function choisir(p) {
+        fermerNouveau();
+        $('serie_personne_id').value = p.id; $('serie_recherche').value = p.nom_complet;
+        $('serieSuggestions').classList.add('d-none');
+        var r = $('serieResume');
+        r.innerHTML = '<strong>' + p.nom_complet + '</strong> : engagé <strong>' + fmt(p.engage) + '</strong>, déjà versé <strong>'
+            + fmt(p.verse) + '</strong>, reste <strong>' + fmt(p.reste) + '</strong> FCFA.';
+        r.classList.remove('d-none');
+        $('serie_montant').focus();
+    }
+    function proposer(box, texte, badge, action) {
+        var a = document.createElement('button'); a.type = 'button';
+        a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+        var t = document.createElement('span'); t.textContent = texte; a.appendChild(t);
+        if (badge) { var b = document.createElement('span'); b.className = 'badge bg-warning text-dark'; b.textContent = badge; a.appendChild(b); }
+        a.addEventListener('click', function (e) { e.stopPropagation(); action(); });
+        box.appendChild(a);
+    }
+    function afficher(liste, autres) {
+        var box = $('serieSuggestions'); box.innerHTML = '';
+        if (!liste.length) {
+            var vide = document.createElement('div'); vide.className = 'list-group-item text-muted small';
+            vide.textContent = 'Aucune personne inscrite ne correspond.'; box.appendChild(vide);
+        }
+        liste.forEach(function (p) {
+            var a = document.createElement('button'); a.type = 'button';
+            a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+            var t = document.createElement('span'); t.textContent = p.nom_complet + (p.telephone ? '  ·  ' + p.telephone : '');
+            var b = document.createElement('span'); b.className = 'badge bg-' + (p.solde ? 'success' : 'secondary');
+            b.textContent = p.solde ? 'Soldé' : 'Reste ' + fmt(p.reste);
+            a.appendChild(t); a.appendChild(b);
+            if (p.solde) a.disabled = true; else a.addEventListener('click', function () { choisir(p); });
+            box.appendChild(a);
+        });
+        autres.forEach(function (p) {
+            proposer(box, p.nom_complet + (p.telephone ? '  ·  ' + p.telephone : ''), 'Non inscrit(e)',
+                     function () { $('serie_recherche').value = p.nom_complet; ouvrirNouveau(p); });
+        });
+        proposer(box, '+ Ajouter une personne non inscrite', '', function () { ouvrirNouveau(null); });
+        box.classList.remove('d-none');
+        box._liste = liste;
+    }
+    $('serie_recherche').addEventListener('input', function () {
+        var q = this.value.trim(); clearTimeout(timer); $('serie_personne_id').value = ''; $('serieResume').classList.add('d-none');
+        fermerNouveau(); $('serieSuggestions')._liste = []; seq++;
+        if (q.length < 2) { $('serieSuggestions').classList.add('d-none'); return; }
+        timer = setTimeout(function () {
+            var mon = ++seq;
+            fetch(modalEl.dataset.urlRecherche + '?q=' + encodeURIComponent(q), {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(function (r) { return r.json(); })
+                .then(function (j) { if (mon === seq) afficher(j.resultats || [], j.non_inscrits || []); })
+                .catch(function () {});
+        }, 200);
+    });
+    // Entrée dans la recherche : choisit le seul résultat non soldé s'il n'y en a qu'un.
+    $('serie_recherche').addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var liste = ($('serieSuggestions')._liste || []).filter(function (p) { return !p.solde; });
+        if (!$('serie_personne_id').value && liste.length === 1) choisir(liste[0]);
+        else if ($('serie_personne_id').value) $('serie_montant').focus();
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('#serieBlocRecherche')) $('serieSuggestions').classList.add('d-none'); });
+
+    function enregistrer() {
+        erreur('');
+        var data = new FormData();
+        data.append('personne_id', $('serie_personne_id').value);
+        if (modeNouveau) {
+            data.append('nom_pie', $('serie_nom').value);
+            data.append('prenom_pie', $('serie_prenom').value);
+            data.append('telephone_pie', $('serie_tel').value);
+            data.append('montant_pers_engag', $('serie_engage').value);
+        }
+        data.append('date_versement', $('serie_date').value);
+        data.append('montant_verse', $('serie_montant').value);
+        $('serieOk').disabled = true;
+        fetch(modalEl.dataset.urlEnregistrer, {
+            method: 'POST', body: data, credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': modalEl.querySelector('[name=csrfmiddlewaretoken]').value}
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            if (!j.ok) {
+                var tous = []; Object.keys(j.erreurs || {}).forEach(function (c) { tous = tous.concat(j.erreurs[c]); });
+                erreur(tous.join(' ') || 'Enregistrement impossible.'); return;
+            }
+            nbSaisis++; totalSaisi += parseInt(j.versement.montant, 10) || 0;
+            if ($('serieVide')) $('serieVide').remove();
+            var tr = document.createElement('tr');
+            [j.versement.date, j.personne.nom_complet, fmt(j.versement.montant), j.personne.statut + (j.personne.solde ? '' : ' (reste ' + fmt(j.personne.reste) + ')')]
+                .forEach(function (txt, i) { var td = document.createElement('td'); td.textContent = txt; if (i === 2) td.className = 'text-end'; tr.appendChild(td); });
+            $('serieLignes').insertBefore(tr, $('serieLignes').firstChild);
+            $('serieTotal').textContent = nbSaisis + ' versement(s) — total ' + fmt(totalSaisi) + ' FCFA';
+            reinitialiserSaisie();           // la date reste celle déjà saisie
+        }).catch(function () { erreur('Erreur réseau : réessayez.'); })
+          .finally(function () { $('serieOk').disabled = false; });
+    }
+    $('serieOk').addEventListener('click', enregistrer);
+    $('serie_montant').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enregistrer(); } });
+});
+</script>
+{% endif %}
+{% endblock %}

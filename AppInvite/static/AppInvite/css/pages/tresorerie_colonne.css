@@ -1,0 +1,5 @@
+/* Styles de la page « tresorerie_colonne.html » */
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.section-header .section-icon.section-icon-debit { background: rgba(25,135,84,.12); color: #198754; }
+.section-header .section-icon.section-icon-credit { background: rgba(220,53,69,.12); color: #dc3545; }

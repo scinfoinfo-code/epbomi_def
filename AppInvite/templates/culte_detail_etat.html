@@ -1,0 +1,53 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : Culte du {{ objet.date_Culte|date:"d/m/Y" }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/culte_detail_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'culte_detail' objet.pk %}">Retour à la fiche</a>
+        <a class="sec" href="{% url 'culte_list' %}">Liste des cultes</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>{{ titre }}</h1>
+                    <div class="eglise">{{ objet.eglise.nom_eglise }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="entete">
+            <div><span class="lib">Date du culte</span><span>{{ objet.date_Culte|date:"l d F Y" }}</span></div>
+            <div><span class="lib">Église</span><span>{{ objet.eglise.nom_eglise }}</span></div>
+            <div><span class="lib">Orateur</span><span>{{ objet.NomCompletOrateurCulte|default:"—" }}</span></div>
+            <div><span class="lib">Fonction de l'orateur</span><span>{{ objet.FonctionOrateurCulte|default:"—" }}</span></div>
+        </div>
+
+        <h3 class="section">Thème traité</h3>
+        <div class="bloc">{{ objet.ThemeTraiteCulte|default:"—" }}</div>
+
+        <h3 class="section">Référence biblique</h3>
+        <div class="bloc texte">{{ objet.RefBibliqueCulte|default:"—" }}</div>
+
+        <h3 class="section">Résumé du message</h3>
+        <div class="bloc texte resume">{{ objet.ResumeMessageCulte|default:"—" }}</div>
+
+        <div class="signatures">
+            <div>L'orateur<br><small>{{ objet.NomCompletOrateurCulte|default:"" }}</small></div>
+            <div>Le responsable</div>
+        </div>
+
+        <div class="pied">EPBOMI — {{ objet.eglise.nom_eglise }} — {{ numero_etat }} — édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

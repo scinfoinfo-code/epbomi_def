@@ -1,0 +1,66 @@
+{% load static %}{% load finance_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : État financier cumulé</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/finance_globale_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'finance_globale' %}?{{ filtre_qs }}">Retour au cumul</a>
+    </div>
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>ÉTAT FINANCIER CUMULÉ</h1>
+                    <div class="eglise">{% if eglise_fixe %}{{ eglise_fixe.nom_eglise }}{% else %}{% if eglises_choisies %}{{ eglises_choisies|join:", " }}{% else %}Toutes les églises{% endif %}{% endif %}</div>
+                </div>
+            </div>
+            <div class="numero"></strong>Édité le {{ edite_le }}</div>
+        </div>
+        <div class="filtres"><span>Période : du {{ date_debut|default:"le début" }} au {{ date_fin|default:"aujourd'hui" }}</span></div>
+
+        <div class="totaux">
+            <div class="case ent"><small>Total entrées</small><strong>{{ cumul_entrees|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case dep"><small>Total dépenses</small><strong>{{ cumul_depenses|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case sol"><small>Solde de la période</small><strong class="{% if cumul_solde < 0 %}neg{% endif %}">{{ cumul_solde|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case glo"><small>Solde global</small><strong class="{% if solde_global_fixe < 0 %}neg{% endif %}">{{ solde_global_fixe|monnaie }}</strong><em>FCFA</em></div>
+        </div>
+
+        <h2>Récapitulatif </h2>
+        <table>
+            <thead><tr><th>Église</th><th class="d">Entrées</th><th class="d">Dépenses</th><th class="d">Solde</th></tr></thead>
+            <tbody>
+                {% for l in par_eglise %}
+                <tr><td>{{ l.eglise__nom_eglise }}</td><td class="d v">{{ l.total_entrees|monnaie }}</td><td class="d r">{{ l.total_depenses|monnaie }}</td><td class="d {% if l.solde < 0 %}r{% endif %}">{{ l.solde|monnaie }}</td></tr>
+                {% empty %}
+                <tr><td colspan="4" class="ex-text-align-1">Aucun mouvement sur cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><td>TOTAL</td><td class="d">{{ cumul_entrees|monnaie }}</td><td class="d">{{ cumul_depenses|monnaie }}</td><td class="d">{{ cumul_solde|monnaie }}</td></tr></tfoot>
+        </table>
+
+        <h2>Récapitulatif par type</h2>
+        <table>
+            <thead><tr><th class="ex-width-70px">Genre</th><th>Type</th><th class="d">Entrées</th><th class="d">Dépenses</th></tr></thead>
+            <tbody>
+                {% for l in par_type %}
+                <tr><td>{{ l.genre }}</td><td>{{ l.type_libelle }}</td><td class="d v">{% if l.total_entrees %}{{ l.total_entrees|monnaie }}{% endif %}</td><td class="d r">{% if l.total_depenses %}{{ l.total_depenses|monnaie }}{% endif %}</td></tr>
+                {% empty %}
+                <tr><td colspan="4" class="ex-text-align-1">Aucun mouvement sur cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><td colspan="2">TOTAL</td><td class="d">{{ cumul_entrees|monnaie }}</td><td class="d">{{ cumul_depenses|monnaie }}</td></tr></tfoot>
+        </table>
+
+        <div class="signatures"><div>Le Responsable Financier</div><div>Le Pasteur</div></div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

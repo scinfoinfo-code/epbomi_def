@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load finance_tags %}
+
+{% block title %}Options de location{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card shadow">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h3 class="mb-0"><i class="fas fa-puzzle-piece me-2"></i>Options de location{% if admin_financier %} — Toutes les églises{% endif %}</h3>
+            <div class="d-flex gap-2">
+                <a href="{% url 'prix_location_list' %}" class="btn btn-outline-secondary">Forfaits de salle</a>
+                {% if peut_creer %}<a href="{% url 'option_location_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Ajouter une option</a>{% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-2 mb-3">
+                <div class="col-md-6"><input class="form-control" name="search" value="{{ search }}" placeholder="Rechercher une option"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">Rechercher</button></div>
+            </form>
+            {% if options %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead><tr>{% if peut_modifier or peut_supprimer %}<th>Actions</th>{% endif %}{% if admin_financier %}<th>Église</th>{% endif %}<th>Option</th><th class="text-end">Prix par jour (FCFA)</th></tr></thead>
+                    <tbody>{% for option in options %}
+                    <tr>
+                        {% if peut_modifier or peut_supprimer %}<td class="text-nowrap">
+                            {% if peut_modifier %}<a class="btn btn-sm btn-outline-warning" href="{% url 'option_location_update' option.pk %}" title="Modifier"><i class="fas fa-edit"></i></a>{% endif %}
+                            {% if peut_supprimer %}<a class="btn btn-sm btn-outline-danger" href="{% url 'option_location_delete' option.pk %}" title="Supprimer"><i class="fas fa-trash"></i></a>{% endif %}
+                        </td>{% endif %}
+                        {% if admin_financier %}<td>{{ option.eglise.nom_eglise }}</td>{% endif %}
+                        <td>{{ option.libelle }}</td><td class="text-end">{{ option.prix_Jour|monnaie }}</td>
+                    </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            {% else %}<div class="alert alert-info mb-0">Aucune option de location enregistrée.</div>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

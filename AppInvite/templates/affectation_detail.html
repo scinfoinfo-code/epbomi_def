@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails de l'affectation{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-tasks me-2"></i>Détails de l'affectation</h3>
+                            <small class="opacity-75">Consultation de la fiche</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                <a href="{% url 'affectation_update' affectation.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>
+                <a href="{% url 'affectation_delete' affectation.pk %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-trash me-1"></i>Supprimer</a>
+                <a href="{% url 'affectation_list' %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-file-alt"></i></div>
+                    <h5 class="section-title">Informations</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">IdAffection</span>
+                            <p class="detail-value">{{ affectation.idaffectation }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Début de mission</span>
+                            <p class="detail-value">{{ affectation.anneedebut }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Fin de mission</span>
+                            <p class="detail-value">{{ affectation.anneefin }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Pasteur</span>
+                            <p class="detail-value">{{ affectation.pasteur }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Fonction</span>
+                            <p class="detail-value">{{ affectation.fonction }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Église</span>
+                            <p class="detail-value">{{ affectation.eglise }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

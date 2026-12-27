@@ -1,0 +1,387 @@
+/* Styles de la page « fiche_invite_impression.html » */
+
+:root {
+  --primary: #006987;
+  --primary-dark: #013947;
+  --primary-light: #d6f0f6;
+  --accent: #02afd7;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --border: #d1d5db;
+  --bg: #f8f9fc;
+  --text: #1f2937;
+  --muted: #6b7280;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── TOOLBAR (masquée à l'impression) ── */
+.toolbar {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.toolbar-left { display: flex; align-items: center; gap: 12px; }
+.toolbar-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; color: white; font-size: 18px;
+}
+.toolbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.toolbar-subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.toolbar-actions { display: flex; gap: 10px; align-items: center; }
+.btn {
+  padding: 8px 18px; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  transition: all 0.15s ease; border: none;
+}
+.btn-outline {
+  background: white; border: 1.5px solid var(--border); color: var(--muted);
+  text-decoration: none;
+}
+.btn-outline:hover { background: var(--bg); color: var(--text); border-color: #9ca3af; }
+.btn-print {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; box-shadow: 0 2px 6px rgba(0,105,135,0.35);
+}
+.btn-print:hover {
+  background: linear-gradient(135deg, var(--primary-dark), #1e3a8a);
+  transform: translateY(-1px);
+}
+
+/* ── PAGE ── */
+.page-container {
+  max-width: 820px;
+  margin: 28px auto;
+  padding: 0 16px 60px;
+}
+
+/* ── FICHE CARD ── */
+.fiche-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+
+/* ── HEADER ── */
+.fiche-header {
+  background: linear-gradient(135deg, #006987 0%, #02afd7 100%);
+  color: white;
+  padding: 26px 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.fiche-org {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.8px;
+  opacity: 0.7; margin-bottom: 5px;
+}
+.fiche-title {
+  font-family: 'EB Garamond', serif;
+  font-size: 26px; font-weight: 500;
+  line-height: 1.2; margin-bottom: 10px;
+}
+.fiche-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.meta-badge {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 11px; display: flex; align-items: center; gap: 5px;
+}
+.fiche-photo {
+  width: 88px; height: 108px;
+  border: 2.5px solid rgba(255,255,255,0.35);
+  border-radius: 10px;
+  overflow: hidden; flex-shrink: 0;
+  background: rgba(255,255,255,0.12);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px; font-size: 10px; opacity: 0.8; text-align: center;
+}
+.fiche-photo img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+
+/* ── NUM ROW ── */
+.fiche-num-row {
+  background: #eaf7fb;
+  border-bottom: 1px solid #b9e6f0;
+  padding: 9px 30px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  font-size: 12px; color: #013947; font-weight: 500;
+}
+.num-badge {
+  background: white; border: 1.5px solid #9fdcec;
+  border-radius: 6px; padding: 3px 12px;
+  font-weight: 700; font-size: 12px;
+  letter-spacing: 0.5px; color: #013947;
+}
+
+/* ── PROGRAMME BANNER ── */
+.programme-wrap { padding: 18px 30px 0; }
+.programme-banner {
+  background: linear-gradient(135deg, #eaf7fb, #f0fdf4);
+  border: 1.5px solid #9fdcec;
+  border-radius: 10px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px;
+}
+.programme-icon {
+  width: 46px; height: 46px;
+  background: var(--primary-light); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.programme-nature {
+  font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.9px; color: var(--primary);
+  font-weight: 600; margin-bottom: 2px;
+}
+.programme-nom {
+  font-family: 'EB Garamond', serif;
+  font-size: 17px; font-weight: 500; color: var(--text);
+}
+.programme-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── SECTIONS ── */
+.sections-wrap { padding: 18px 30px; display: flex; flex-direction: column; gap: 18px; }
+
+.section {
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+.section-head {
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 9px 14px;
+  display: flex; align-items: center; gap: 9px;
+}
+.section-icon {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: var(--primary-light); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.section-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.7px; color: #374151;
+}
+
+/* ── FIELDS GRID ── */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.fields.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.fields.cols-1 { grid-template-columns: 1fr; }
+
+.f {
+  padding: 10px 14px;
+  border-right: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+.f:last-child { border-bottom: none; }
+.fields.cols-1 .f { border-right: none; }
+.fields .f:nth-child(2n) { border-right: none; }
+.fields.cols-3 .f:nth-child(3n) { border-right: none; }
+.fields.cols-3 .f:nth-child(2n) { border-right: 1px solid #f3f4f6; }
+
+.f-span2 { grid-column: span 2; border-right: none !important; }
+.f-span3 { grid-column: span 3; border-right: none !important; }
+
+.fl {
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.9px;
+  color: var(--muted); margin-bottom: 3px;
+}
+.fv {
+  font-size: 13px; font-weight: 500; color: var(--text);
+  min-height: 18px; line-height: 1.4;
+}
+.fv.hi { color: var(--primary); font-weight: 600; }
+.fv.empty { color: #d1d5db; font-style: italic; font-size: 12px; font-weight: 400; }
+
+/* ── CHECKBOX ── */
+.chk {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;
+}
+.chk-box {
+  width: 15px; height: 15px; border: 2px solid var(--border);
+  border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; flex-shrink: 0;
+}
+.chk-box.yes { background: var(--success); border-color: var(--success); color: white; }
+.chk-box.no  { background: #fee2e2; border-color: #fca5a5; color: var(--danger); }
+
+/* ── NOTES ── */
+.notes-box {
+  background: #fffbeb; border: 1.5px dashed #fcd34d;
+  border-radius: 8px; padding: 10px 14px;
+  min-height: 52px; font-size: 12px; color: #78350f;
+  font-style: italic; line-height: 1.6;
+}
+.notes-box.empty { color: #d1d5db; }
+
+/* ── PHOTO ── */
+.photo-block {
+  display: flex; align-items: center; gap: 16px; padding: 14px;
+}
+.photo-frame {
+  width: 80px; height: 100px; border: 2px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+  background: #f9fafb; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; color: var(--muted);
+}
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.photo-info { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+/* ── SIGNATURES ── */
+.signatures {
+  padding: 18px 30px 24px;
+  border-top: 1.5px dashed #d1d5db;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+}
+.sig { text-align: center; }
+.sig-line {
+  border-bottom: 1.5px solid #374151;
+  margin: 0 8px 6px; height: 48px;
+}
+.sig-label {
+  font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--muted);
+}
+
+/* ── FOOTER ── */
+.fiche-footer {
+  background: #f9fafb; border-top: 1px solid var(--border);
+  padding: 10px 30px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10px; color: var(--muted);
+}
+
+/* ══════════════════════════
+   IMPRESSION
+══════════════════════════ */
+ @media print {
+@page { size: A4 portrait; margin: 6mm 8mm; }
+body { background: white !important; }
+.toolbar { display: none !important; }
+.page-container { max-width: 100%; margin: 0; padding: 0; }
+.fiche-card { border-radius: 0; border: none; box-shadow: none; }
+.section { break-inside: avoid; }
+.signatures { break-inside: avoid; }
+.programme-wrap { padding: 5px 0 0; }
+.sections-wrap { padding: 6px 18px; gap: 6px; }
+.fiche-header { padding: 10px 18px; }
+.fiche-num-row { padding: 4px 18px; }
+.signatures { padding: 8px 18px 10px; }
+.fiche-footer { padding: 5px 18px; }
+
+.fiche-title { font-size: 18px; }
+.fiche-photo { width: 64px; height: 80px; }
+.f { padding: 5px 10px; }
+.fv { font-size: 11px; }
+.fl { font-size: 8px; }
+.section-head { padding: 5px 10px; }
+.section-icon { width: 20px; height: 20px; font-size: 11px; }
+.section-title { font-size: 9px; }
+.notes-box { padding: 6px 10px; min-height: 30px; font-size: 10px; }
+.sig-line { height: 32px; }
+.sig-label { font-size: 9px; }
+.meta-badge { font-size: 9px; padding: 2px 7px; }
+.num-badge { font-size: 10px; padding: 2px 8px; }
+.programme-banner { padding: 8px 12px; }
+.programme-icon { width: 32px; height: 32px; font-size: 16px; }
+.programme-nom { font-size: 13px; }
+.programme-date, .programme-nature { font-size: 10px; }
+.fiche-footer { font-size: 9px; }
+.fiche-card {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  min-height: calc(297mm - 12mm); /* hauteur A4 moins les marges */
+  display: flex;
+  flex-direction: column;
+}
+
+.sections-wrap {
+  flex: 1; /* pousse signatures et footer vers le bas */
+}
+
+.signatures {
+  margin-top: auto;
+}
+}
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+/* :not(#ex) = hausse de spécificité, pour garder la priorité qu'avait l'attribut style="" sur une règle plus précise. */
+.ex-padding-left-14px {
+  padding-left: 14px;
+}
+.ex-padding-1 {
+  padding: 0 14px;
+  border-right: 1px solid #f3f4f6;
+}
+.ex-padding-right-2 {
+  padding-right: 14px;
+  border-right: 1px solid #f3f4f6;
+}
+.ex-display-3:not(#ex) {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-right: none;
+}
+.ex-margin-bottom-7px {
+  margin-bottom: 7px;
+}
+.ex-color-red {
+  color: red;
+}
+.ex-font-size-4 {
+  font-size: 9px;
+  opacity: .75;
+}
+.ex-color-021a41 {
+  color: #021a41;
+}
+.ex-text-align-5 {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+  max-width: 160px;
+}
+.ex-width-6 {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: white;
+  padding: 4px;
+}
+.ex-display-7 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}

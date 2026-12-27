@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord - EPBOMI{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+    <div>
+    <h3 class="fs-5 mb-3 ex-color-2">
+    {% with eglise=user.profil.eglise %}
+        Bienvenue, {{ user.first_name }} {{ user.last_name }}
+        {% if eglise %}
+            de l'Église {{ eglise.nom_eglise }}
+            {% if eglise.region_liee %}
+                de la région de {{ eglise.region_liee.nom_region }}
+            {% endif %}
+            {% if eglise.NomZone %}
+                de la zone de {{ eglise.NomZone.nom_zone }}
+            {% endif %}
+        {% endif %}
+        👋
+    {% endwith %}
+</h3>
+
+        <p class="text-muted mb-0">
+            Aujourd'hui est le : <strong>{{ user.last_login|date:"d/m/Y H:i"|default:"première connexion" }}</strong>
+        </p>
+    </div>
+</div>
+
+<!-- ===================== KPI ===================== -->
+<div class="row g-3 mb-1">
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="kpi-value">{{ nb_membres }}</div>
+                <div class="kpi-label">Membres</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-person-plus-fill"></i></div>
+            <div>
+                <div class="kpi-value">{{ nb_invites }}</div>
+                <div class="kpi-label">Invités</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-bank2"></i></div>
+            <div>
+                <div class="kpi-value">{{ nb_eglises }}</div>
+                <div class="kpi-label">Églises</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-person-badge-fill"></i></div>
+            <div>
+                <div class="kpi-value">{{ nb_pasteurs }}</div>
+                <div class="kpi-label">Pasteurs</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== RÉPERTOIRES / ÉVÈNEMENTS + GRAPHIQUE ===================== -->
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <div class="section-card">
+            <div class="section-title"><i class="bi bi-folder-fill"></i> Nos répertoires</div>
+            <div class="row g-3">
+                {% for c in cartes_repertoires %}
+                <div class="col-6 col-md-4 col-xl-3">
+                    <a href="{{ c.url }}" class="mini-card">
+                        <div class="mini-icon"><i class="bi {{ c.icon }}"></i></div>
+                        <div>
+                            <div class="mini-value">{{ c.count }}</div>
+                            <div class="mini-label">{{ c.title }}</div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="bi bi-calendar-event-fill"></i> Évènements</div>
+            <div class="row g-3">
+                {% for c in cartes_evenements %}
+                <div class="col-6 col-md-4 col-xl-3">
+                    <a href="{{ c.url }}" class="mini-card">
+                        <div class="mini-icon"><i class="bi {{ c.icon }}"></i></div>
+                        <div>
+                            <div class="mini-value">{{ c.count }}</div>
+                            <div class="mini-label">{{ c.title }}</div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="section-card">
+            <div class="section-title"><i class="bi bi-pie-chart-fill"></i> Répartition des membres</div>
+            <div class="chart-zone">
+                <div class="member-chart" aria-label="Survolez une portion pour afficher son taux">
+                    {{ diagramme_sexe_svg|safe }}
+                </div>
+                <div class="chart-tooltip" role="status"></div>
+            </div>
+            <div class="chart-legend mt-3">
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot women-dot"></span>
+                    <span>Femmes</span>
+                    <strong>{{ femmes }}</strong>
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot men-dot"></span>
+                    <span>Hommes</span>
+                    <strong>{{ hommes }}</strong>
+                </div>
+            </div>
+            <div class="text-center mt-3 pt-3 border-top">
+                <a href="{% url 'dashboard_graphique_sexe' %}" download="repartition-hommes-femmes.png" class="small text-decoration-none">
+                    <i class="bi bi-download"></i> Télécharger la version imprimable (PNG)
+                </a>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title"><i class="bi bi-clock-history"></i> Derniers invités</div>
+            {% for inv in derniers_invites %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <span>{{ inv.nom_complet|default:inv.nom_inv }}</span>
+                <span class="badge badge-epbomi ex-background-1">
+                    {{ inv.date_programme|date:"d/m/Y"|default:inv.date_creation|date:"d/m/Y" }}
+                </span>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">Aucun invité enregistré pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/accueil.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.chart-zone').forEach(function (zone) {
+        const tooltip = zone.querySelector('.chart-tooltip');
+        const slices = zone.querySelectorAll('.pie-slice');
+
+        slices.forEach(function (slice) {
+            slice.addEventListener('mouseenter', function () {
+                tooltip.textContent = slice.dataset.label + ': ' + slice.dataset.value;
+                tooltip.style.display = 'block';
+            });
+            slice.addEventListener('mousemove', function (event) {
+                const bounds = zone.getBoundingClientRect();
+                tooltip.style.left = (event.clientX - bounds.left) + 'px';
+                tooltip.style.top = (event.clientY - bounds.top) + 'px';
+            });
+            slice.addEventListener('mouseleave', function () {
+                tooltip.style.display = 'none';
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

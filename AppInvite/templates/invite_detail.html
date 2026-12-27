@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invité : {{ invite.nom_complet }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-11 col-xl-10">
+            <div class="card shadow pres-card invite-detail-card">
+
+                <div class="card-header pres-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-user me-2"></i>Fiche de l'invité
+                        </h3>
+                        <div class="d-flex gap-2 no-print">
+                            <a href="{% url 'invite_update' invite.pk %}" class="btn btn-light btn-sm fw-semibold">
+                                <i class="fas fa-pen me-1"></i>Modifier
+                            </a>
+                            <a href="{% url 'invite_print' invite.pk %}" target="_blank" class="btn btn-outline-light btn-sm fw-semibold">
+                                <i class="fas fa-print me-1"></i>Imprimer
+                            </a>
+                            <a href="{% url 'invite_list' %}" class="btn btn-outline-light btn-sm fw-semibold">
+                                <i class="fas fa-arrow-left me-1"></i>Retour à la liste
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- ===================== EN-TÊTE PHOTO + IDENTITÉ ===================== -->
+                    <div class="invite-hero d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4 mb-4">
+                        <div class="invite-photo-wrap flex-shrink-0">
+                            {% if invite.photo_inv %}
+                                <img src="{{ invite.photo_inv.url }}" alt="Photo de {{ invite.nom_complet }}" class="invite-photo">
+                            {% else %}
+                                <div class="invite-photo invite-photo-placeholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="invite-hero-info text-center text-md-start">
+                            <h2 class="invite-name mb-1">{{ invite.nom_complet|default:"—" }}</h2>
+                            <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-2">
+                                {% if invite.categorie_inv %}
+                                    <span class="badge badge-soft"><i class="fas fa-users me-1"></i>{{ invite.get_categorie_inv_display|default:invite.categorie_inv }}</span>
+                                {% endif %}
+                                {% if invite.sexe %}
+                                    <span class="badge badge-soft"><i class="fas fa-venus-mars me-1"></i>{{ invite.get_sexe_display|default:invite.sexe }}</span>
+                                {% endif %}
+                                {% if invite.age_inv %}
+                                    <span class="badge badge-soft"><i class="fas fa-birthday-cake me-1"></i>{{ invite.age_inv }} ans</span>
+                                {% endif %}
+                                {% if invite.qualite %}
+                                    <span class="badge badge-soft-accent"><i class="fas fa-id-badge me-1"></i>{{ invite.qualite }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="invite-quick-contact">
+                                {% if invite.telephone_inv %}
+                                    <span><i class="fas fa-phone me-1"></i>{{ invite.telephone_inv }}</span>
+                                {% endif %}
+                                {% if invite.commune_inv %}
+                                    <span><i class="fas fa-map-marker-alt me-1"></i>{{ invite.commune_inv }}{% if invite.quartier_inv %}, {{ invite.quartier_inv }}{% endif %}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== SECTIONS D'INFORMATIONS ===================== -->
+                    <div class="invite-sections">
+
+                        <!-- Identité -->
+                        <div class="invite-section">
+                            <h5 class="invite-section-title"><i class="fas fa-id-card me-2"></i>Identité</h5>
+                            <div class="invite-fields-grid">
+                                <div class="invite-field"><span class="lbl">Nom</span><span class="val">{{ invite.nom_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Prénoms</span><span class="val">{{ invite.prenoms_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Date de naissance</span><span class="val">{{ invite.date_nais|date:'d/m/Y'|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Âge</span><span class="val">{{ invite.age_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Sexe</span><span class="val">{{ invite.get_sexe_display|default:invite.sexe|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Catégorie</span><span class="val">{{ invite.get_categorie_inv_display|default:invite.categorie_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Situation matrimoniale</span><span class="val">{{ invite.get_situation_matri_display|default:invite.situation_matri|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Groupe sanguin</span><span class="val">{{ invite.get_group_sang_display|default:invite.group_sang|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Nationalité</span><span class="val">{{ invite.nationalite|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Pays d'origine</span><span class="val">{{ invite.pays_origine|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Groupe ethnique</span><span class="val">{{ invite.get_group_ethni_display|default:invite.group_ethni|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Communauté d'origine</span><span class="val">{{ invite.communaute_origine|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Profession</span><span class="val">{{ invite.get_profession_inv_display|default:invite.profession_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Déjà baptisé</span><span class="val">{% if invite.deja_baptise %}Oui{% else %}Non{% endif %}</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Contact & Localisation -->
+                        <div class="invite-section">
+                            <h5 class="invite-section-title"><i class="fas fa-map-marker-alt me-2"></i>Contact &amp; Localisation</h5>
+                            <div class="invite-fields-grid">
+                                <div class="invite-field"><span class="lbl">Téléphone</span><span class="val">{{ invite.telephone_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Ville</span><span class="val">{{ invite.ville|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Commune</span><span class="val">{{ invite.commune_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Quartier</span><span class="val">{{ invite.quartier_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Sous-quartier</span><span class="val">{{ invite.sous_quartier_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Point de repère</span><span class="val">{{ invite.point_repere|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">N° appartement</span><span class="val">{{ invite.num_appartement|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">N° église de maison</span><span class="val">{{ invite.num_eglisedemaison|default:"—" }}</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Invitation & Programme -->
+                        <div class="invite-section">
+                            <h5 class="invite-section-title"><i class="fas fa-calendar-check me-2"></i>Invitation &amp; Programme</h5>
+                            <div class="invite-fields-grid">
+                                <div class="invite-field"><span class="lbl">Invité par</span><span class="val">{{ invite.invite_par|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Téléphone de l'invitant</span><span class="val">{{ invite.telephone_invite_par|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Motif de l'invitation</span><span class="val">{{ invite.motif_inv|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Date du programme</span><span class="val">{{ invite.date_programme|date:'d/m/Y'|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Nature du programme</span><span class="val">{{ invite.get_natureprogramme_display|default:invite.natureprogramme|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Nom du programme</span><span class="val">{{ invite.nom_programme|default:"—" }}</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Suivi -->
+                        <div class="invite-section">
+                            <h5 class="invite-section-title"><i class="fas fa-clipboard-list me-2"></i>Suivi</h5>
+                            <div class="invite-fields-grid">
+                                <div class="invite-field"><span class="lbl">Ouvrier de suivi</span><span class="val">{{ invite.ouvrier_desuivi|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Numéro de registre</span><span class="val">{{ invite.num_registre|default:"—" }}</span></div>
+                                <div class="invite-field invite-field-wide"><span class="lbl">Informations complémentaires</span><span class="val">{{ invite.infos_complementaire|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Enregistré par</span><span class="val">{{ invite.enregistre_par|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Date de création</span><span class="val">{{ invite.date_creation|date:'d/m/Y H:i'|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Modifié le</span><span class="val">{{ invite.modifle|date:'d/m/Y H:i'|default:"—" }}</span></div>
+                                <div class="invite-field"><span class="lbl">Modifié par</span><span class="val">{{ invite.modif_par|default:"—" }}</span></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4 no-print">
+                        <a href="{% url 'invite_list' %}" class="btn btn-secondary custom-btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Retour à la liste
+                        </a>
+                        <a href="{% url 'invite_update' invite.pk %}" class="btn custom-btn-primary">
+                            <i class="fas fa-pen me-1"></i>Modifier
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/invite_detail.css' %}">
+{% endblock %}

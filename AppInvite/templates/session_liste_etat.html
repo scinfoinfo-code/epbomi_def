@@ -1,0 +1,92 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre_etat }}</title>
+    {% include 'includes/favicon.html' %}
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/session_bapteme_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    <style>
+        .bloc-cours{break-inside:avoid-page;margin-bottom:14px}
+        .bloc-cours h3{margin:10px 0 4px;font-size:14px}
+        .bloc-cours .entete{margin-bottom:4px}
+        .filtre{margin:6px 0 10px;font-size:13px}
+    </style>
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url retour %}">Retour à la liste</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>{{ titre_etat }}</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtre">
+            Statut : <b>{{ filtre_statut }}</b>{% if filtre_recherche %} &nbsp;|&nbsp; Recherche : <b>{{ filtre_recherche }}</b>{% endif %}
+        </div>
+
+        {% for bloc in blocs %}
+        <div class="bloc-cours">
+            <div class="entete">
+                <div><span class="lib">Libellé</span><span>{{ bloc.session.libelle }}</span></div>
+                <div><span class="lib">Statut</span><span>{{ bloc.session.get_statut_display }}</span></div>
+                <div><span class="lib">Date de début</span><span>{{ bloc.session.date_debut|date:"d/m/Y" }}</span></div>
+                <div><span class="lib">Date de fin</span><span>{{ bloc.session.date_fin|date:"d/m/Y" }}</span></div>
+                {% if bloc.avec_promotion %}<div><span class="lib">Promotion :</span><b>{{ bloc.promotion }}</b></div>{% endif %}
+            </div>
+            <table class="detail">
+                <thead>
+                    <tr>
+                        <th class="ex-width-44px">N°</th>
+                        <th class="ex-width-250px">Nom complet</th>
+                        <th class="ex-width-78px">Sexe</th>
+                        <th class="ex-width-86px">Téléphone</th>
+                        <th class="ex-width-90px">{{ colonne_extra }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in bloc.lignes %}
+                    <tr>
+                        <td>{{ l.numero }}</td>
+                        <td>{{ l.nom_complet }}</td>
+                        <td>{{ l.sexe }}</td>
+                        <td>{{ l.telephone }}</td>
+                        <td>{{ l.extra }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="c ex-padding-1">Aucun inscrit.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="effectifs">
+                <span>Homme :<b>{{ bloc.hommes }}</b></span>
+                <span>Femme :<b>{{ bloc.femmes }}</b></span>
+                <span>Total :<b>{{ bloc.lignes|length }}</b></span>
+            </div>
+        </div>
+        {% empty %}
+        <p class="c ex-padding-1">Aucun enregistrement pour ce filtre.</p>
+        {% endfor %}
+
+        <div class="effectifs">
+            <span>Nombre de cours :<b>{{ nb_cours }}</b></span>
+            <span>Effectif Homme :<b>{{ effectif_hommes }}</b></span>
+            <span>Effectif Femme :<b>{{ effectif_femmes }}</b></span>
+            <span>Total des inscrits :<b>{{ total_inscrits }}</b></span>
+        </div>
+
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

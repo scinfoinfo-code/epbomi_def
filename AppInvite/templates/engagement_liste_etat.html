@@ -1,0 +1,104 @@
+{% load static %}{% load finance_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : Liste des engagements</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_liste_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <form class="periode" method="get" action="{% url 'engagement_liste_etat' %}">
+            <div><label for="date_debut">Période du</label><input id="date_debut" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="date_fin">au</label><input id="date_fin" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA"></div>
+            {% if type_entree_id %}<input type="hidden" name="type_entree" value="{{ type_entree_id }}">{% endif %}
+            {% if etat_filtre %}<input type="hidden" name="etat" value="{{ etat_filtre }}">{% endif %}
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+            {% if not avec_versements %}<input type="hidden" name="versements" value="0">{% endif %}
+            <button type="submit">Appliquer la période</button>
+        </form>
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'engagement_list' %}{% if query_string %}?{{ query_string }}{% endif %}">Retour à la liste</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>LISTE DES ENGAGEMENTS</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if filtres_txt %}
+        <div class="filtres">{% for f in filtres_txt %}<span>{{ f }}</span>{% endfor %}</div>
+        {% endif %}
+
+        <div class="totaux">
+            <div class="case"><small>Objectif visé</small><strong>{{ tot.global|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case"><small>Total engagé</small><strong>{{ tot.engage|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case ver"><small>Total versé</small><strong>{{ tot.verse|monnaie }}</strong><em>FCFA</em></div>
+            <div class="case res"><small>Reste à verser</small><strong>{{ tot.reste|monnaie }}</strong><em>FCFA</em></div>
+        </div>
+        <div class="recap-liste">
+            <h2>Récapitulatif ({{ blocs|length }} engagement{{ blocs|length|pluralize }})</h2>
+            <table class="detail">
+                <thead>
+                    <tr>
+                        <th class="ex-width-30px">N°</th>
+                        <th class="ex-width-70px">Date</th>
+                        <th>Libellé</th>
+                        {% if admin_financier %}<th>Église</th>{% endif %}
+                        <th class="d">Objectif (FCFA)</th>
+                        <th class="d">Engagé</th>
+                        <th class="d">Versé</th>
+                        <th class="d">Reste</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in blocs %}
+                    <tr>
+                        <td class="c">{{ b.e.pk }}</td>
+                        <td>{{ b.e.date_engagement|date:"d/m/Y" }}</td>
+                        <td>{{ b.e.libelle_engag }}</td>
+                        {% if admin_financier %}<td>{{ b.e.eglise.nom_eglise }}</td>{% endif %}
+                        <td class="d">{{ b.e.montant_global|monnaie }}</td>
+                        <td class="d">{{ b.e.total_engage|monnaie }}</td>
+                        <td class="d">{{ b.e.total_verse|monnaie }}</td>
+                        <td class="d">{{ b.e.reste_a_verser|monnaie }}</td>
+                        <td>{% if b.e.est_solde %}<span class="st-ok">Soldé</span>{% else %}<span class="st-mid">En cours</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="{% if admin_financier %}9{% else %}8{% endif %}" class="c ex-padding-1">Aucun engagement pour ces critères.</td></tr>
+                    {% endfor %}
+                </tbody>
+                {% if blocs %}
+                <tfoot>
+                    <tr>
+                        <td colspan="{% if admin_financier %}4{% else %}3{% endif %}">TOTAL</td>
+                        <td class="d">{{ tot.global|monnaie }}</td>
+                        <td class="d">{{ tot.engage|monnaie }}</td>
+                        <td class="d">{{ tot.verse|monnaie }}</td>
+                        <td class="d">{{ tot.reste|monnaie }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+
+
+        <div class="signatures">
+            <div>Le Financier</div>
+            <div>Le Pasteur</div>
+        </div>
+
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

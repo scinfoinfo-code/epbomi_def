@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-ring me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie des informations du mariage</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-ring me-1"></i>Fiche mariage</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Frère (époux) ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-male"></i></div>
+                                <h5 class="section-title">Frère (époux)</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nom_complet_fr #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_complet_fr.id_for_label }}" class="form-label fw-semibold">{{ form.nom_complet_fr.label }}{% if form.nom_complet_fr.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_complet_fr|add_class:"form-control" }}
+                                        {% if form.nom_complet_fr.help_text %}<div class="form-text small text-muted">{{ form.nom_complet_fr.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_complet_fr.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : eglise_fr #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.eglise_fr.id_for_label }}" class="form-label fw-semibold">{{ form.eglise_fr.label }}{% if form.eglise_fr.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.eglise_fr|add_class:"form-control" }}
+                                        {% if form.eglise_fr.help_text %}<div class="form-text small text-muted">{{ form.eglise_fr.help_text }}</div>{% endif %}
+                                        {% for error in form.eglise_fr.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Sœur (épouse) ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-female"></i></div>
+                                <h5 class="section-title">Sœur (épouse)</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nom_complet_sr #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_complet_sr.id_for_label }}" class="form-label fw-semibold">{{ form.nom_complet_sr.label }}{% if form.nom_complet_sr.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_complet_sr|add_class:"form-control" }}
+                                        {% if form.nom_complet_sr.help_text %}<div class="form-text small text-muted">{{ form.nom_complet_sr.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_complet_sr.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : eglise_sr #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.eglise_sr.id_for_label }}" class="form-label fw-semibold">{{ form.eglise_sr.label }}{% if form.eglise_sr.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.eglise_sr|add_class:"form-control" }}
+                                        {% if form.eglise_sr.help_text %}<div class="form-text small text-muted">{{ form.eglise_sr.help_text }}</div>{% endif %}
+                                        {% for error in form.eglise_sr.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Cérémonie ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-ring"></i></div>
+                                <h5 class="section-title">Cérémonie</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : date_mariage #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_mariage.id_for_label }}" class="form-label fw-semibold">{{ form.date_mariage.label }}{% if form.date_mariage.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_mariage|add_class:"form-control" }}
+                                        {% if form.date_mariage.help_text %}<div class="form-text small text-muted">{{ form.date_mariage.help_text }}</div>{% endif %}
+                                        {% for error in form.date_mariage.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : lieu_mar #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.lieu_mar.id_for_label }}" class="form-label fw-semibold">{{ form.lieu_mar.label }}{% if form.lieu_mar.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.lieu_mar|add_class:"form-control" }}
+                                        {% if form.lieu_mar.help_text %}<div class="form-text small text-muted">{{ form.lieu_mar.help_text }}</div>{% endif %}
+                                        {% for error in form.lieu_mar.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : beni_par #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.beni_par.id_for_label }}" class="form-label fw-semibold">{{ form.beni_par.label }}{% if form.beni_par.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.beni_par|add_class:"form-control" }}
+                                        {% if form.beni_par.help_text %}<div class="form-text small text-muted">{{ form.beni_par.help_text }}</div>{% endif %}
+                                        {% for error in form.beni_par.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : observation #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.observation.id_for_label }}" class="form-label fw-semibold">{{ form.observation.label }}{% if form.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.observation|add_class:"form-control" }}
+                                        {% if form.observation.help_text %}<div class="form-text small text-muted">{{ form.observation.help_text }}</div>{% endif %}
+                                        {% for error in form.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'mariage_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'mariage_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

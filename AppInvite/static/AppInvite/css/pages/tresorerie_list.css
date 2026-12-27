@@ -1,0 +1,11 @@
+/* Styles de la page « tresorerie_list.html » */
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.ex-width-1 {
+    width: 300px;
+    height: 70px;
+}
+.ex-width-2 {
+    width: 240px;
+    height: 70px;
+}

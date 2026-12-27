@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer une option{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow"><div class="card-body">
+        <h3>Supprimer l’option « {{ objet.libelle }} » ?</h3>
+        {% if nb_reservations %}
+        <div class="alert alert-warning">Cette option est utilisée par {{ nb_reservations }} réservation(s) et ne peut pas être supprimée. Modifiez plutôt son prix ; les factures conservent le tarif enregistré.</div>
+        {% else %}
+        <p>Cette option n’est rattachée à aucune réservation.</p>
+        {% endif %}
+        <form method="post">{% csrf_token %}
+            <a href="{% url 'option_location_list' %}" class="btn btn-secondary">Annuler</a>
+            {% if not nb_reservations %}<button type="submit" class="btn btn-danger">Supprimer</button>{% endif %}
+        </form>
+    </div></div>
+</div>
+{% endblock %}

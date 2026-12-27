@@ -1,0 +1,8 @@
+/* En-tête des écrans d'enregistrement des invités */
+.entete-invite { display:flex; align-items:center; gap:14px; background:#fff; color:#1f2937; border:1px solid #cfd8dc; border-left:6px solid #006987; border-radius:10px; padding:12px 14px; margin:0 0 14px; }
+.entete-invite img { height:56px; width:auto; flex:none; }
+.entete-invite-texte { min-width:0; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.entete-invite-eglise { font-size:17px; font-weight:700; color:#013947; }
+.entete-invite-titre { font-weight:600; letter-spacing:.4px; color:#006987; }
+.entete-invite-programme { margin-top:4px; }
+.page-wrapper > .entete-invite { margin:12px 16px 0; }

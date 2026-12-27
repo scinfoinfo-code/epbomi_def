@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ meta.titre }} — {{ objet.libelle }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/inventaire.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center"><div class="col-12 col-xl-11">
+    <div class="card shadow pres-card">
+
+      <div class="card-header pres-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h3 class="mb-1 fw-bold"><i class="fas {{ meta.icone }} me-2"></i>{{ meta.titre }}</h3>
+            <small class="opacity-75">{{ objet.eglise.nom_eglise }}</small>
+          </div>
+          <div class="d-flex flex-wrap gap-2 no-print">
+            <a href="{% url 'inventaire_etat' type_slug objet.pk %}" target="_blank" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-print me-1"></i>État imprimable</a>
+            {% if objet.type_inventaire == 'APRES' or inventaire_apres %}<a href="{% url 'inventaire_synthese_etat' type_slug objet.pk %}" target="_blank" class="btn btn-warning btn-sm fw-semibold"><i class="fas fa-balance-scale me-1"></i>Synthèse avant / après</a>{% endif %}
+            {% if peut_modifier %}<a href="{% url 'inventaire_update' type_slug objet.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>{% endif %}
+            <a href="{% url 'inventaire_list' type_slug %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body pres-body">
+        <div class="inv-fiche-entete">
+          <div class="eglise">{{ objet.eglise.nom_eglise }}</div>
+          <div>{{ meta.titre|upper }}</div>
+        </div>
+
+        <div class="section-card">
+          <h5 class="inv-section-title"><i class="fas fa-info-circle me-2"></i>Informations générales</h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6"><div class="inv-item"><span class="inv-label">Libellé</span><p class="inv-value">{{ objet.libelle }}</p></div></div>
+            <div class="col-12 col-md-3"><div class="inv-item"><span class="inv-label">Date de l'inventaire</span><p class="inv-value">{{ objet.date_inventaire|date:"d/m/Y" }}</p></div></div>
+            <div class="col-12 col-md-3"><div class="inv-item"><span class="inv-label">Responsable</span><p class="inv-value">{{ objet.responsable }}</p></div></div>
+            {% if objet.evenement %}
+            <div class="col-12 col-md-6"><div class="inv-item"><span class="inv-label">Événement</span><p class="inv-value"><a href="{% url 'programme_activite_detail' objet.evenement.pk %}">{{ objet.evenement.date_programmeActivite|date:"d/m/Y" }} — {{ objet.evenement.nature_programmeActivite|default_if_none:"" }}</a></p></div></div>
+            {% endif %}
+            {% if objet.inventaire_source %}
+            <div class="col-12 col-md-6"><div class="inv-item"><span class="inv-label">Pré-rempli à partir de</span><p class="inv-value">
+              {% if objet.type_inventaire == 'APRES' %}<a href="{% url 'inventaire_detail' 'avant' objet.inventaire_source.pk %}">{{ objet.inventaire_source.libelle }}</a>
+              {% else %}<a href="{% url 'inventaire_detail' 'base' objet.inventaire_source.pk %}">{{ objet.inventaire_source.libelle }}</a>{% endif %}
+              ({{ objet.inventaire_source.date_inventaire|date:"d/m/Y" }})</p></div></div>
+            {% endif %}
+            {% if inventaire_apres %}
+            <div class="col-12 col-md-6 no-print"><div class="inv-item"><span class="inv-label">Inventaire après activité</span><p class="inv-value"><a href="{% url 'inventaire_detail' 'apres' inventaire_apres.pk %}">{{ inventaire_apres.libelle }}</a></p></div></div>
+            {% endif %}
+            <div class="col-12"><div class="inv-item"><span class="inv-label">Observation</span><p class="inv-value inv-texte">{{ objet.observation }}</p></div></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h5 class="inv-section-title"><i class="fas fa-list-ol me-2"></i>Lignes de l'inventaire ({{ lignes|length }})</h5>
+          {% if lignes %}
+          <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle inv-table">
+              <thead class="table-list-header">
+                <tr>
+                  <th>Matériel</th>
+                  <th>Unité</th>
+                  {% if avec_ecart %}<th class="text-end">Avant</th>{% endif %}
+                  <th class="text-end">{% if avec_ecart %}Après{% else %}Constaté{% endif %}</th>
+                  {% if avec_ecart %}<th class="text-end">Écart</th>{% endif %}
+                  <th>État</th>
+                  {% if avec_ecart %}<th>Motif de l'écart</th>{% endif %}
+                  <th>Observation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for l in lignes %}
+                <tr>
+                  <td class="fw-semibold">{{ l.materiel.designation }}</td>
+                  <td class="text-muted">{{ l.materiel.unite }}</td>
+                  {% if avec_ecart %}<td class="text-end">{{ l.quantite_avant|default_if_none:"—" }}</td>{% endif %}
+                  <td class="text-end">{{ l.quantite_constatee }}</td>
+                  {% if avec_ecart %}{% if l.ecart is None %}<td class="text-end text-muted" title="Matériel non compté avant l'activité">—</td>{% else %}<td class="text-end fw-bold {% if l.ecart < 0 %}inv-neg{% elif l.ecart > 0 %}inv-pos{% else %}inv-nul{% endif %}">{% if l.ecart > 0 %}+{% endif %}{{ l.ecart }}</td>{% endif %}{% endif %}
+                  <td>{{ l.get_etat_display }}</td>
+                  {% if avec_ecart %}<td>{{ l.get_motif_ecart_display }}</td>{% endif %}
+                  <td>{{ l.observation }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr class="fw-bold">
+                  <td colspan="2" class="text-end">Totaux</td>
+                  {% if avec_ecart %}<td class="text-end">{{ total_avant }}</td>{% endif %}
+                  <td class="text-end">{{ total_constate }}</td>
+                  {% if avec_ecart %}<td class="text-end {% if total_ecart < 0 %}inv-neg{% elif total_ecart > 0 %}inv-pos{% else %}inv-nul{% endif %}">{% if total_ecart > 0 %}+{% endif %}{{ total_ecart }}</td>{% endif %}
+                  <td colspan="{% if avec_ecart %}3{% else %}2{% endif %}"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          {% else %}
+          <div class="alert alert-info mb-0"><i class="fas fa-info-circle me-2"></i>Aucune ligne. Ajoutez du matériel dans « Modifier » (ou créez d'abord le catalogue dans « Matériel »).</div>
+          {% endif %}
+        </div>
+
+        {% if avec_ecart and lignes %}
+        <div class="section-card">
+          <h5 class="inv-section-title"><i class="fas fa-scale-balanced me-2"></i>Synthèse des écarts ({{ nb_ecarts }} ligne{{ nb_ecarts|pluralize }} en écart)</h5>
+          <div class="row g-3">
+            {% for libelle, quantite in synthese %}
+            <div class="col-6 col-md-4 col-lg"><div class="inv-item"><span class="inv-label">{{ libelle }}</span><p class="inv-value fw-bold {% if quantite %}inv-neg{% endif %}">{{ quantite }}</p></div></div>
+            {% endfor %}
+            <div class="col-6 col-md-4 col-lg"><div class="inv-item"><span class="inv-label">Excédent</span><p class="inv-value fw-bold {% if excedent %}inv-pos{% endif %}">{{ excedent }}</p></div></div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">Écart = quantité après - quantité avant (inventaire avant activité du même événement). Les manquants (écart négatif) sont ventilés par motif saisi sur chaque ligne. Total manquant et excédent sont exprimés en unités de matériel.</p>
+        </div>
+        {% endif %}
+
+        <div class="section-card no-print">
+          <h5 class="inv-section-title"><i class="fas fa-user-clock me-2"></i>Traçabilité</h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6"><div class="inv-item"><span class="inv-label">Enregistré par</span><p class="inv-value">{{ objet.enregistre_par }}</p></div></div>
+            <div class="col-12 col-md-6"><div class="inv-item"><span class="inv-label">Dernière modification par</span><p class="inv-value">{{ objet.modif_par }}</p></div></div>
+          </div>
+        </div>
+
+        <div class="inv-signature"><div>Le responsable de l'inventaire</div><div>Le responsable de l'église</div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

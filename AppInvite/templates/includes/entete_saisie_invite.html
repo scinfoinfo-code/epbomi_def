@@ -1,0 +1,17 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/entete_saisie_invite.css' %}">
+<div class="entete-invite">
+    <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+    <div class="entete-invite-texte">
+        <div class="entete-invite-eglise">{{ entete.eglise.nom_eglise|default:"EPBOMI" }}</div>
+        <div class="entete-invite-titre">ENREGISTREMENT DES INVITÉS</div>
+        <div>Saisi par <strong>{{ entete.operateur }}</strong> — le {{ entete.aujourdhui|date:"d/m/Y" }}</div>
+        {% if entete.programme %}
+        <div class="entete-invite-programme">
+            <strong>{{ entete.programme }}</strong>{% if entete.programme.natureprogramme != 'Aucun' %} ({{ entete.programme.natureprogramme }}){% endif %}
+            — <strong>{{ entete.nb_invites }}</strong> invité(s) —
+            <a href="?changer=1">Changer de programme</a>
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,9 @@
+/* Styles de la page « etat_pagination.html » */
+
+@page {
+    @bottom-right {
+        content: "Page " counter(page) "/" counter(pages);
+        font: 9pt "Segoe UI", Arial, sans-serif;
+        color: #4b5563;
+    }
+}

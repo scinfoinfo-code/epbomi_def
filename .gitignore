@@ -1,0 +1,26 @@
+# Secrets : ne JAMAIS versionner
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+env/
+venv/
+.venv/
+
+# Fichiers générés
+staticfiles/
+*.log
+
+# Données personnelles envoyées par les utilisateurs (photos, CNI, pièces)
+media/*
+!media/logoneutre.png
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Sauvegardes de la base (données personnelles)
+sauvegardes/

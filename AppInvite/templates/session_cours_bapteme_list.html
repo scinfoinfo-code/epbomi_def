@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/session_cours_bapteme_list.css' %}">{% endblock %}
+{% load pagination_tags %}
+
+{% block title %}{{ cfg.titre }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-water me-2"></i>{{ cfg.titre }}
+                        </h3>
+                        <a href="{% url urls.create %}" class="btn btn-add btn-sm">
+                            <i class="fas fa-plus me-1"></i>Nouveau cours
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search|default_if_none:'' }}" placeholder="Libellé, responsable, inscrit..." />
+                                </div>
+                                <div class="form-group filter-group">
+                                    <label for="statut">Statut</label>
+                                    <select id="statut" name="statut" class="form-select">
+                                        <option value="">Tous</option>
+                                        {% for code, libelle in statuts %}
+                                            <option value="{{ code }}" {% if statut == code %}selected{% endif %}>{{ libelle }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">Filtrer</button>
+                                    <a href="{% url urls.list %}" class="btn btn-reset">Réinitialiser</a>
+                                    <a href="{% url 'cours_bapteme_liste_etat' %}?search={{ search|urlencode }}&statut={{ statut|urlencode }}" target="_blank" rel="noopener" class="btn btn-filter"><i class="fas fa-print me-1"></i>Imprimer la liste</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% if sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-list-header">
+                                    <tr>
+                                        <th class="ex-width-50px"></th>
+                                        <th>Actions</th>
+                                        <th>Libellé</th>
+                                        <th>Début</th>
+                                        <th>Fin</th>
+                                        <th>Pasteur du département</th>
+                                        <th>Responsable du cours</th>
+                                        <th>Statut</th>
+                                        <th class="text-center">Inscrits</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for s in sessions %}
+                                        <tr>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary btn-deroule" data-cible="detail-{{ s.pk }}" title="Voir les inscrits" aria-expanded="false">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex gap-2" role="group">
+                                                    <a href="{% url urls.detail s.pk %}" class="btn btn-outline-info" title="Voir"><i class="fas fa-eye"></i></a>
+                                                    {% if s.statut == 'TERMINE' %}<span class="btn btn-outline-secondary disabled" title="Terminé : modification et suppression impossibles"><i class="fas fa-lock"></i></span>{% else %}<a href="{% url urls.update s.pk %}" class="btn btn-outline-warning" title="Modifier"><i class="fas fa-edit"></i></a>{% endif %}
+                                                   
+                                                </div>
+                                            </td>
+                                            <td><strong>{{ s.libelle }}</strong></td>
+                                            <td>{{ s.date_debut|date:"d/m/Y" }}</td>
+                                            <td>{{ s.date_fin|date:"d/m/Y" }}</td>
+                                            <td>{{ s.pasteur_departement }}</td>
+                                            <td>{{ s.responsable_cours }}</td>
+                                            <td>{{ s.get_statut_display }}</td>
+                                            <td class="text-center"><span class="badge bg-primary rounded-pill">{{ s.inscrits.all|length }}</span></td>
+                                        </tr>
+                                        <tr id="detail-{{ s.pk }}" class="d-none">
+                                            <td></td>
+                                            <td colspan="8" class="ex-background-f8fafc">
+                                                <div class="py-2">
+                                                    <div class="fw-semibold mb-2"><i class="fas fa-users me-1"></i>{{ cfg.libelle_ligne }} ({{ s.inscrits.all|length }})</div>
+                                                    {% if s.inscrits.all %}
+                                                    <table class="table table-sm table-bordered bg-white mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th class="ex-width-90px">ID</th>
+                                                                <th>Nom complet</th>
+                                                                <th>Date de naissance</th>
+                                                                <th>sexe</th>
+                                                                <th>Téléphone</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {% for l in s.inscrits.all %}
+                                                            <tr>
+                                                                <td>{{ l.pk }}</td>
+                                                                <td>{{ l.nom_complet|default:"Aucun" }}</td>
+                                                                <td>{{ l.date_nais|date:"d/m/Y" }}</td>
+                                                                <td>{{ l.sexe|default:"Aucun" }}</td>
+                                                                <td>{{ l.telephone_inv|default_if_none:"" }}</td>
+                                                                <td>{{ l.get_statut_display }}</td>
+                                                            </tr>
+                                                            {% endfor %}
+                                                        </tbody>
+                                                    </table>
+                                                    {% else %}
+                                                        <span class="text-muted">Aucun inscrit pour ce cours.</span>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>Aucun cours trouvé. Cliquez sur « Nouveau cours » pour en créer un.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.btn-deroule').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var ligne = document.getElementById(btn.getAttribute('data-cible'));
+        var ouvert = ligne.classList.toggle('d-none') === false;
+        btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        btn.querySelector('i').className = ouvert ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/ministere_au_sein_eglise_form.css' %}">{% endblock %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-hands-helping me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie des informations du ministère</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-hands-helping me-1"></i>Ministère d église</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Ministère ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-hands-helping"></i></div>
+                                <h5 class="section-title">Ministère / Département</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : ministere_departement #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ministere_departement.id_for_label }}" class="form-label fw-semibold">{{ form.ministere_departement.label }}{% if form.ministere_departement.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ministere_departement|add_class:"form-control" }}
+                                        {% if form.ministere_departement.help_text %}<div class="form-text small text-muted">{{ form.ministere_departement.help_text }}</div>{% endif %}
+                                        {% for error in form.ministere_departement.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : pasteur_tete (pasteur qui dirige le ministère) + accès à sa fiche #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pasteur_tete.id_for_label }}" class="form-label fw-semibold">{{ form.pasteur_tete.label }}</label>
+                                        <div class="input-group flex-nowrap">
+                                            <div class="flex-grow-1 ex-min-width-0">{{ form.pasteur_tete|add_class:"form-control" }}</div>
+                                            <a id="btn-voir-pasteur" href="#" target="_blank" rel="noopener"
+                                               class="btn btn-outline-primary disabled" aria-disabled="true"
+                                               data-url-modele="{% url 'pasteur_detail' 0 %}"
+                                               title="Ouvrir la fiche du pasteur qui dirige ce ministère">
+                                                <i class="fas fa-user-tie me-1"></i>Voir la fiche
+                                            </a>
+                                        </div>
+                                        {% if form.pasteur_tete.help_text %}<div class="form-text small text-muted">{{ form.pasteur_tete.help_text }}</div>{% endif %}
+                                        {% for error in form.pasteur_tete.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Responsable de région ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Responsable de région</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : respo_region #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.respo_region.id_for_label }}" class="form-label fw-semibold">{{ form.respo_region.label }}{% if form.respo_region.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.respo_region|add_class:"form-control" }}
+                                        {% if form.respo_region.help_text %}<div class="form-text small text-muted">{{ form.respo_region.help_text }}</div>{% endif %}
+                                        {% for error in form.respo_region.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : contact_regional #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.contact_regional.id_for_label }}" class="form-label fw-semibold">{{ form.contact_regional.label }}{% if form.contact_regional.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.contact_regional|add_class:"form-control" }}
+                                        {% if form.contact_regional.help_text %}<div class="form-text small text-muted">{{ form.contact_regional.help_text }}</div>{% endif %}
+                                        {% for error in form.contact_regional.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Responsable de zone ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Responsable de zone</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : respo_zone #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.respo_zone.id_for_label }}" class="form-label fw-semibold">{{ form.respo_zone.label }}{% if form.respo_zone.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.respo_zone|add_class:"form-control" }}
+                                        {% if form.respo_zone.help_text %}<div class="form-text small text-muted">{{ form.respo_zone.help_text }}</div>{% endif %}
+                                        {% for error in form.respo_zone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : contact_zonal #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.contact_zonal.id_for_label }}" class="form-label fw-semibold">{{ form.contact_zonal.label }}{% if form.contact_zonal.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.contact_zonal|add_class:"form-control" }}
+                                        {% if form.contact_zonal.help_text %}<div class="form-text small text-muted">{{ form.contact_zonal.help_text }}</div>{% endif %}
+                                        {% for error in form.contact_zonal.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'ministere_au_sein_eglise_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'ministere_au_sein_eglise_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ pasteurs_ministeres|json_script:"pasteurs-ministeres" }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Bouton « Voir la fiche » : ouvre la fiche du pasteur qui dirige le ministère
+    // (nouvel onglet, pour ne pas perdre la saisie en cours).
+    var select = document.getElementById('{{ form.pasteur_tete.id_for_label }}');
+    var bouton = document.getElementById('btn-voir-pasteur');
+    var ministere = document.getElementById('{{ form.ministere_departement.id_for_label }}');
+    if (!select || !bouton) { return; }
+    var pasteursMinisteres = JSON.parse(document.getElementById('pasteurs-ministeres').textContent || '{}');
+
+    // Évite la double saisie : le pasteur responsable du ministère / département choisi
+    // est repris automatiquement dans la zone « Pasteur ».
+    function reprendrePasteur(forcer) {
+        if (!ministere || !ministere.value) { return; }
+        var p = pasteursMinisteres[ministere.value];
+        if (!p || (!forcer && select.value)) { return; }
+        if (!Array.prototype.some.call(select.options, function (o) { return o.value === String(p[0]); })) {
+            select.add(new Option(p[1], p[0]));
+        }
+        select.value = String(p[0]);
+        if (window.jQuery) { jQuery(select).trigger('change'); } else { select.dispatchEvent(new Event('change')); }
+    }
+    function majBouton() {
+        var id = select.value;
+        if (id) {
+            bouton.href = bouton.dataset.urlModele.replace(/0\/$/, id + '/');
+            bouton.classList.remove('disabled');
+            bouton.removeAttribute('aria-disabled');
+        } else {
+            bouton.href = '#';
+            bouton.classList.add('disabled');
+            bouton.setAttribute('aria-disabled', 'true');
+        }
+    }
+    select.addEventListener('change', majBouton);
+    if (window.jQuery) { jQuery(select).on('change select2:select select2:clear', majBouton); }
+    if (ministere) {
+        ministere.addEventListener('change', function () { reprendrePasteur(true); });
+        if (window.jQuery) { jQuery(ministere).on('change select2:select', function () { reprendrePasteur(true); }); }
+    }
+    {% if not readonly %}reprendrePasteur(false);{% endif %}
+    majBouton();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/eglise_maison_list.css' %}">{% endblock %}
+
+{% block title %}Liste des églises de maison{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-church me-2"></i>Liste des églises de maison
+                        </h3>
+                        <!-- Cercle contenant la valeur -->
+                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mb-2 ex-width-1">
+                                    <span class="fs-2 fw-bold mb-0">{{ eglises_maisons|length }}</span>
+                                </div>
+                        <a href="{% url 'eglise_maison_create' %}" class="btn btn-add btn-sm">
+                            <i class="fas fa-plus me-1"></i>Ajouter une église de maison
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search|default_if_none:'' }}" placeholder="Église maison" />
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">Filtrer</button>
+                                    <a href="{% url 'eglise_maison_list' %}" class="btn btn-reset">Réinitialiser</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% if eglises_maisons %}
+        <div class="table-responsive">
+                <table class="table table-striped table-hover">
+            <thead class="table-list-header">
+                    <tr>
+                    <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                    <th><i class="fas fa-phone me-1"></i>Cellule</th>
+                    <th><i class="fas fa-user me-1"></i>Responsable</th>
+                    <th><i class="fas fa-map-marker-alt me-1"></i>Localité</th>
+                    <th><i class="fas fa-building me-1"></i>Église</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for eglise_maison in eglises_maisons %}
+                    <tr>
+                        <td>
+                        <div class="d-flex gap-2" role="group">
+                            <a href="{% url 'eglise_maison_detail' eglise_maison.pk %}" class="btn btn-outline-info" title="Voir les détails" data-bs-toggle="tooltip"><i class="fas fa-eye"></i></a>
+                            <a href="{% url 'eglise_maison_update' eglise_maison.pk %}" class="btn btn-outline-warning" title="Modifier" data-bs-toggle="tooltip"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'eglise_maison_delete' eglise_maison.pk %}" class="btn btn-outline-danger" title="Supprimer" data-bs-toggle="tooltip"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                        <td>{{ eglise_maison.code_cellule|default:"Aucun" }}</td>
+                        <td>{{ eglise_maison.nom_respo }}</td>
+                        <td>{{ eglise_maison.localite }}</td>
+                        <td>{{ eglise_maison.eglise|default:"Aucun" }}</td>
+                        
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+            </div>
+                    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            Aucune église maison n'a été enregistrée pour le moment.
+            <a href="{% url 'eglise_maison_create' %}" class="alert-link">Créer la première église maison</a>.
+        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

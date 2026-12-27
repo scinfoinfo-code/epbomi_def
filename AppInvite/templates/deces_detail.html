@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails du décès{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-praying-hands me-2"></i>Détails du décès</h3>
+                            <small class="opacity-75">Consultation de la fiche</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                <a href="{% url 'deces_update' deces.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>
+                <a href="{% url 'deces_delete' deces.pk %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-trash me-1"></i>Supprimer</a>
+                <a href="{% url 'deces_list' %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-file-alt"></i></div>
+                    <h5 class="section-title">Informations</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Date du décès</span>
+                            <p class="detail-value">{{ deces.date_deces }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nom et prénoms</span>
+                            <p class="detail-value">{{ deces.nom_prenoms }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Sexe</span>
+                            <p class="detail-value">{{ deces.sexe }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Ministère</span>
+                            <p class="detail-value">{{ deces.ministere }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Âge</span>
+                            <p class="detail-value">{{ deces.age_dec }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-history"></i></div>
+                    <h5 class="section-title">Suivi de l'enregistrement</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Créé par</span>
+                            <p class="detail-value">{{ deces.cree_par }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Modifié par</span>
+                            <p class="detail-value">{{ deces.modif_par }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

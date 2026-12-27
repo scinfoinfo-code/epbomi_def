@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/session_cours_bapteme_form.css' %}">{% endblock %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-water me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Le cours (en-tête) et les personnes inscrites (détail)</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="pres-badge"><i class="fas fa-layer-group me-1"></i>Cours &amp; inscrits</span>
+                            {% if session %}
+                            <a href="{% url urls.imprimer session.pk %}" target="_blank" class="btn btn-light btn-sm" title="Imprimer l'état du cours (en-tête et détail)">
+                                <i class="fas fa-print me-1"></i>Imprimer
+                            </a>
+                            <a href="{% url urls.excel session.pk %}" class="btn btn-light btn-sm" title="Exporter l'état du cours en Excel">
+                                <i class="fas fa-file-excel me-1 text-success"></i>Excel
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate id="form-session">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <!-- PÈRE : en-tête du cours -->
+                        <fieldset {% if readonly %}disabled{% endif %}>
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-bookmark me-2 text-primary"></i>
+                                <h5 class="mb-0">Informations du cours</h5>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="{{ form.libelle.id_for_label }}">{{ form.libelle.label }}</label>
+                                    {{ form.libelle }}{{ form.libelle.errors }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold" for="{{ form.date_debut.id_for_label }}">{{ form.date_debut.label }}</label>
+                                    {{ form.date_debut }}{{ form.date_debut.errors }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold" for="{{ form.date_fin.id_for_label }}">{{ form.date_fin.label }}</label>
+                                    {{ form.date_fin }}{{ form.date_fin.errors }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="{{ form.pasteur_departement.id_for_label }}">{{ form.pasteur_departement.label }}</label>
+                                    {{ form.pasteur_departement }}{{ form.pasteur_departement.errors }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="{{ form.responsable_cours.id_for_label }}">{{ form.responsable_cours.label }}</label>
+                                    {{ form.responsable_cours }}{{ form.responsable_cours.errors }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="{{ form.statut.id_for_label }}">{{ form.statut.label }}</label>
+                                    {{ form.statut }}{{ form.statut.errors }}
+                                    
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- LIGNES DE DÉTAIL (INSCRITS) -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-users me-2 text-primary"></i>
+                                <h5 class="mb-0">{{ cfg.libelle_ligne }} (<span id="compteur-lignes">{{ lignes|length }}</span>)</h5>
+                            </div>
+                            {% if not readonly %}
+                            <button type="button" id="btn-ouvrir-recherche" class="btn btn-primary btn-sm">
+                                <i class="fas fa-user-plus me-1"></i>Ajouter des {{ cfg.libelle_source }}
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered align-middle mb-0" id="table-lignes">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ex-width-80px">ID</th>
+                                        <th>Nom complet</th>
+                                        <th class="ex-width-130px">Date de naissance</th>
+                                        <th class="ex-width-130px">Sexe</th>
+                                        <th class="ex-width-150px">Statut</th>
+                                        {% if not readonly %}<th class="ex-width-54px"></th>{% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody id="corps-lignes">
+                                    {% for l in lignes %}
+                                    <tr data-id="{{ l.invites.idfinvites }}" data-nom="{{ l.nom_complet }}" data-saved="{% if session %}1{% endif %}" data-saved-statut="{{ l.statut }}">
+                                        <td>{{ l.id }}<input type="hidden" name="lignes" value="{{ l.id }}"></td>
+                                        <td>{{ l.nom_complet }}</td>
+                                        <td>{{ l.date_nais }}</td>
+                                        <td>{{ l.sexe }}</td>
+                                        <td>
+                                            <select class="form-select form-select-sm c-statut" name="statut_{{ l.id }}" {% if readonly %}disabled{% endif %}>
+                                                {% for code, libelle in statuts_ligne %}
+                                                    <option value="{{ code }}" {% if l.statut == code %}selected{% endif %}>{{ libelle }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        {% if not readonly %}
+                                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-retirer" title="Retirer"><i class="fas fa-trash"></i></button></td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                    <tr id="ligne-vide" {% if lignes %}class="d-none"{% endif %}>
+                                        <td colspan="6" class="text-center text-muted py-3">Aucun inscrit. {% if not readonly %}Utilisez « Ajouter des {{ cfg.libelle_source }} ».{% endif %}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url urls.list %}" class="btn btn-secondary"><i class="fas fa-times me-1"></i>{% if readonly %}Retour{% else %}Annuler{% endif %}</a>
+                            {% if readonly %}
+                                <a href="{% url urls.update session.pk %}" class="btn btn-warning"><i class="fas fa-edit me-1"></i>Modifier</a>
+                            {% else %}
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not readonly %}
+<!-- Modèle de ligne ajoutée dynamiquement -->
+<template id="modele-ligne">
+    <tr data-saved="">
+        <td><span class="c-id"></span><input type="hidden" name="lignes" value=""></td>
+        <td class="c-nom"></td>
+        <td class="c-naiss"></td>
+        <td><input type="date" class="form-control form-control-sm c-date" name="" value=""></td>
+        <td>
+            <select class="form-select form-select-sm c-statut" name="">
+                {% for code, libelle in statuts_ligne %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+            </select>
+        </td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-retirer" title="Retirer"><i class="fas fa-trash"></i></button></td>
+    </tr>
+</template>
+
+<!-- Pop-up de recherche : tableau (ID, nom complet, date de naissance, église) -->
+<datalist id="liste-eglises">{% for nom in eglises_noms %}<option value="{{ nom }}">{% endfor %}</datalist>
+<div id="popup-recherche" class="ex-display-3">
+    <div class="ex-background-2">
+        <div class="d-flex justify-content-between align-items-center text-white px-4 py-3 ex-background-linear-gradient-135deg-006987-0pc-013947-100pc">
+            <strong><i class="fas fa-search me-2"></i>Rechercher des {{ cfg.libelle_source }}</strong>
+            <button type="button" id="popup-fermer" class="btn btn-sm btn-light rounded-circle" aria-label="Fermer">&times;</button>
+        </div>
+        <div class="p-3 border-bottom">
+            <label class="form-label small fw-semibold mb-1" for="popup-q">Par ID, nom ou prénom <span class="text-muted fw-normal">(vide = tous)</span></label>
+            <div class="input-group mb-2">
+                <input type="text" id="popup-q" class="form-control" autocomplete="off" placeholder="ID, nom ou prénom...">
+                <button type="button" id="popup-btn" class="btn btn-primary"><i class="fas fa-search me-1"></i>Rechercher</button>
+            </div>
+            <label class="form-label small fw-semibold mb-1" for="popup-eglise">Par église</label>
+            <div class="input-group">
+                <input type="text" id="popup-eglise" class="form-control" list="liste-eglises" autocomplete="off" placeholder="Nom de l'église...">
+                <button type="button" id="popup-btn-eglise" class="btn btn-outline-primary"><i class="fas fa-church me-1"></i>Rechercher par église</button>
+            </div>
+            <div id="popup-message" class="form-text mt-2"></div>
+        </div>
+        <div class="ex-overflow-auto">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light ex-position-1">
+                    <tr>
+                        <th class="ex-width-44px"><input type="checkbox" id="popup-tout" class="form-check-input" title="Tout cocher"></th>
+                        <th class="ex-width-80px">ID</th><th>Nom complet</th><th class="ex-width-140px">Date de naissance</th><th class="ex-width-180px">Église</th>
+                    </tr>
+                </thead>
+                <tbody id="popup-corps"></tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top">
+            <span class="small text-muted">Cochez les personnes à enregistrer dans le cours.</span>
+            <button type="button" id="popup-ajouter" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Ajouter la sélection</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var corps = document.getElementById('corps-lignes');
+    var vide = document.getElementById('ligne-vide');
+    var compteur = document.getElementById('compteur-lignes');
+    var popup = document.getElementById('popup-recherche');
+    var popupCorps = document.getElementById('popup-corps');
+    var popupQ = document.getElementById('popup-q');
+    var popupEglise = document.getElementById('popup-eglise');
+    var popupMsg = document.getElementById('popup-message');
+    var toutCocher = document.getElementById('popup-tout');
+    var modele = document.getElementById('modele-ligne');
+    var statutCours = document.getElementById('{{ form.statut.id_for_label }}');
+    var trouves = {};
+
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+    function lignes() { return corps.querySelectorAll('tr[data-id]'); }
+    function majCompteur() { compteur.textContent = lignes().length; vide.classList.toggle('d-none', lignes().length > 0); }
+    function dejaDansLaListe(id) { return !!corps.querySelector('tr[data-id="' + id + '"]'); }
+
+    // Cours « Terminé » : les inscrits « En cours » passent à « Terminé » (chacun reste modifiable).
+    if (statutCours) {
+        statutCours.addEventListener('change', function () {
+            if (statutCours.value !== 'TERMINE') return;
+            corps.querySelectorAll('select.c-statut').forEach(function (s) { if (s.value === 'EN_COURS') s.value = 'TERMINE'; });
+        });
+    }
+
+    function ajouterLigne(p) {
+        if (dejaDansLaListe(p.id)) return;
+        var tr = modele.content.firstElementChild.cloneNode(true);
+        tr.setAttribute('data-id', p.id);
+        tr.setAttribute('data-nom', p.nom_complet);
+        tr.querySelector('.c-id').textContent = p.id;
+        tr.querySelector('input[name="lignes"]').value = p.id;
+        tr.querySelector('.c-nom').textContent = p.nom_complet;
+        tr.querySelector('.c-naiss').textContent = p.date_nais || 'Aucun';
+        var d = tr.querySelector('.c-date'); d.name = 'date_insc_' + p.id; d.value = new Date().toISOString().slice(0, 10);
+        var s = tr.querySelector('.c-statut'); s.name = 'statut_' + p.id;
+        s.value = (statutCours && statutCours.value === 'TERMINE') ? 'TERMINE' : 'EN_COURS';
+        corps.insertBefore(tr, vide);
+        majCompteur();
+    }
+
+    corps.addEventListener('click', function (e) {
+        var b = e.target.closest('.btn-retirer');
+        if (b) { b.closest('tr').remove(); majCompteur(); }
+    });
+
+    function ouvrir() { popup.style.display = 'block'; popupQ.focus(); }
+    function fermer() { popup.style.display = 'none'; }
+    document.getElementById('btn-ouvrir-recherche').addEventListener('click', ouvrir);
+    document.getElementById('popup-fermer').addEventListener('click', fermer);
+    popup.addEventListener('click', function (e) { if (e.target === popup) fermer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+
+    // Recherche : champ vide = TOUS les invités ; l'église filtre le même tableau.
+    function rechercher() {
+        var q = popupQ.value.trim();
+        var eglise = popupEglise.value.trim();
+        popupMsg.innerHTML = '<span class="text-muted">Recherche en cours...</span>';
+        var url = "{% url 'recherche_invites_liste' %}?etape={{ etape }}&q=" + encodeURIComponent(q) + "&eglise=" + encodeURIComponent(eglise);
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); }).then(function (json) {
+            // Seules les personnes pas encore inscrites (et pas déjà dans la liste en cours) sont affichées.
+            var liste = (json.resultats || []).filter(function (p) { return !p.deja_inscrit && !dejaDansLaListe(p.id); });
+            trouves = {};
+            toutCocher.checked = false;
+            if (!liste.length) { popupCorps.innerHTML = ''; popupMsg.innerHTML = '<span class="text-danger">Aucun résultat.</span>'; return; }
+            popupMsg.innerHTML = '<span class="text-muted">' + liste.length + ' personne(s) non encore inscrite(s)' +
+                (json.tronque ? ' — les ' + liste.length + ' premiers sont affichés, précisez la recherche.' : '.') + '</span>';
+            popupCorps.innerHTML = liste.map(function (p) {
+                trouves[p.id] = p;
+                var dans = dejaDansLaListe(p.id);
+                var eg = esc(p.eglise || 'Aucun');
+                if (p.deja_inscrit || dans) {
+                    return '<tr class="text-muted ex-background-f1f5f9"><td></td><td>' + esc(p.id) + '</td><td>' + esc(p.nom_complet) +
+                        ' <span class="badge bg-secondary ms-1">' + (dans ? 'Dans la liste' : 'Déjà inscrit') + '</span></td><td>' + esc(p.date_nais || 'Aucun') + '</td><td>' + eg + '</td></tr>';
+                }
+                return '<tr data-id="' + esc(p.id) + '" class="ex-cursor-pointer"><td><input type="checkbox" class="form-check-input"></td><td>' +
+                    esc(p.id) + '</td><td>' + esc(p.nom_complet) + '</td><td>' + esc(p.date_nais || 'Aucun') + '</td><td>' + eg + '</td></tr>';
+            }).join('');
+        }).catch(function () { popupMsg.innerHTML = '<span class="text-danger">Erreur lors de la recherche.</span>'; });
+    }
+    document.getElementById('popup-btn').addEventListener('click', rechercher);
+    document.getElementById('popup-btn-eglise').addEventListener('click', rechercher);
+    [popupQ, popupEglise].forEach(function (champ) {
+        champ.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rechercher(); } });
+    });
+
+    toutCocher.addEventListener('change', function () {
+        popupCorps.querySelectorAll('tr[data-id] input[type=checkbox]').forEach(function (cb) { cb.checked = toutCocher.checked; });
+    });
+    popupCorps.addEventListener('click', function (e) {
+        var tr = e.target.closest('tr[data-id]');
+        if (!tr) return;
+        var cb = tr.querySelector('input[type=checkbox]');
+        if (e.target !== cb) cb.checked = !cb.checked;
+    });
+
+    document.getElementById('popup-ajouter').addEventListener('click', function () {
+        var n = 0;
+        popupCorps.querySelectorAll('tr[data-id]').forEach(function (tr) {
+            if (tr.querySelector('input[type=checkbox]').checked) { ajouterLigne(trouves[tr.getAttribute('data-id')]); n++; }
+        });
+        if (n) { fermer(); popupCorps.innerHTML = ''; popupQ.value = ''; popupEglise.value = ''; popupMsg.innerHTML = ''; toutCocher.checked = false; }
+        else { popupMsg.innerHTML = '<span class="text-danger">Cochez au moins une personne.</span>'; }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

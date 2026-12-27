@@ -1,0 +1,103 @@
+{% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/pasteur_enfants_onglets.css' %}">
+{% comment %}Onglets des enfants (fils) rattachés au pasteur (père){% endcomment %}
+<div class="fiche-card mt-3">
+    <div class="fiche-card-header"><i class="fas fa-children"></i> Enfants du pasteur</div>
+    <div class="fiche-card-body">
+        <ul class="nav nav-tabs mb-3" id="enfantsTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-legitimes" data-bs-toggle="tab" data-bs-target="#onglet-legitimes" type="button" role="tab">Enfants légitimes <span class="badge bg-primary">{{ enfants_legitimes|length }}</span></button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-proteges" data-bs-toggle="tab" data-bs-target="#onglet-proteges" type="button" role="tab">Enfants protégés <span class="badge bg-primary">{{ enfants_proteges|length }}</span></button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-adoptifs" data-bs-toggle="tab" data-bs-target="#onglet-adoptifs" type="button" role="tab">Enfants adoptifs <span class="badge bg-primary">{{ enfants_adoptifs|length }}</span></button></li>
+        </ul>
+        <div class="tab-content">
+        <div class="tab-pane fade show active" id="onglet-legitimes" role="tabpanel" aria-labelledby="tab-legitimes">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <span class="text-muted small">Enfants légitimes de {{ pasteur.nom_complet }}</span>
+                {% if readonly %}
+                <a href="{% url 'enfant_legitime_create' %}?pasteur={{ pasteur.pk }}&next={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Ajouter</a>
+                {% else %}
+                <button type="button" data-apres="enfant_legitime" class="btn btn-sm btn-outline-primary" title="Enregistre d'abord la fiche du pasteur (photos comprises), puis ouvre la saisie de l'enfant"><i class="fas fa-plus me-1"></i>Ajouter</button>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Nom et prénoms</th><th>Sexe</th><th>Date de naissance</th><th>Âge</th><th>Profession</th><th>Vit avec la famille</th><th class="no-print col-actions-carres">Actions</th></tr></thead>
+                    <tbody>
+                    {% for e in enfants_legitimes %}
+                        <tr>
+                            <td>{{ e.nom_prenoms_enfleg }}</td><td>{{ e.sexe }}</td><td>{{ e.date_nais|date:"d/m/Y" }}</td><td>{{ e.age_enftleg }}</td><td>{{ e.profession_enf }}</td>
+                            <td>{% if e.vit_aveclafamille %}Oui{% else %}Non{% endif %}</td>
+                            <td class="no-print text-center col-actions-carres">
+                                <a href="{% url 'enfant_legitime_detail' e.pk %}" class="btn btn-sm btn-carre btn-outline-secondary" title="Consulter"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'enfant_legitime_update' e.pk %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-carre btn-outline-primary" title="Modifier"><i class="fas fa-pen"></i></a>
+                               
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-3">Aucun enfant légitime enregistré pour ce pasteur.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-pane fade " id="onglet-proteges" role="tabpanel" aria-labelledby="tab-proteges">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <span class="text-muted small">Enfants protégés de {{ pasteur.nom_complet }}</span>
+                {% if readonly %}
+                <a href="{% url 'enfant_protege_create' %}?pasteur={{ pasteur.pk }}&next={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Ajouter</a>
+                {% else %}
+                <button type="button" data-apres="enfant_protege" class="btn btn-sm btn-outline-primary" title="Enregistre d'abord la fiche du pasteur (photos comprises), puis ouvre la saisie de l'enfant"><i class="fas fa-plus me-1"></i>Ajouter</button>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Nom et prénoms</th><th>Sexe</th><th>Date de naissance</th><th>Âge</th><th>Profession</th><th>Vit avec la famille</th><th class="no-print col-actions-carres">Actions</th></tr></thead>
+                    <tbody>
+                    {% for e in enfants_proteges %}
+                        <tr>
+                            <td>{{ e.nom_prenoms_enfadop }}</td><td>{{ e.sexe }}</td><td>{{ e.date_nais|date:"d/m/Y" }}</td><td>{{ e.age_enftleg }}</td><td>{{ e.profession_enf }}</td>
+                            <td>{% if e.vit_aveclafamille %}Oui{% else %}Non{% endif %}</td>
+                            <td class="no-print text-center col-actions-carres">
+                                <a href="{% url 'enfant_protege_detail' e.pk %}" class="btn btn-sm btn-carre btn-outline-secondary" title="Consulter"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'enfant_protege_update' e.pk %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-carre btn-outline-primary" title="Modifier"><i class="fas fa-pen"></i></a>
+                               
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-3">Aucun enfant protégé enregistré pour ce pasteur.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-pane fade " id="onglet-adoptifs" role="tabpanel" aria-labelledby="tab-adoptifs">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <span class="text-muted small">Enfants adoptifs de {{ pasteur.nom_complet }}</span>
+                {% if readonly %}
+                <a href="{% url 'enfant_adoptif_create' %}?pasteur={{ pasteur.pk }}&next={{ request.path|urlencode }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Ajouter</a>
+                {% else %}
+                <button type="button" data-apres="enfant_adoptif" class="btn btn-sm btn-outline-primary" title="Enregistre d'abord la fiche du pasteur (photos comprises), puis ouvre la saisie de l'enfant"><i class="fas fa-plus me-1"></i>Ajouter</button>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Nom et prénoms</th><th>Sexe</th><th>Date de naissance</th><th>Âge</th><th>Profession</th><th>Vit avec la famille</th><th class="no-print col-actions-carres">Actions</th></tr></thead>
+                    <tbody>
+                    {% for e in enfants_adoptifs %}
+                        <tr>
+                            <td>{{ e.nom_prenoms }}</td><td>{{ e.sexe }}</td><td>{{ e.date_nais|date:"d/m/Y" }}</td><td>{{ e.age }}</td><td>{{ e.profession }}</td>
+                            <td>{% if e.vit_avec_famille %}Oui{% else %}Non{% endif %}</td>
+                            <td class="no-print text-center col-actions-carres">
+                                <a href="{% url 'enfant_adoptif_detail' e.pk %}" class="btn btn-sm btn-carre btn-outline-secondary" title="Consulter"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'enfant_adoptif_update' e.pk %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-carre btn-outline-primary" title="Modifier"><i class="fas fa-pen"></i></a>
+                                
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-3">Aucun enfant adoptif enregistré pour ce pasteur.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    </div>
+</div>

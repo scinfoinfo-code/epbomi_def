@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'includes/favicon.html' %}
+    <title>Activation du compte - EPBOMI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="{% static 'AppInvite/vendor/poppins/poppins.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/attente_activation.css' %}">
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI" class="logo-badge">
+            <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+            <h1>Compte en attente d'activation</h1>
+
+            <p class="message">
+                Votre inscription a été reçue avec succès !
+                <br><br>
+                Votre compte est actuellement en attente d'activation par un administrateur.
+            </p>
+
+            <div class="info-box">
+                <strong><i class="fas fa-clipboard-list me-1"></i> Que se passe-t-il ?</strong>
+                <p>Un administrateur examinera votre demande d'inscription et activera votre compte.</p>
+                <p>Connectez-vous au système dans environ 10 minutes.</p>
+            </div>
+
+            <div class="action-link">
+                <a href="{% url 'connexion' %}"><i class="fas fa-arrow-left me-2"></i>Retour à la connexion</a>
+            </div>
+
+            <div class="footer">
+                <p>Des questions ? Contactez l'administrateur du système.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

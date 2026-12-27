@@ -1,0 +1,93 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : Liste des invités</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/invite_liste_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <form class="periode" method="get" action="{% url 'invite_liste_etat' %}">
+            <div><label for="date_debut">Période du</label><input id="date_debut" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="date_fin">au</label><input id="date_fin" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA"></div>
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+            {% if telephone %}<input type="hidden" name="telephone" value="{{ telephone }}">{% endif %}
+            {% if eglise_filtre %}<input type="hidden" name="eglise" value="{{ eglise_filtre }}">{% endif %}
+            <button type="submit">Appliquer la période</button>
+        </form>
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'invite_list' %}{% if query_string %}?{{ query_string }}{% endif %}">Retour à la liste</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>LISTE DES INVITÉS</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+            <div class="numero">Imprimé le {% now "d/m/Y à H:i" %}</div>
+        </div>
+
+        {% if filtres_txt %}
+        <div class="filtres">{% for f in filtres_txt %}<span>{{ f }}</span>{% endfor %}</div>
+        {% endif %}
+
+        <div class="totaux">
+            <div class="case"><small>Total invités</small><strong>{{ total }}</strong></div>
+            <div class="case"><small>Hommes</small><strong>{{ hommes }}</strong></div>
+            <div class="case"><small>Femmes</small><strong>{{ femmes }}</strong></div>
+            
+        </div>
+
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-34px">N°</th>
+                    <th class="ex-width-70px">Date</th>
+                    <th>Nom et prénoms</th>
+                    <th class="ex-width-60px">Sexe</th>
+                    <th class="ex-width-40px">Âge</th>
+                    <th class="ex-width-100px">Téléphone</th>
+                    <th>Programme</th>
+                    <th>Commune / Quartier</th>
+                    <th>Enregistré par</th>
+                    {% if avec_eglise %}<th>Église</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in invites %}
+                <tr>
+                    <td class="c">{{ i.pk }}</td>
+                    <td class="nw">{{ i.date_programme|date:"d/m/Y" }}</td>
+                    <td>{{ i.nom_inv }} {{ i.prenoms_inv }}</td>
+                    <td>{{ i.get_sexe_display|default:i.sexe }}</td>
+                    <td class="c">{{ i.age_inv|default_if_none:"" }}</td>
+                    <td class="nw">{{ i.telephone_inv }}</td>
+                    <td>{{ i.get_natureprogramme_display|default:i.natureprogramme }}{% if i.nom_programme and i.nom_programme != "Aucun" %} : {{ i.nom_programme }}{% endif %}</td>
+                    <td>{{ i.commune_inv|default:"Aucun" }}{% if i.quartier_inv and i.quartier_inv != "Aucun" %} / {{ i.quartier_inv }}{% endif %}</td>
+                    <td>{{ i.enregistre_par }}</td>
+                    {% if avec_eglise %}<td>{{ i.eglise.nom_eglise|default:"Aucun" }}</td>{% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="{% if avec_eglise %}10{% else %}9{% endif %}" class="c ex-padding-1">Aucun invité pour ces critères.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if invites %}
+            <tfoot><tr><td colspan="{% if avec_eglise %}10{% else %}9{% endif %}">TOTAL : {{ total }} invité{{ total|pluralize }}</td></tr></tfoot>
+            {% endif %}
+        </table>
+
+        <div class="signatures">
+            <div>Responsable de l'accueil</div>
+            <div>Pasteur </div>
+        </div>
+        <div class="pied">EPBOMI — {{ eglise_nom_affiche }} — {{ numero_etat }} — imprimé par {{ imprime_par }}</div>
+    </div>
+</body>
+</html>

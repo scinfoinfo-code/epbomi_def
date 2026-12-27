@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'includes/favicon.html' %}
+    <title>Connexion - EPBOMI</title>
+
+    <link href="{% static 'AppInvite/vendor/poppins/poppins.css' %}" rel="stylesheet">
+    <link href="{% static 'AppInvite/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}">
+
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/connexion.css' %}">
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="login-container">
+                    <div class="login-header">
+                        <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI" class="login-logo">
+                        <h1>Connexion</h1>
+                        <p class="mb-0">ERP EPBOMI - Système de gestion</p>
+                    </div>
+
+                    <div class="login-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post" action="{% url 'connexion' %}">
+                            {% csrf_token %}
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="username" name="username"
+                                       placeholder="Nom d'utilisateur" required>
+                                <label for="username">
+                                    <i class="fas fa-user me-2"></i>Nom d'utilisateur
+                                </label>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="password" class="form-control" id="password" name="password"
+                                       placeholder="Mot de passe" required>
+                                <label for="password">
+                                    <i class="fas fa-lock me-2"></i>Mot de passe
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-login">
+                                <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="login-footer">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'AppInvite/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+/* Styles de la page « session_discipolat_etat.html » */
+
+:root { --bleu:#013947; --bleu2:#006987; --gris:#e8eef1; --texte:#1f2937; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--texte); background:#eef2f5; margin:0; padding:20px; }
+.barre { max-width: 210mm; margin: 0 auto 14px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+.barre a, .barre button { border:0; border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; text-decoration:none; color:#fff; background:var(--bleu2); }
+.barre .sec { background:#6b7280; }
+.barre .xls { background:#1d7a46; }
+.page { max-width: 210mm; margin:0 auto; background:#fff; padding:14mm 14mm 12mm; box-shadow:0 4px 18px rgba(0,0,0,.12); }
+.titre { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid var(--bleu); padding-bottom:10px; margin-bottom:14px; }
+.titre h1 { margin:0; font-size:20px; color:var(--bleu); letter-spacing:.5px; }
+.titre .eglise { margin-top:4px; font-size:13px; color:#4b5563; }
+.numero { text-align:right; font-size:13px; }
+.numero strong { display:block; font-size:18px; color:var(--bleu2); }
+
+.entete { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1px; background:#cfd8dc; border:1px solid #cfd8dc; border-radius:6px; overflow:hidden; margin-bottom:16px; }
+.entete div { display:grid; grid-template-columns:42% minmax(0,1fr); background:#fff; font-size:13px; min-height:34px; }
+.entete div:last-child:nth-child(odd) { grid-column:1 / -1; }
+.entete span { padding:7px 10px; overflow-wrap:anywhere; word-break:break-word; }
+.entete span.lib { font-weight:600; background:var(--gris); }
+table.detail { width:100%; border-collapse:collapse; font-size:12px; }
+table.detail th { background:var(--bleu); color:#fff; padding:7px 6px; text-align:left; border:1px solid var(--bleu); }
+table.detail td { padding:6px; border:1px solid #cfd8dc; }
+table.detail tbody tr:nth-child(even) { background:#f6f9fa; }
+.titre .marque { display:flex; align-items:center; gap:14px; }
+.titre .logo { height:68px; width:auto; display:block; }
+.effectifs { display:flex; gap:28px; margin-top:8px; font-size:13px; font-weight:700; color:var(--bleu); }
+.effectifs span b { color:var(--texte); margin-left:4px; }
+.c { text-align:center; }
+.totaux { display:flex; justify-content:space-between; gap:20px; margin-top:14px; align-items:flex-start; }
+.recap { border:1px solid #cfd8dc; border-radius:6px; min-width:230px; font-size:13px; }
+.recap div { display:flex; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #e5eaee; }
+.recap div:last-child { border-bottom:0; }
+.recap .total { background:var(--gris); font-weight:700; }
+.signatures { display:flex; justify-content:space-between; gap:30px; margin-top:46px; font-size:13px; }
+.signatures div { flex:1; text-align:center; border-top:1px solid #6b7280; padding-top:6px; }
+.pied { margin-top:22px; font-size:11px; color:#6b7280; text-align:center; }
+@media print {
+    body { background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .barre { display:none; }
+    .page { box-shadow:none; margin:0; max-width:none; padding:0; }
+    @page { size: A4; margin: 12mm; }
+    table.detail thead { display: table-header-group; }
+    table.detail tr { page-break-inside: avoid; }
+}
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+/* :not(#ex) = hausse de spécificité, pour garder la priorité qu'avait l'attribut style="" sur une règle plus précise. */
+.ex-padding-1:not(#ex) {
+    padding: 16px;
+    color: #6b7280;
+}
+.ex-width-90px {
+    width: 90px;
+}
+.ex-width-86px {
+    width: 86px;
+}
+.ex-width-78px {
+    width: 78px;
+}
+.ex-width-250px {
+    width: 250px;
+}
+.ex-width-44px {
+    width: 44px;
+}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/inventaire.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-toolbox me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Le catalogue du matériel de l'église : il alimente le stock de référence et les inventaires.</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-toolbox me-1"></i>Matériel</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" id="form-materiel" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="section-card">
+                            <div class="row g-3">
+                                {# Champ : designation #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.designation.id_for_label }}" class="form-label fw-semibold">{{ form.designation.label }}{% if form.designation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.designation|add_class:"form-control" }}
+                                        {% if form.designation.help_text %}<div class="form-text small text-muted">{{ form.designation.help_text }}</div>{% endif %}
+                                        {% for error in form.designation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : code_materiel #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.code_materiel.id_for_label }}" class="form-label fw-semibold">{{ form.code_materiel.label }}{% if form.code_materiel.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.code_materiel|add_class:"form-control" }}
+                                        {% if form.code_materiel.help_text %}<div class="form-text small text-muted">{{ form.code_materiel.help_text }}</div>{% endif %}
+                                        {% for error in form.code_materiel.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : categorie #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.categorie.id_for_label }}" class="form-label fw-semibold">{{ form.categorie.label }}{% if form.categorie.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.categorie|add_class:"form-control" }}
+                                        {% if form.categorie.help_text %}<div class="form-text small text-muted">{{ form.categorie.help_text }}</div>{% endif %}
+                                        {% for error in form.categorie.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : unite #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.unite.id_for_label }}" class="form-label fw-semibold">{{ form.unite.label }}{% if form.unite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.unite|add_class:"form-control" }}
+                                        {% if form.unite.help_text %}<div class="form-text small text-muted">{{ form.unite.help_text }}</div>{% endif %}
+                                        {% for error in form.unite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : description #}
+                                <div class="col-12">
+                                    <div class="field-block">
+                                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">{{ form.description.label }}{% if form.description.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.description|add_class:"form-control" }}
+                                        {% if form.description.help_text %}<div class="form-text small text-muted">{{ form.description.help_text }}</div>{% endif %}
+                                        {% for error in form.description.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : actif (case à cocher) #}
+                                <div class="col-12">
+                                    <div class="field-block">
+                                        <div class="form-check form-switch">
+                                            {{ form.actif|add_class:"form-check-input" }}
+                                            <label for="{{ form.actif.id_for_label }}" class="form-check-label fw-semibold">{{ form.actif.label }}</label>
+                                        </div>
+                                        {% if form.actif.help_text %}<div class="form-text small text-muted">{{ form.actif.help_text }}</div>{% endif %}
+                                        {% for error in form.actif.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pres-actions">
+                            <a href="{% url 'materiel_list' %}" class="btn btn-secondary px-4"><i class="fas fa-times me-1"></i>Annuler</a>
+                            <button type="submit" class="btn btn-pres-primary px-4"><i class="fas fa-save me-1"></i>Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

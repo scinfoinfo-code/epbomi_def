@@ -1,0 +1,43 @@
+{% extends 'mission_hierarchy_base.html' %}
+{# StationChampsMission : un bloc <div> par propriété de la classe #}
+{% block champs %}
+            {# Champ : nomchampsmission #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.nomchampsmission.id_for_label }}" class="form-label fw-semibold">{{ form.nomchampsmission.label }}{% if form.nomchampsmission.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.nomchampsmission }}
+                    {% if form.nomchampsmission.help_text %}<div class="form-text small text-muted">{{ form.nomchampsmission.help_text }}</div>{% endif %}
+                    {% for error in form.nomchampsmission.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : nom_station #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.nom_station.id_for_label }}" class="form-label fw-semibold">{{ form.nom_station.label }}{% if form.nom_station.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.nom_station }}
+                    {% if form.nom_station.help_text %}<div class="form-text small text-muted">{{ form.nom_station.help_text }}</div>{% endif %}
+                    {% for error in form.nom_station.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ResponsableStation #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ResponsableStation.id_for_label }}" class="form-label fw-semibold">{{ form.ResponsableStation.label }}{% if form.ResponsableStation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ResponsableStation }}
+                    {% if form.ResponsableStation.help_text %}<div class="form-text small text-muted">{{ form.ResponsableStation.help_text }}</div>{% endif %}
+                    {% for error in form.ResponsableStation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            {# Champ : ContactResponsableStation #}
+            <div class="col-12 col-md-6">
+                <div class="field-block">
+                    <label for="{{ form.ContactResponsableStation.id_for_label }}" class="form-label fw-semibold">{{ form.ContactResponsableStation.label }}{% if form.ContactResponsableStation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                    {{ form.ContactResponsableStation }}
+                    {% if form.ContactResponsableStation.help_text %}<div class="form-text small text-muted">{{ form.ContactResponsableStation.help_text }}</div>{% endif %}
+                    {% for error in form.ContactResponsableStation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+{% endblock %}

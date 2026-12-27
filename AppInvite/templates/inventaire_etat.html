@@ -1,0 +1,86 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titre }} — {{ objet.libelle }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    <style>.page, .barre { max-width: 297mm; } @media print { @page { size: A4 landscape; margin: 10mm; } .page { max-width: none; } }</style>
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+<div class="barre">
+    <button type="button" onclick="window.print()">🖨 Imprimer</button>
+    <a class="sec" href="{% url 'inventaire_detail' type_slug objet.pk %}">Retour à l'inventaire</a>
+</div>
+<div class="page">
+    <div class="titre"><div class="marque">
+        <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+        <div><h1>{{ titre|upper }}</h1><div class="eglise">{{ eglise.nom_eglise }}</div></div>
+    </div></div>
+    <div class="entete">
+        {% if evenement %}<div><span class="lib">Événement</span><span>{{ evenement.nature_programmeActivite }} du {{ evenement.date_programmeActivite|date:"d/m/Y" }}</span></div>{% endif %}
+        {% if synthese %}
+        <div><span class="lib">Inventaire avant</span><span>{{ avant.libelle }} ({{ avant.date_inventaire|date:"d/m/Y" }}) — {{ avant.responsable|default:"Aucun" }}</span></div>
+        <div><span class="lib">Inventaire après</span><span>{{ apres.libelle }} ({{ apres.date_inventaire|date:"d/m/Y" }}) — {{ apres.responsable|default:"Aucun" }}</span></div>
+        <div><span class="lib">Matériels en écart</span><span><strong>{{ tot.nb_ecarts }}</strong></span></div>
+        {% else %}
+        <div><span class="lib">Libellé</span><span>{{ objet.libelle }}</span></div>
+        <div><span class="lib">Date de l'inventaire</span><span>{{ objet.date_inventaire|date:"d/m/Y" }}</span></div>
+        <div><span class="lib">Responsable</span><span>{{ objet.responsable|default:"Aucun" }}</span></div>
+        <div><span class="lib">Observation</span><span>{{ objet.observation|default:"Aucune" }}</span></div>
+        {% endif %}
+    </div>
+
+    <table class="detail">
+    {% if synthese %}
+        <thead><tr><th>N°</th><th>Matériel</th><th>Unité</th><th class="d">Avant</th><th class="d">Après</th><th class="d">Écart</th><th>État avant</th><th>État après</th><th>Motif</th><th>Observation après</th></tr></thead>
+        <tbody>
+        {% for l in lignes %}
+        <tr><td class="c">{{ forloop.counter }}</td><td>{{ l.materiel.designation }}</td><td>{{ l.materiel.unite }}</td>
+            <td class="d">{{ l.avant.quantite_constatee|default_if_none:"—" }}</td>
+            <td class="d">{{ l.apres.quantite_constatee|default_if_none:"—" }}</td>
+            <td class="d">{% if l.ecart is None %}non compté{% elif l.ecart < 0 %}<span class="st-no">{{ l.ecart }}</span>{% elif l.ecart > 0 %}<span class="st-mid">+{{ l.ecart }}</span>{% else %}0{% endif %}</td>
+            <td>{{ l.avant.get_etat_display|default:"—" }}</td><td>{{ l.apres.get_etat_display|default:"—" }}</td>
+            <td>{% if l.ecart %}{{ l.apres.get_motif_ecart_display|default:"Non précisé" }}{% endif %}</td>
+            <td>{{ l.apres.observation }}</td></tr>
+        {% empty %}<tr><td colspan="10" class="c">Aucune ligne.</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="3">TOTAL (matériels comptés deux fois)</td><td class="d">{{ tot.avant }}</td><td class="d">{{ tot.apres }}</td><td class="d">{{ tot.net }}</td><td colspan="4"></td></tr></tfoot>
+    {% else %}
+        <thead><tr><th>N°</th><th>Matériel</th><th>Unité</th>{% if avec_ecart %}<th class="d">Avant</th>{% endif %}<th class="d">{% if avec_ecart %}Après{% else %}Constaté{% endif %}</th>{% if avec_ecart %}<th class="d">Écart</th>{% endif %}<th>État</th>{% if avec_ecart %}<th>Motif de l'écart</th>{% endif %}<th>Observation</th></tr></thead>
+        <tbody>
+        {% for l in lignes %}
+        <tr><td class="c">{{ forloop.counter }}</td><td>{{ l.materiel.designation }}</td><td>{{ l.materiel.unite }}</td>
+            {% if avec_ecart %}<td class="d">{{ l.quantite_avant|default_if_none:"—" }}</td>{% endif %}
+            <td class="d">{{ l.quantite_constatee }}</td>
+            {% if avec_ecart %}<td class="d">{% if l.ecart is None %}—{% elif l.ecart > 0 %}+{{ l.ecart }}{% else %}{{ l.ecart }}{% endif %}</td>{% endif %}
+            <td>{{ l.get_etat_display }}</td>{% if avec_ecart %}<td>{{ l.get_motif_ecart_display }}</td>{% endif %}<td>{{ l.observation }}</td></tr>
+        {% empty %}<tr><td colspan="9" class="c">Aucune ligne.</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="3">TOTAL</td>{% if avec_ecart %}<td class="d">{{ total_avant }}</td>{% endif %}<td class="d">{{ total_constate }}</td>{% if avec_ecart %}<td class="d">{% if total_ecart > 0 %}+{% endif %}{{ total_ecart }}</td>{% endif %}<td colspan="3"></td></tr></tfoot>
+    {% endif %}
+    </table>
+
+    {% if synthese %}
+    <div class="recap-liste" style="margin-top:18px">
+        <h2>Récapitulatif des écarts</h2>
+        <table class="detail">
+            <tbody>
+                <tr><td>Quantité manquante après l'activité</td><td class="d">{{ tot.manquant }}</td></tr>
+                {% for motif, quantite in motifs %}<tr><td>&nbsp;&nbsp;&nbsp;dont {{ motif }}</td><td class="d">{{ quantite }}</td></tr>{% endfor %}
+                <tr><td>Quantité en excédent</td><td class="d">{{ tot.excedent }}</td></tr>
+                {% if tot.incomplets %}<tr><td>Matériels comptés dans un seul inventaire (hors totaux)</td><td class="d">{{ tot.incomplets }}</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="signatures"><div>Le Responsable de l'inventaire</div><div>Le Pasteur</div></div>
+    <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+</div>
+</body>
+</html>

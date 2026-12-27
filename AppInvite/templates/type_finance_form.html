@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/type_finance_form.css' %}">{% endblock %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card ex-max-width-1">
+                <div class="card-header pres-header">
+                    <h3 class="mb-1 fw-bold"><i class="{{ cfg.icone }} me-2"></i>{{ title }}</h3>
+                    <small class="opacity-75">{{ cfg.titre }} de la trésorerie (communs à toutes les églises)</small>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="crud" value="1">
+                        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ form.libelle.id_for_label }}">Libellé <span class="text-danger">*</span></label>
+                            {{ form.libelle }}
+                            {% for e in form.libelle.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="form-check mb-4">
+                            {{ form.actif }}
+                            <label class="form-check-label" for="{{ form.actif.id_for_label }}">Actif (proposé dans la saisie de trésorerie)</label>
+                        </div>
+                        <div class="pres-actions">
+                            <a href="{% url urls.list %}" class="btn btn-secondary px-4"><i class="fas fa-times me-1"></i>Annuler</a>
+                            <button type="submit" class="btn btn-pres-primary px-4"><i class="fas fa-save me-1"></i>Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

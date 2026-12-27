@@ -1,0 +1,814 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Enregistrement d'un Invité</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="{% static 'AppInvite/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="{% static 'AppInvite/vendor/jquery/jquery.min.js' %}"></script>
+
+    <!-- CSS/JS de Select2 (recherche instantanée dans les listes fermées :
+         Sexe, Catégorie, Situation matrimoniale, Groupe sanguin), fournis
+         par django-select2 et déclarés dans InviteForm côté Python. -->
+    {{ form.media }}
+    
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/invite_form_alluser.css' %}">
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+<div class="page-wrapper">
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="toast-wrapper">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if 'success' in message.tags %}check-circle{% elif 'error' in message.tags or 'danger' in message.tags %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <i class="fas fa-user-plus header-icon"></i>
+        <h1>{{ title }}</h1>
+        <p>Renseignez les informations de l'invité</p>
+        <div class="operator-info ex-display-none" id="operatorInfo">
+            <i class="fas fa-user-check"></i>
+            <span id="operatorName"></span>
+        </div>
+    </div>
+
+    {% if entete %}{% include "includes/entete_saisie_invite.html" %}{% endif %}
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-wrapper">
+        <div class="progress-bar">
+            <div class="progress-fill ex-width-0pc" id="progressFill"></div>
+        </div>
+        <div class="progress-label">
+            <i class="fas fa-check-circle ex-color-9ca3af" id="progressIcon"></i>
+            <span id="progressLabel">0 champ renseigné</span>
+        </div>
+    </div>
+
+    <!-- FORM WRAPPER -->
+    <div class="form-wrapper">
+    <form action="{% url 'invite_create_alluser' %}" method="post" enctype="multipart/form-data" id="inviteForm" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="temp_photo_inv" id="id_temp_photo_inv" value="{{ temp_photo_inv|default:'' }}">
+
+        {% if form.non_field_errors %}
+        <div class="non-field-errors">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>{{ form.non_field_errors }}</div>
+        </div>
+        {% endif %}
+
+        {% if form.errors and not form.non_field_errors %}
+        <div class="non-field-errors">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>{{ form.errors }}</div>
+        </div>
+        {% endif %}
+
+
+ {% with p=entete.programme %}
+<input type="hidden" name="date_programme" value="{{ p.date_programme|date:'d/m/Y' }}">
+<input type="hidden" name="nom_programme" value="{{ p.nom_programme }}">
+<input type="hidden" name="natureprogramme" value="{% if p.natureprogramme != 'Aucun' %}{{ p.natureprogramme }}{% endif %}">
+{% endwith %}
+<!-- SECTION 1: IDENTITÉ -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-user"></i></div>
+                <h2 class="section-title">Identité</h2>
+            </div>
+            <div class="section-body">
+                <!-- Nom -->
+                <div class="field-group">
+                    <label for="{{ form.nom_inv.id_for_label }}">
+                        Nom <span class="req">*</span>
+                    </label>
+                    {{ form.nom_inv }}
+                    {% if form.nom_inv.errors %}<div class="errorlist">{% for error in form.nom_inv.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+
+                <!-- Prénoms -->
+                <div class="field-group">
+                    <label for="{{ form.prenoms_inv.id_for_label }}">
+                        Prénoms <span class="req">*</span>
+                    </label>
+                    {{ form.prenoms_inv }}
+                    {% if form.prenoms_inv.errors %}<div class="errorlist">{% for error in form.prenoms_inv.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+
+                 <!-- Sexe -->
+                <div class="field-group">
+                    <label for="{{ form.sexe.id_for_label }}">
+                        Sexe
+                    </label>
+                    {{ form.sexe }}
+                    {% if form.sexe.errors %}<div class="errorlist">{% for error in form.sexe.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+
+                  <!-- Date de naissance -->
+                <div class="field-group">
+                    <label for="{{ form.date_nais.id_for_label }}">
+                        Date de naissance
+                    </label>
+
+                    {{ form.date_nais }}
+                    {% if form.date_nais.errors %}<div class="errorlist">{% for error in form.date_nais.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+                <!-- Âge -->
+                <div class="field-group">
+                    <label for="{{ form.age_inv.id_for_label }}">
+                        Âge(calculé automatiquement) 
+                    </label>
+                    {{ form.age_inv }}
+                </div>
+                
+                <!-- Téléphone -->
+                <div class="field-group">
+                    <label for="{{ form.telephone_inv.id_for_label }}">
+                        Téléphone <span class="req">*</span>
+                    </label>
+                    {{ form.telephone_inv }}
+                    <p class="help-text">Format: 05 05 05 05 05</p>
+                    {% if form.telephone_inv.errors %}<div class="errorlist">{% for error in form.telephone_inv.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: CONTACT & LOCALISATION -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <h2 class="section-title">Contact & Localisation</h2>
+            </div>
+            <div class="section-body">
+                <!-- Nationalité & Pays Origine (Grid) -->
+                    <div class="field-group">
+                        <label for="{{ form.pays_origine.id_for_label }}">
+                            Pays
+                        </label>
+                        {{ form.pays_origine }}
+                    </div>
+                <!-- Ville -->
+                <div class="field-group">
+                    <label for="{{ form.ville.id_for_label }}">
+                        Ville </span>
+                    </label>
+                    {{ form.ville }}
+                    {% if form.ville.errors %}<div class="errorlist">{% for error in form.ville.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+                </div>
+                <!-- Commune, Quartier, Sous-quartier (Grid) -->
+
+                    <div class="field-group">
+                        <label for="{{ form.quartier_inv.id_for_label }}">
+                            Quartier</span>
+                        </label>
+                        {{ form.quartier_inv }}
+                    </div>
+            </div>
+        </div>
+        <!-- SECTION 3: PROFIL SOCIAL -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-briefcase"></i></div>
+                <h2 class="section-title">Profil Social</h2>
+            </div>
+            <div class="section-body">
+                <!-- Invité par -->
+                <div class="field-group">
+                    <label for="{{ form.invite_par.id_for_label }}">
+                        Invité par
+                    </label>
+                    {{ form.invite_par }}
+                </div>
+
+                <!-- Téléphone de l'invitant -->
+                <div class="field-group">
+                    <label for="{{ form.telephone_invite_par.id_for_label }}">
+                        Téléphone de l'invitant
+                    </label>
+                    {{ form.telephone_invite_par }}
+                </div>
+            </div>
+        </div>
+
+        <!-- « Enregistré par » : rempli automatiquement côté serveur, non affiché -->
+
+        <!-- SECTION 6: PHOTO -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-camera"></i></div>
+                <h2 class="section-title">Photo d'Identité</h2>
+            </div>
+            <div class="section-body">
+
+                {{ form.photo_inv }}
+
+                <div class="photo-actions">
+                    <label for="id_photo_inv" class="photo-action-btn" id="btnChoisirPhoto">
+                        <i class="fas fa-folder-open"></i>
+                        <span>Choisir une photo</span>
+                    </label>
+                    <button type="button" class="photo-action-btn" id="btnPrendrePhoto">
+                        <i class="fas fa-camera"></i>
+                        <span>Prendre une photo</span>
+                    </button>
+                </div>
+
+                <!-- Repli natif : utilisé quand la caméra "live" (getUserMedia) n'est pas
+                     disponible, typiquement en HTTP hors localhost (ex: réseau local sans
+                     HTTPS). Ouvre directement l'appli caméra du téléphone via l'attribut
+                     "capture", sans passer par getUserMedia — fonctionne donc même en HTTP. -->
+                <input type="file" accept="image/*" capture="environment"
+                       id="captureFallbackInput" class="ex-display-none">
+
+                <div class="camera-panel" id="cameraPanel">
+                    <div id="cameraLive">
+                        <video id="cameraVideo" autoplay playsinline muted></video>
+                        <div class="camera-loading" id="cameraLoading">
+                            <i class="fas fa-circle-notch fa-spin"></i> Activation de la caméra…
+                        </div>
+                    </div>
+                    <div class="camera-error" id="cameraError"></div>
+                    <div class="camera-controls">
+                        <button type="button" class="camera-btn camera-btn-capture" id="btnCapturer">
+                            <i class="fas fa-camera"></i> Capturer
+                        </button>
+                        <button type="button" class="camera-btn camera-btn-cancel" id="btnAnnulerCamera">
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+                <canvas id="cameraCanvas" class="ex-display-none"></canvas>
+
+                <div class="photo-preview-box{% if temp_photo_url %} active{% endif %}" id="photoPreviewBox">
+                    <img id="photoPreviewImg" src="{{ temp_photo_url|default:'' }}" alt="Aperçu de la photo">
+                    <div class="photo-preview-info">
+                        <strong><i class="fas fa-check-circle"></i> Photo prête</strong>
+                        <span id="photoPreviewName">{% if temp_photo_url %}Photo conservée de votre saisie précédente.{% endif %}</span>
+                    </div>
+                    <button type="button" class="photo-remove-btn" id="btnSupprimerPhoto">
+                        <i class="fas fa-trash-alt"></i> Retirer
+                    </button>
+                </div>
+
+                {% if form.photo_inv.errors %}<div class="errorlist">{% for error in form.photo_inv.errors %}<li>{{ error }}</li>{% endfor %}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="sticky-footer">
+            <button type="reset" class="btn-cancel">
+                <i class="fas fa-redo"></i> Réinitialiser
+            </button>
+            <button type="submit" class="btn-save" id="submitBtn">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+        </div>
+        
+    </form>
+    </div>
+
+<!-- Bootstrap 5 JS -->
+<script src="{% static 'AppInvite/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'form-majuscules.js' %}"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// Script liste avec recherche instantanée (autocomplete).
+// ═══════════════════════════════════════════════════════════════════════════════════════
+ 
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// PROGRESS BAR
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+const form = document.getElementById('inviteForm');
+const fillBar = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const progressIcon = document.getElementById('progressIcon');
+
+function updateProgress() {
+    const inputs = form.querySelectorAll(
+        'input:not([type=hidden]):not([type=checkbox]):not([type=file]):not([type=submit]):not([type=reset]), select, textarea'
+    );
+    
+    let total = inputs.length;
+    let filled = 0;
+
+    inputs.forEach(el => {
+        if (el.value && el.value.trim()) filled++;
+    });
+
+    const pct = total ? Math.min(100, Math.round((filled / total) * 100)) : 0;
+    fillBar.style.width = pct + '%';
+
+    const word = filled > 1 ? 's' : '';
+    progressLabel.textContent = `${filled} champ${word} renseigné${word}`;
+
+    // Couleur de l'icône selon progression
+    if (pct < 33) {
+        progressIcon.className = 'fas fa-circle-notch';
+        progressIcon.style.color = '#9ca3af';
+    } else if (pct < 66) {
+        progressIcon.className = 'fas fa-circle-half-stroke';
+        progressIcon.style.color = '#f59e0b';
+    } else {
+        progressIcon.className = 'fas fa-check-circle';
+        progressIcon.style.color = '#10b981';
+    }
+}
+
+form.addEventListener('input', updateProgress);
+form.addEventListener('change', updateProgress);
+updateProgress();
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// MASQUE TÉLÉPHONE 05 05 05 05 05
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MASQUE TÉLÉPHONE GÉNÉRIQUE (05 05 05 05 05)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function applyPhoneMask(input) {
+    if (!input) return;
+
+    input.setAttribute('maxlength', '14');
+    input.setAttribute('inputmode', 'numeric');
+
+    input.addEventListener('input', function () {
+        let digits = this.value.replace(/\D/g, '');
+
+        // Limite à 10 chiffres
+        if (digits.length > 10) digits = digits.slice(0, 10);
+
+        // Format 05 05 05 05 05
+        this.value = digits.match(/.{1,2}/g)?.join(' ') ?? '';
+
+        // Mise à jour progression
+        form.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+}
+
+// Appliquer aux deux champs
+applyPhoneMask(document.getElementById('{{ form.telephone_inv.id_for_label }}'));
+applyPhoneMask(document.getElementById('{{ form.telephone_invite_par.id_for_label }}'));
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// CALCUL ÂGE À PARTIR DE LA DATE DE NAISSANCE
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+const dateInputs = Array.from(form.querySelectorAll('input[type="text"]')).filter(input => {
+    const name = input.name || '';
+    const id = input.id || '';
+    const placeholder = input.placeholder || '';
+    return /date/i.test(name) || /date/i.test(id) || placeholder.toLowerCase().includes('jj/mm/aaaa');
+});
+
+function maskDateField(input) {
+    input.setAttribute('maxlength', '10');
+    input.setAttribute('inputmode', 'numeric');
+
+    input.addEventListener('input', function () {
+        let digits = this.value.replace(/\D/g, '');
+        if (digits.length > 8) digits = digits.slice(0, 8);
+
+        if (digits.length > 4) {
+            this.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+        } else if (digits.length > 2) {
+            this.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        } else {
+            this.value = digits;
+        }
+
+        if (this.dataset.dateMask === 'true') {
+            calculateAge();
+        }
+    });
+}
+
+const dateNaisInput = document.getElementById('{{ form.date_nais.id_for_label }}');
+const ageInput = document.getElementById('{{ form.age_inv.id_for_label }}');
+
+function calculateAge() {
+    if (!dateNaisInput || !ageInput) return;
+    const val = dateNaisInput.value;
+    if (!val) {
+        ageInput.readOnly = false;
+        ageInput.removeAttribute('aria-readonly');
+        return;
+    }
+
+    ageInput.readOnly = true;
+    ageInput.setAttribute('aria-readonly', 'true');
+
+    let parts = val.split('/');
+    let date;
+
+    if (parts.length === 3 && parts[0].length === 2 && parts[1].length === 2 && parts[2].length === 4) {
+        const [day, month, year] = parts;
+        date = new Date(year, month - 1, day);
+    } else {
+        date = new Date(val);
+    }
+
+    if (isNaN(date)) {
+        ageInput.value = '';
+        return;
+    }
+
+    const today = new Date();
+    let age = today.getFullYear() - date.getFullYear();
+    const monthDiff = today.getMonth() - date.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < date.getDate())) {
+        age--;
+    }
+
+    ageInput.value = age >= 0 ? age : '';
+    form.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+if (dateNaisInput) {
+    dateNaisInput.dataset.dateMask = 'true';
+}
+
+dateInputs.forEach(maskDateField);
+
+if (dateNaisInput) {
+    dateNaisInput.addEventListener('change', calculateAge);
+    dateNaisInput.addEventListener('blur', calculateAge);
+    dateNaisInput.addEventListener('input', calculateAge);
+    calculateAge();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// MAJUSCULES AUTOMATIQUES
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+form.querySelectorAll('input[type="text"], textarea').forEach(el => {
+    if (!el.classList.contains('sa-search')) {
+        el.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// PHOTO FILE NAME
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+const fileInput = document.querySelector('input[type="file"]');
+const fileName = document.getElementById('fileName');
+
+if (fileInput) {
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+        } else {
+            fileName.textContent = 'Cliquez pour sélectionner';
+        }
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// VALIDATION & SUBMIT
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', function(e) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Envoi...';
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// MÉMORISATION DU PROGRAMME (nature, nom, date) jusqu'à la fermeture de l'onglet
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+(function memoriserProgramme() {
+    const STORAGE_KEY = 'invite_programme_memo';
+    const NOMS_CHAMPS = ['natureprogramme', 'nom_programme', 'date_programme'];
+
+    const champs = {};
+    NOMS_CHAMPS.forEach(function (nom) {
+        const el = form.querySelector('[name="' + nom + '"]');
+        if (el) champs[nom] = el;
+    });
+
+    function lire() {
+        try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+
+    function sauvegarder() {
+        const data = {};
+        Object.keys(champs).forEach(function (nom) {
+            const el = champs[nom];
+            if (el.tagName === 'SELECT') {
+                const opt = el.options[el.selectedIndex];
+                data[nom] = { value: el.value, label: opt ? opt.text : '' };
+            } else {
+                data[nom] = { value: el.value };
+            }
+        });
+        try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function restaurer() {
+        const data = lire();
+        Object.keys(champs).forEach(function (nom) {
+            const el = champs[nom];
+            const saved = data[nom];
+            // On ne remplace jamais une valeur déjà présente (ex. page rechargée avec erreurs)
+            if (!saved || !saved.value || el.value) return;
+
+            if (el.tagName === 'SELECT') {
+                let existe = Array.from(el.options).some(function (o) { return o.value === saved.value; });
+                if (!existe) {
+                    // Liste chargée dynamiquement (Select2 AJAX) : on recrée l'option
+                    el.add(new Option(saved.label || saved.value, saved.value, true, true));
+                }
+            }
+            el.value = saved.value;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    restaurer();
+
+    // Sauvegarde à chaque modification et à l'envoi du formulaire
+    Object.keys(champs).forEach(function (nom) {
+        champs[nom].addEventListener('change', sauvegarder);
+        champs[nom].addEventListener('input', sauvegarder);
+    });
+    form.addEventListener('submit', sauvegarder);
+
+    // Le bouton « Réinitialiser » vide aussi la mémoire du programme
+    form.addEventListener('reset', function () {
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    });
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// AUTO-DISMISS TOASTS
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+document.querySelectorAll('.toast-wrapper .alert').forEach(alert => {
+    setTimeout(() => {
+        const closeBtn = alert.querySelector('.btn-close');
+        if (closeBtn) closeBtn.click();
+    }, 5000);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════
+// PHOTO : sélection d'un fichier OU prise de photo directe (webcam / caméra)
+// ═══════════════════════════════════════════════════════════════════════════════════════
+
+(function initPhotoInvite() {
+    const fileInput      = document.getElementById('id_photo_inv');
+    const tempPhotoInput = document.getElementById('id_temp_photo_inv');
+    const btnPrendre     = document.getElementById('btnPrendrePhoto');
+    const btnAnnuler     = document.getElementById('btnAnnulerCamera');
+    const btnCapturer    = document.getElementById('btnCapturer');
+    const btnSupprimer   = document.getElementById('btnSupprimerPhoto');
+    const cameraPanel    = document.getElementById('cameraPanel');
+    const cameraLive     = document.getElementById('cameraLive');
+    const cameraLoading  = document.getElementById('cameraLoading');
+    const cameraVideo    = document.getElementById('cameraVideo');
+    const cameraCanvas   = document.getElementById('cameraCanvas');
+    const cameraError    = document.getElementById('cameraError');
+    const previewBox     = document.getElementById('photoPreviewBox');
+    const previewImg     = document.getElementById('photoPreviewImg');
+    const previewName    = document.getElementById('photoPreviewName');
+    const captureFallback = document.getElementById('captureFallbackInput');
+
+    if (!fileInput) return; // Section photo absente de la page : rien à faire.
+
+    let cameraStream = null;
+
+    function afficherApercu(url, texte) {
+        previewImg.src = url;
+        previewName.textContent = texte;
+        previewBox.classList.add('active');
+    }
+
+    function masquerApercu() {
+        previewBox.classList.remove('active');
+        previewImg.src = '';
+        previewName.textContent = '';
+    }
+
+    // Affiche le panneau caméra en mode "vidéo en direct" (flux actif ou en
+    // cours de connexion) : la vidéo et le bouton "Capturer" sont visibles,
+    // le message d'erreur est masqué.
+    function afficherPanneauEnDirect() {
+        cameraPanel.classList.add('active');
+        cameraLive.style.display = '';
+        btnCapturer.style.display = '';
+        cameraError.classList.remove('active');
+        cameraError.textContent = '';
+    }
+
+    // Affiche le panneau caméra en mode "erreur" : le message est visible,
+    // la vidéo et le bouton "Capturer" sont masqués (rien à filmer). Le
+    // panneau lui-même reste ouvert pour que l'utilisateur voie réellement
+    // le message et puisse le fermer avec "Fermer".
+    function afficherErreurCamera(message) {
+        cameraPanel.classList.add('active');
+        cameraLive.style.display = 'none';
+        cameraLoading.classList.remove('active');
+        btnCapturer.style.display = 'none';
+        cameraError.textContent = message;
+        cameraError.classList.add('active');
+    }
+
+    function arreterCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraLoading.classList.remove('active');
+        cameraPanel.classList.remove('active');
+        cameraError.classList.remove('active');
+        cameraError.textContent = '';
+    }
+
+    // ── 1) Choisir un fichier depuis l'appareil ────────────────────────────
+    fileInput.addEventListener('change', function() {
+        const fichier = fileInput.files && fileInput.files[0];
+        if (!fichier) { masquerApercu(); return; }
+        // Un nouveau fichier a été choisi : on ne restaurera plus l'ancien
+        // fichier temporaire (voir AppInvite/utils.py::restore_uploaded_file).
+        if (tempPhotoInput) tempPhotoInput.value = '';
+        const lecteur = new FileReader();
+        lecteur.onload = function(e) {
+            afficherApercu(e.target.result, fichier.name);
+        };
+        lecteur.readAsDataURL(fichier);
+    });
+
+    // ── 1bis) Repli caméra native (capture) : copie le fichier capturé vers
+    //          le champ réel du formulaire, exactement comme un choix manuel. ──
+    if (captureFallback) {
+        captureFallback.addEventListener('change', function() {
+            const fichier = captureFallback.files && captureFallback.files[0];
+            if (!fichier) return;
+            const transfert = new DataTransfer();
+            transfert.items.add(fichier);
+            fileInput.files = transfert.files;
+            if (tempPhotoInput) tempPhotoInput.value = '';
+            const lecteur = new FileReader();
+            lecteur.onload = function(e) {
+                afficherApercu(e.target.result, fichier.name);
+            };
+            lecteur.readAsDataURL(fichier);
+            arreterCamera();
+        });
+    }
+
+    // ── 2) Retirer la photo sélectionnée/capturée ──────────────────────────
+    if (btnSupprimer) {
+        btnSupprimer.addEventListener('click', function() {
+            fileInput.value = '';
+            if (tempPhotoInput) tempPhotoInput.value = '';
+            masquerApercu();
+        });
+    }
+
+    // ── 3) Prendre une photo directement (webcam / caméra du téléphone) ────
+    if (btnPrendre) {
+        btnPrendre.addEventListener('click', async function(e) {
+            e.preventDefault();
+            try {
+                // On ouvre le panneau tout de suite (mode "chargement"), pour
+                // que l'utilisateur voie toujours quelque chose se passer au
+                // clic, même avant que la caméra ait répondu — ou en cas
+                // d'échec, pour que le message d'erreur soit réellement visible.
+                afficherPanneauEnDirect();
+                cameraLoading.classList.add('active');
+
+                if (!window.isSecureContext) {
+                    // Pas de HTTPS/localhost : getUserMedia est indisponible par
+                    // principe de sécurité du navigateur — impossible à contourner
+                    // en JS. On bascule sur la caméra native du téléphone à la place,
+                    // qui elle fonctionne même en HTTP simple.
+                    if (captureFallback) {
+                        arreterCamera();
+                        captureFallback.click();
+                        return;
+                    }
+                    afficherErreurCamera(
+                        "La prise de photo nécessite une connexion sécurisée (HTTPS) ou un accès via localhost. " +
+                        "Sur ce réseau, ouvrez le site en https:// si possible, ou utilisez \"Choisir une photo\" " +
+                        "pour prendre la photo depuis l'appareil photo de votre téléphone."
+                    );
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    if (captureFallback) {
+                        arreterCamera();
+                        captureFallback.click();
+                        return;
+                    }
+                    afficherErreurCamera(
+                        "Votre navigateur ne permet pas la prise de photo directe. Utilisez plutôt \"Choisir une photo\"."
+                    );
+                    return;
+                }
+
+                try {
+                    cameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' } },
+                        audio: false,
+                    });
+                } catch (errCamArriere) {
+                    // Repli : certains téléphones Android rejettent une contrainte
+                    // de caméra trop stricte (OverconstrainedError). On retente
+                    // sans préférence de caméra avant d'abandonner.
+                    cameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: true,
+                        audio: false,
+                    });
+                }
+                cameraVideo.srcObject = cameraStream;
+                cameraLoading.classList.remove('active');
+            } catch (err) {
+                let message = "Impossible d'accéder à la caméra. Utilisez plutôt \"Choisir une photo\".";
+                if (err && err.name === 'NotAllowedError') {
+                    message = "Accès à la caméra refusé. Autorisez la caméra pour ce site dans les paramètres " +
+                               "du navigateur, ou utilisez \"Choisir une photo\".";
+                } else if (err && err.name === 'NotFoundError') {
+                    message = "Aucune caméra détectée sur cet appareil. Utilisez \"Choisir une photo\".";
+                } else if (err && err.message) {
+                    // Erreur inattendue : on l'affiche pour permettre le diagnostic
+                    // au lieu de laisser le bouton sembler ne rien faire.
+                    message = "Erreur inattendue (" + err.name + "): " + err.message +
+                               ". Utilisez \"Choisir une photo\" en attendant.";
+                }
+                afficherErreurCamera(message);
+            }
+        });
+    }
+
+    if (btnAnnuler) {
+        btnAnnuler.addEventListener('click', arreterCamera);
+    }
+
+    // ── 4) Capturer l'image affichée par la caméra ──────────────────────────
+    if (btnCapturer) {
+        btnCapturer.addEventListener('click', function() {
+            const largeur = cameraVideo.videoWidth;
+            const hauteur = cameraVideo.videoHeight;
+            if (!largeur || !hauteur) return;
+
+            cameraCanvas.width = largeur;
+            cameraCanvas.height = hauteur;
+            cameraCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, largeur, hauteur);
+
+            cameraCanvas.toBlob(function(blob) {
+                if (!blob) return;
+                const nomFichier = `photo_invite_${Date.now()}.jpg`;
+                const fichierCapture = new File([blob], nomFichier, { type: 'image/jpeg' });
+
+                const transfert = new DataTransfer();
+                transfert.items.add(fichierCapture);
+                fileInput.files = transfert.files;
+
+                if (tempPhotoInput) tempPhotoInput.value = '';
+                afficherApercu(URL.createObjectURL(blob), nomFichier);
+                arreterCamera();
+            }, 'image/jpeg', 0.92);
+        });
+    }
+
+    // Sécurité : si l'utilisateur quitte la page caméra ouverte, on libère
+    // la webcam plutôt que de la laisser allumée en arrière-plan.
+    window.addEventListener('beforeunload', arreterCamera);
+})();
+
+</script>
+
+{% include 'includes/inactivite.html' %}
+</body>
+<footer>
+    <div class="footer-content">
+        <p>&copy;EPBOMI 'Si vous savez ces choses, vous êtes heureux, pourvu que vous les pratiquiez' Jean 13V17.</p>
+    </div>
+</footer>
+
+</html>

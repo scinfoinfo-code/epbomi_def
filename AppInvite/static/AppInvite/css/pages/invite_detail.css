@@ -1,0 +1,123 @@
+/* Styles de la page « invite_detail.html » */
+
+.invite-detail-card { overflow: hidden; }
+
+.invite-hero {
+    background: linear-gradient(135deg, #f3f9fb, #eef6f8);
+    border: 1px solid #e1eef2;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.invite-photo-wrap { }
+
+.invite-photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #ffffff;
+    box-shadow: 0 8px 24px rgba(0,105,135,0.25);
+}
+
+.invite-photo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d9edf2;
+    color: #006987;
+    font-size: 3rem;
+}
+
+.invite-name {
+    color: #006987;
+    font-weight: 700;
+}
+
+.badge-soft {
+    background: #e3f3f7;
+    color: #006987;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.badge-soft-accent {
+    background: #02AFD7;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.invite-quick-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: #37474f;
+    font-weight: 500;
+    justify-content: center;
+}
+
+@media (min-width: 768px) {
+    .invite-quick-contact { justify-content: flex-start; }
+}
+
+.invite-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.invite-section {
+    border: 1px solid #e6edf0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: #fbfdfe;
+}
+
+.invite-section-title {
+    color: #006987;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e3f3f7;
+}
+
+.invite-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 24px;
+}
+
+.invite-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.invite-field-wide {
+    grid-column: 1 / -1;
+}
+
+.invite-field .lbl {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #7c93a0;
+    font-weight: 600;
+}
+
+.invite-field .val {
+    font-size: 0.98rem;
+    color: #1e293b;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+@media print {
+    .no-print { display: none !important; }
+    .invite-hero { background: none; border: 1px solid #ccc; }
+}

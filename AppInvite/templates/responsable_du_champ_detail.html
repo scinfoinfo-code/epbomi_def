@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail du responsable du champ{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-people-group me-2"></i>Détail du responsable du champ</h3>
+                            <small class="opacity-75">Consultation de la fiche</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                <a href="{% url 'responsable_du_champ_update' responsable.pk %}" class="btn btn-light btn-sm fw-semibold"><i class="fas fa-pen me-1"></i>Modifier</a>
+                <a href="{% url 'responsable_du_champ_list' %}" class="btn btn-outline-light btn-sm fw-semibold"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-file-alt"></i></div>
+                    <h5 class="section-title">Informations</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Désignation</span>
+                            <p class="detail-value">{{ responsable.designation }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Nom du pasteur</span>
+                            <p class="detail-value">{{ responsable.nom_pasteur }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact 1</span>
+                            <p class="detail-value">{{ responsable.contact_pst1 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact 2</span>
+                            <p class="detail-value">{{ responsable.contact_pst2 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <p class="detail-value">{{ responsable.email }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Boîte postale</span>
+                            <p class="detail-value">{{ responsable.bp }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Zone</span>
+                            <p class="detail-value">{{ responsable.zone_el }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Responsable de zone</span>
+                            <p class="detail-value">{{ responsable.respo_zone }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact zonal</span>
+                            <p class="detail-value">{{ responsable.contact_zonal }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Email zonal</span>
+                            <p class="detail-value">{{ responsable.email_zonal }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Boîte postale zone</span>
+                            <p class="detail-value">{{ responsable.bp_zone }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Région missionnaire</span>
+                            <p class="detail-value">{{ responsable.region_miss }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Responsable régional</span>
+                            <p class="detail-value">{{ responsable.respo_region }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Contact régional</span>
+                            <p class="detail-value">{{ responsable.contact_regional }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Email régional</span>
+                            <p class="detail-value">{{ responsable.email_region }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="detail-item">
+                            <span class="detail-label">Boîte postale région</span>
+                            <p class="detail-value">{{ responsable.bp_region }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

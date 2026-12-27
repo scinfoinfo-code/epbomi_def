@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4"><div class="row justify-content-center"><div class="col-12 col-xl-10"><div class="card shadow pres-card">
+  <div class="card-header pres-header"><h3 class="mb-1 fw-bold"><i class="fas fa-wine-glass-alt me-2"></i>{{ title }}</h3></div>
+  <div class="card-body pres-body"><form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="section-card">
+      <div class="row g-3">
+              {# Champ : DateSainteCene #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.DateSainteCene.id_for_label }}" class="form-label fw-semibold">{{ form.DateSainteCene.label }}{% if form.DateSainteCene.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.DateSainteCene|add_class:"form-control" }}
+                      {% for error in form.DateSainteCene.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : NbreHommesSaintecenePri #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.NbreHommesSaintecenePri.id_for_label }}" class="form-label fw-semibold">{{ form.NbreHommesSaintecenePri.label }}{% if form.NbreHommesSaintecenePri.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.NbreHommesSaintecenePri|add_class:"form-control" }}
+                      {% for error in form.NbreHommesSaintecenePri.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : NbreFemmesSaintecenePri #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.NbreFemmesSaintecenePri.id_for_label }}" class="form-label fw-semibold">{{ form.NbreFemmesSaintecenePri.label }}{% if form.NbreFemmesSaintecenePri.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.NbreFemmesSaintecenePri|add_class:"form-control" }}
+                      {% for error in form.NbreFemmesSaintecenePri.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+
+              {# Champ : NbreTotalSaintecenePri #}
+              <div class="col-12 col-md-6">
+                  <div class="field-block">
+                      <label for="{{ form.NbreTotalSaintecenePri.id_for_label }}" class="form-label fw-semibold">{{ form.NbreTotalSaintecenePri.label }}{% if form.NbreTotalSaintecenePri.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                      {{ form.NbreTotalSaintecenePri|add_class:"form-control" }}
+                      <div id="calcul-total-sainte-cene" class="form-text" role="status" aria-live="polite"></div>
+                      {% for error in form.NbreTotalSaintecenePri.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </div>
+              </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a href="{% url 'sainte_cene_list' %}" class="btn btn-secondary">Annuler</a><button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer</button></div>
+  </form></div></div></div></div></div>
+<script>
+  (function () {
+    const hommes = document.getElementById('id_NbreHommesSaintecenePri');
+    const femmes = document.getElementById('id_NbreFemmesSaintecenePri');
+    const total = document.getElementById('id_NbreTotalSaintecenePri');
+    const calcul = document.getElementById('calcul-total-sainte-cene');
+    if (!hommes || !femmes || !total || !calcul) return;
+
+    function actualiserTotal() {
+      const nombreHommes = Number(hommes.value || 0);
+      const nombreFemmes = Number(femmes.value || 0);
+      if (!Number.isSafeInteger(nombreHommes) || !Number.isSafeInteger(nombreFemmes)
+          || nombreHommes < 0 || nombreFemmes < 0) {
+        total.value = '';
+        calcul.textContent = 'Saisissez des nombres entiers positifs.';
+        return;
+      }
+      const somme = nombreHommes + nombreFemmes;
+      total.value = somme;
+      calcul.textContent = 'Calcul : ' + nombreHommes + ' + ' + nombreFemmes + ' = ' + somme;
+    }
+
+    hommes.addEventListener('input', actualiserTotal);
+    femmes.addEventListener('input', actualiserTotal);
+    actualiserTotal();
+  })();
+</script>
+{% endblock %}

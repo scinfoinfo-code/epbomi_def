@@ -1,0 +1,98 @@
+{% load static %}{% load finance_tags %}{% load reservation_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : Planning des demandes de salles</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/tresorerie_etat.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/reservation_salle_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <form method="get" action="{% url 'reservation_salle_planning_etat' %}">
+            <div><label for="date_debut">Du</label><input id="date_debut" type="text" name="date_debut" value="{{ date_debut }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="date_fin">Au</label><input id="date_fin" type="text" name="date_fin" value="{{ date_fin }}" placeholder="JJ/MM/AAAA"></div>
+            <div><label for="statut">Statut</label>
+                <select id="statut" name="statut"><option value="">Tous</option>{% for v, l in statuts %}<option value="{{ v }}" {% if statut == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+            </div>
+            {% if salle %}<input type="hidden" name="salle" value="{{ salle }}">{% endif %}
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+            <button type="submit">Appliquer</button>
+        </form>
+        <div class="actions">
+            <button type="button" onclick="window.print()">🖨 Imprimer</button>
+            <a class="sec" href="{% url 'reservation_salle_recap' %}?date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}">Récapitulatif en couleur</a>
+            <a class="sec" href="{% url 'reservation_salle_list' %}">Retour à la liste</a>
+        </div>
+    </div>
+
+    <div class="page paysage">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>PLANNING DES DEMANDES DE RÉSERVATION DE SALLES</h1>
+                    <div class="eglise">{{ eglise_nom_affiche }}</div>
+                </div>
+            </div>
+            <div class="numero"><strong>{{ numero_etat }}</strong></div>
+        </div>
+
+        <div class="filtres">{% for f in filtres_txt %}<span>{{ f }}</span>{% endfor %}</div>
+
+        <div class="totaux cinq">
+            <div class="case"><small>Demandes</small><strong>{{ nb_demandes }}</strong><em>sur la période</em></div>
+            {% for s in par_statut %}
+            <div class="case {% if s.statut == 'Validée' %}ent{% elif s.statut == 'Refusée' %}dep{% endif %}"><small>{{ s.statut }}</small><strong>{{ s.nb }}</strong><em>demande{{ s.nb|pluralize }}</em></div>
+            {% endfor %}
+        </div>
+
+        <h2>Planification jour par jour</h2>
+        <table class="detail">
+            <thead>
+                <tr>
+                    <th class="ex-width-32px">N°</th>
+                    {% if admin_financier %}<th>Église</th>{% endif %}
+                    <th>Début</th><th>Fin</th><th>Salle</th><th>Nature du programme</th><th>Demandeur</th><th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in jours %}
+                <tr class="jour"><td colspan="{% if admin_financier %}8{% else %}7{% endif %}">{{ j.date|date:"l d F Y"|capfirst }} — {{ j.demandes|length }} demande{{ j.demandes|length|pluralize }}</td></tr>
+                {% for r in j.demandes %}
+                <tr>
+                    <td class="c">{{ r.pk }}</td>
+                    {% if admin_financier %}<td>{{ r.eglise.nom_eglise }}</td>{% endif %}
+                    <td>{{ r.datedebut_programme|date:"d/m/Y H:i" }}</td>
+                    <td>{{ r.datefin_programme|date:"d/m/Y H:i" }}</td>
+                    <td>{{ r.nom_salle }}</td>
+                    <td class="nature"><span class="resa-nature"><span class="resa-pastille" style="background:{{ r.NatureProgramme|couleur_nature }}"></span>{{ r.NatureProgramme }}</span></td>
+                    <td>{{ r.demandeur }}</td>
+                    <td><span class="resa-statut {{ r.StatusDemande|classe_statut }}">{{ r.StatusDemande }}</span></td>
+                </tr>
+                {% endfor %}
+                {% empty %}
+                <tr><td colspan="{% if admin_financier %}8{% else %}7{% endif %}" class="c ex-padding-1">Aucune demande de réservation pour cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if par_salle %}
+        <h2>Récapitulatif par salle</h2>
+        <table class="detail">
+            <thead><tr><th>Salle</th><th class="c">Demandes</th><th class="c">dont accordées</th></tr></thead>
+            <tbody>{% for s in par_salle %}<tr><td>{{ s.salle }}</td><td class="c">{{ s.nb }}</td><td class="c v">{{ s.validees }}</td></tr>{% endfor %}</tbody>
+        </table>
+        {% endif %}
+
+        <div class="signatures">
+            <div>Le Secrétaire</div>
+            <div>Le Pasteur</div>
+        </div>
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

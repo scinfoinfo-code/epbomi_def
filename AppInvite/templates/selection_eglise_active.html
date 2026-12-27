@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Choisir une église{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="card shadow-sm">
+    <div class="card-header"><h2 class="h4 mb-0">Choisir l'église à gérer</h2></div>
+    <div class="card-body">
+      <p class="mb-3">Sélectionnez l'église dont vous souhaitez consulter et gérer les données.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="eglise-id" class="form-label">Église</label>
+          <select id="eglise-id" name="eglise_id" class="form-select" required>
+            <option value="">— Sélectionner une église —</option>
+            {% for eglise in eglises %}
+            <option value="{{ eglise.pk }}" {% if eglise_active and eglise.pk == eglise_active.pk %}selected{% endif %}>
+              {{ eglise.nom_eglise }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Sélectionner</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

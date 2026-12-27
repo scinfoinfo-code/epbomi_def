@@ -1,0 +1,11 @@
+/* Styles de la page « champs_mission_list.html » */
+
+.champ-groupe { border-top: 0; }
+.champ-pere td { background: #fff; }
+.btn-deplier[aria-expanded="true"] i { transform: rotate(180deg); }
+.btn-deplier i { transition: transform .2s; }
+
+/* ---- Styles auparavant écrits en attribut style="" dans le HTML ---- */
+.ex-width-50px {
+    width: 50px;
+}

@@ -1,0 +1,96 @@
+{% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/recherche_invite.css' %}">
+{% comment %}
+Zone de recherche par ID Invité : pré-remplit automatiquement les champs
+d'identité pour éviter les erreurs de saisie. Attend une variable `etape`
+('cours_bapteme' | 'baptise' | 'discipolat').
+{% endcomment %}
+<div class="container-fluid pt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="section-card mb-0">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-search"></i></div>
+                    <h5 class="section-title">Rechercher l'invité par son ID</h5>
+                </div>
+                <div class="input-group">
+                    <input type="number" min="1" id="recherche_invite_id" class="form-control ex-border-radius-12px-0-0-12px"
+                           placeholder="Saisir l'ID de l'invité (voir la liste des invités)">
+                    <button type="button" id="btn_recherche_invite" class="btn btn-pres-primary px-4 ex-border-radius-0-12px-12px-0">
+                        <i class="fas fa-search me-1"></i>Rechercher
+                    </button>
+                </div>
+                <div id="recherche_invite_resultat" class="form-text mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('btn_recherche_invite');
+    if (!btn) return;
+    const champId = document.getElementById('recherche_invite_id');
+    const resultatEl = document.getElementById('recherche_invite_resultat');
+    const hiddenSource = document.getElementById('invite_source_id');
+    const etape = '{{ etape_recherche }}';
+
+    // Correspondance : nom du champ Invite -> id du champ du formulaire (Django : id_<name>)
+    const correspondance = {
+        nom_inv: 'id_nom_inv', prenoms_inv: 'id_prenoms_inv', sexe: 'id_sexe',
+        date_nais: 'id_date_nais', age_inv: 'id_age_inv', telephone_inv: 'id_telephone_inv',
+        categorie_inv: 'id_categorie_inv', situation_matri: 'id_situation_matri',
+        profession_inv: 'id_profession_inv', ville: 'id_ville', commune_inv: 'id_commune_inv',
+        quartier_inv: 'id_quartier_inv',
+    };
+
+    function verrouillerChamps(verrouille) {
+        Object.values(correspondance).forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (verrouille) {
+                el.setAttribute('readonly', 'readonly');
+                if (el.tagName === 'SELECT') el.setAttribute('disabled', 'disabled');
+            } else {
+                el.removeAttribute('readonly');
+                if (el.tagName === 'SELECT') el.removeAttribute('disabled');
+            }
+        });
+    }
+
+    btn.addEventListener('click', function () {
+        const idInvite = (champId.value || '').trim();
+        if (!idInvite) {
+            resultatEl.innerHTML = '<span class="text-danger">Veuillez saisir un ID.</span>';
+            return;
+        }
+        resultatEl.innerHTML = '<span class="text-muted">Recherche en cours...</span>';
+        fetch(`{% url 'recherche_invite_parcours' %}?invite_id=${encodeURIComponent(idInvite)}&etape=${etape}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+                if (!json.trouve) {
+                    resultatEl.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>' + json.message + '</span>';
+                    if (hiddenSource) hiddenSource.value = '';
+                    verrouillerChamps(false);
+                    return;
+                }
+                Object.entries(correspondance).forEach(function ([champ, idHtml]) {
+                    const el = document.getElementById(idHtml);
+                    if (!el) return;
+                    if (el.tagName === 'SELECT') {
+                        el.disabled = false;
+                    }
+                    el.value = json.data[champ] || '';
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                verrouillerChamps(true);
+                if (hiddenSource) hiddenSource.value = json.invite_id;
+                resultatEl.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Invité trouvé (ID ' + json.invite_id + ') : champs renseignés automatiquement.</span>';
+            })
+            .catch(function () {
+                resultatEl.innerHTML = '<span class="text-danger">Erreur lors de la recherche. Réessayez.</span>';
+            });
+    });
+});
+</script>

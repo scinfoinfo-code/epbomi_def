@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/operateur_form.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<script src="{% static 'AppInvite/password-generator.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+<div class="row justify-content-center">
+<div class="col-12 col-xl-10">
+<div class="card shadow pres-card">
+    <div class="card-header pres-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h3 class="mb-1 fw-bold"><i class="fas fa-user-plus me-2"></i>{% if globale %}Créer un compte{% else %}Créer un compte pour {{ eglise.nom_eglise }}{% endif %}</h3>
+                <small class="opacity-75">{% if globale %}Choisissez l&rsquo;église et le profil du compte{% else %}Accès opérateur d&rsquo;église{% endif %}</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="pres-badge"><i class="fas fa-user-shield me-1"></i>Nouveau compte</span>
+                <a href="{% url 'operateur_list' %}" class="btn btn-sm btn-light rounded-pill"><i class="fas fa-arrow-left me-1"></i>Retour à la liste</a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body pres-body">
+        {% if globale %}
+        <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Vous pouvez attribuer n&rsquo;importe quel profil et choisir l&rsquo;église du compte.</div>
+        {% else %}
+        <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Ce compte sera automatiquement rattach&eacute; &agrave; {{ eglise.nom_eglise }}.</div>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-user-shield"></i></div>
+                    <h5 class="section-title">Compte et accès</h5>
+                </div>
+            <div class="row">
+                {# Champ : username #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}{% if form.username.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : last_name #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}{% if form.last_name.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.last_name }}
+                    {% for error in form.last_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : first_name #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}{% if form.first_name.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.first_name }}
+                    {% for error in form.first_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : email #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}{% if form.email.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {% if form.is_active %}
+                {# Champ : is_active #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}{% if form.is_active.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.is_active }}
+                    {% for error in form.is_active.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                {# Champ : password1 #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}{% if form.password1.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.password1 }}
+                    {% for error in form.password1.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : password2 #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}{% if form.password2.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.password2 }}
+                    {% for error in form.password2.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : profil_role #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.profil_role.id_for_label }}">{{ form.profil_role.label }}{% if form.profil_role.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.profil_role }}
+                    {% for error in form.profil_role.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                {% if form.eglise %}
+                {# Champ : eglise (gestionnaire global) #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.eglise.id_for_label }}">{{ form.eglise.label }}</label>
+                    {{ form.eglise }}
+                    {% if form.eglise.help_text %}<small class="text-muted d-block mt-1">{{ form.eglise.help_text }}</small>{% endif %}
+                    {% for error in form.eglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                {# Champ : ministere #}
+                <div class="col-md-6 operator-field">
+                    <label for="{{ form.ministere.id_for_label }}">{{ form.ministere.label }}{% if form.ministere.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                    {{ form.ministere }}
+                    {% if form.ministere.help_text %}<small class="text-muted d-block mt-1">{{ form.ministere.help_text }}</small>{% endif %}
+                    {% for error in form.ministere.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="section-icon"><i class="fas fa-key"></i></div>
+                    <h5 class="section-title">Droits du profil</h5>
+                </div>
+                <div class="alert alert-secondary py-2 mb-0">
+                    Les droits (Lire, Cr&eacute;er, Modifier, Supprimer) sont r&eacute;gl&eacute;s <strong>par profil</strong> :
+                    tous les utilisateurs d&rsquo;un m&ecirc;me profil ont les m&ecirc;mes droits.
+                    <a href="{% url 'droits_profils' %}" class="alert-link">Voir les droits de chaque profil</a>.
+                </div>
+            </div>
+            <div class="operator-actions">
+                <a href="{% url 'operateur_list' %}" class="btn btn-outline-secondary">Annuler</a>
+                <button class="btn btn-save" type="submit"><i class="fas fa-save me-2"></i>Créer le compte</button>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function () {
+    var PROFILS_GLOBAUX = ['ADMIN_FINANCIER', 'UTILISATEUR'];
+    function initialiser() {
+        var roleSelect = document.querySelector('select[name="profil_role"]') || document.getElementById('profil-role');
+        if (!roleSelect) return;
+        var ministereSelect = document.getElementById('profil-ministere');
+        var egliseSelect = document.getElementById('profil-eglise');
+        function bloc(el) { return el.closest('.operator-field') || el.parentElement; }
+        function actualiser() {
+            var role = String(roleSelect.value || '').trim().toUpperCase();
+            if (ministereSelect) {
+                var visible = role === 'UTILISATEUR_MINISTERE';
+                bloc(ministereSelect).style.display = visible ? '' : 'none';
+                if (!visible) ministereSelect.value = '';
+            }
+            if (egliseSelect) {
+                // Profils globaux (Admin financier, Utilisateur) : aucune église.
+                var global = PROFILS_GLOBAUX.indexOf(role) !== -1;
+                bloc(egliseSelect).style.display = global ? 'none' : '';
+                if (global) egliseSelect.value = '';
+            }
+        }
+        // Select2 (utilisé sur tous les <select>) ne déclenche que des évènements jQuery :
+        // un simple addEventListener('change') ne réagit donc jamais quand on choisit
+        // le profil dans la liste. On écoute les deux.
+        roleSelect.addEventListener('change', actualiser);
+        roleSelect.addEventListener('input', actualiser);
+        if (window.jQuery) {
+            window.jQuery(roleSelect).on('change select2:select select2:clear', actualiser);
+        }
+        actualiser();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialiser);
+    } else {
+        initialiser();
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+/* Styles de la page « operateur_edit.html » */
+
+.password-toggle-wrapper { position: relative; }
+.password-toggle-wrapper input { padding-right: 44px; }
+.password-toggle-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #006987;
+    padding: 6px;
+    cursor: pointer;
+}
+.password-toggle-button:hover { color: #013947; }
+.permissions-panel {
+    border: 1px solid #cfe3ef;
+    background: linear-gradient(180deg, #f6fbff, #edf7fb);
+    border-radius: 12px;
+    padding: 14px;
+    transition: all .2s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.permissions-panel[hidden] {
+    display: none !important;
+}
+.permissions-disabled {
+    opacity: .55;
+    filter: grayscale(.12);
+}
+.permission-row {
+    background: rgba(255,255,255,.4);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    transition: background .2s ease;
+}
+.permission-row:hover {
+    background: rgba(255,255,255,.7);
+}

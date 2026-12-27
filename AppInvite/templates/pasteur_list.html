@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/pasteur_list.css' %}">{% endblock %}
+{% load pagination_tags %}
+
+{% block title %}Liste des pasteurs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header list-page-header">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <h3 class="card-title list-title mb-0">
+                            <i class="fas fa-user-tie me-2"></i>Liste des pasteurs
+                        </h3>
+                        <!-- Cercle contenant la valeur -->
+                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mb-2 ex-width-1">
+                                    <span class="fs-2 fw-bold mb-0">{{ pasteurs|total }}</span>
+                                </div>
+                        <a href="{% url 'pasteur_liste_etat' %}{% if query_string %}?{{ query_string }}{% endif %}" target="_blank" class="btn btn-primary btn-sm">
+                            <i class="fas fa-print me-1"></i>État imprimable
+                        </a>
+                        <a href="{% url 'pasteur_create' %}" class="btn btn-add btn-sm">
+                            <i class="fas fa-plus me-1"></i>Ajouter un pasteur
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="filter-zone">
+                        <form method="get" class="filter-form">
+                            <div class="filter-row">
+                                <div class="form-group filter-group">
+                                    <label for="search" class="form-label">Recherche</label>
+                                    <input id="search" type="text" name="search" value="{{ search|default_if_none:'' }}" placeholder="Nom, prénom ou titre" />
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="btn btn-filter">
+                                        <i class="fas fa-search me-1"></i>Filtrer
+                                    </button>
+                                    <a href="{% url 'pasteur_list' %}" class="btn btn-reset">
+                                        <i class="fas fa-undo me-1"></i>Réinitialiser
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    {% if pasteurs %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-list-header">
+                                    <tr>
+                                        <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                                        <th><i class="fas fa-id-badge me-1"></i>Mle</th>
+                                        <th><i class="fas fa-user me-1"></i>Nom</th>
+                                        <th><i class="fas fa-user-tie me-1"></i>Titre</th>
+                                        <th><i class="fas fa-map-marker-alt me-1"></i>fonction</th>
+                                        <th><i class="fas fa-info-circle me-1"></i>Statut</th>
+                                        <th><i class="fas fa-phone me-1"></i>Tel</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pasteur in pasteurs %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex gap-1" role="group">
+                                                    <a href="{% url 'pasteur_detail' pasteur.pk %}" class="btn btn-outline-info" title="Voir" data-bs-toggle="tooltip"><i class="fas fa-eye"></i></a>
+                                                    <a href="{% url 'pasteur_update' pasteur.pk %}" class="btn btn-outline-warning" title="Modifier" data-bs-toggle="tooltip"><i class="fas fa-edit"></i></a>
+                                                    
+                                                </div>
+                                            </td>
+                                            <td>{{ pasteur.mle_pst }}</td>
+                                            <td>{{ pasteur.nom_complet|default:"Aucun" }}</td>
+                                            <td>{{ pasteur.titre|default:"Aucun" }}</td>
+                                            <td>{{ pasteur.fonction|default:"Aucun" }}</td>
+                                            <td>{{ pasteur.statut|default:"Aucun" }}</td>
+                                            <td>{{ pasteur.cel1|default:"Aucun" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row mt-6">
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h4 class="text-primary">{{ pasteurs|total }}</h4>
+                                        <p class="mb-0">Pasteurs au total</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>Aucun pasteur trouvé.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

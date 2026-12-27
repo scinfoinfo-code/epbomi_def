@@ -1,0 +1,337 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+  <link rel="stylesheet" href="{% static 'AppInvite/css/pages/rapport_parcourmissionnaire_print.css' %}">
+{% include 'includes/etat_pagination.html' %}
+</head>
+<body>
+
+<!-- Bouton impression -->
+<div class="no-print ex-max-width-6">
+  <button onclick="window.print()"
+    class="ex-background-5">
+    🖨 Imprimer / Enregistrer PDF
+  </button>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI" class="ex-height-4">
+    <h1>Renseignements Concernant le Pasteur</h1>
+    <div class="subtitle">Exercice 2025 &mdash; Bilan Annuel</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CORPS PAYSAGE : COLONNE GAUCHE + COLONNE DROITE
+  ════════════════════════════════════════════════════════ -->
+  <div class="landscape-body">
+
+    <!-- ═══════════════ COLONNE GAUCHE ═══════════════ -->
+    <div class="col-left">
+
+      <!-- I. IDENTIFICATION -->
+      <div class="section-title">I. Identification du Pasteur</div>
+
+      <div class="photo-row">
+        {% if pasteur.photo_pst %}
+        <div class="photo-box">
+          <img src="{{ pasteur.photo_pst.url }}" alt="Photo Pasteur">
+        </div>
+        {% else %}
+        <div class="photo-box empty">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <span>Photo<br>Pasteur</span>
+        </div>
+        {% endif %}
+
+        {% if pasteur.photo_epouse %}
+        <div class="photo-box">
+          <img src="{{ pasteur.photo_epouse.url }}" alt="Photo Épouse">
+        </div>
+        {% else %}
+        <div class="photo-box empty">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <span>Photo<br>Épouse</span>
+        </div>
+        {% endif %}
+
+        <div class="ex-flex-3">
+          <div class="fields-grid cols-3">
+            <div class="field">
+              <label>Matricule</label>
+              <div class="value {% if not pasteur.mle_pst %}empty{% endif %}">{{ pasteur.mle_pst|default:"—" }}</div>
+            </div>
+            <div class="field">
+              <label>Titre</label>
+              <div class="value {% if not pasteur.titre %}empty{% endif %}">{{ pasteur.get_titre_display|default:pasteur.titre|default:"—" }}</div>
+            </div>
+            <div class="field">
+              <label>Statut</label>
+              <div class="value">{{ pasteur.statut|default:"En service" }}</div>
+            </div>
+          </div>
+          <div class="fields-grid cols-2">
+            <div class="field">
+              <label>Nom</label>
+              <div class="value {% if not pasteur.nom_pst %}empty{% endif %}">{{ pasteur.nom_pst|default:"—" }}</div>
+            </div>
+            <div class="field">
+              <label>Prénoms</label>
+              <div class="value {% if not pasteur.prenoms_pst %}empty{% endif %}">{{ pasteur.prenoms_pst|default:"—" }}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nom complet</label>
+            <div class="value {% if not pasteur.nom_complet %}empty{% endif %}">{{ pasteur.nom_complet|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-4 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Sexe</label>
+          <div class="value {% if not pasteur.sexe %}empty{% endif %}">{{ pasteur.get_sexe_display|default:pasteur.sexe|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Date de naissance</label>
+          <div class="value {% if not pasteur.date_nais %}empty{% endif %}">{{ pasteur.date_nais|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Âge</label>
+          <div class="value">{{ pasteur.agepst }} ans</div>
+        </div>
+        <div class="field">
+          <label>Pays d'origine</label>
+          <div class="value {% if not pasteur.pays_origine %}empty{% endif %}">{{ pasteur.pays_origine|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-3 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Promotion</label>
+          <div class="value {% if not pasteur.promotion %}empty{% endif %}">{{ pasteur.promotion|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Date de baptême</label>
+          <div class="value {% if not pasteur.date_bapt %}empty{% endif %}">{{ pasteur.date_bapt|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Ancienneté</label>
+          <div class="value">{{ pasteur.anciennete_texte }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Date de prise de fonction</label>
+          <div class="value {% if not pasteur.date_prise_fonction %}empty{% endif %}">{{ pasteur.date_prise_fonction|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Premier champ de mission</label>
+          <div class="value {% if not pasteur.prem_chp_mis %}empty{% endif %}">{{ pasteur.prem_chp_mis|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Cellulaire 1</label>
+          <div class="value {% if not pasteur.cel1 %}empty{% endif %}">{{ pasteur.cel1|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Cellulaire 2</label>
+          <div class="value {% if not pasteur.cel2 %}empty{% endif %}">{{ pasteur.cel2|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-8px">
+        <div class="field">
+          <label>E-mail</label>
+          <div class="value {% if not pasteur.email %}empty{% endif %}">{{ pasteur.email|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Autre responsabilité</label>
+          <div class="value {% if not pasteur.autre_responsabilite %}empty{% endif %}">{{ pasteur.autre_responsabilite|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="ex-margin-bottom-8px">
+        <div class="field">
+          <label>Est établi</label>
+          {% if pasteur.est_etabli %}
+            <span class="bool-badge yes">✔ Oui</span>
+          {% else %}
+            <span class="bool-badge no">✘ Non</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- III. AUTRES INFORMATIONS -->
+      <div class="section-title">III. Autres Informations</div>
+
+      <div class="ex-margin-bottom-12px">
+        <div class="sub-section-title ex-margin-top-0">Observations / Informations complémentaires</div>
+        <div class="obs-box {% if not pasteur.autres_info %}empty{% endif %}">{{ pasteur.autres_info|default:"Aucune observation." }}</div>
+      </div>
+
+    </div><!-- /col-left -->
+
+    <!-- ═══════════════ COLONNE DROITE ═══════════════ -->
+    <div class="col-right">
+
+      <!-- II. PASTEUR ET FAMILLE -->
+      <div class="section-title ex-margin-top-0">II. Pasteur et Famille</div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Situation matrimoniale</label>
+          <div class="value {% if not pasteur.situationmatri %}empty{% endif %}">{{ pasteur.get_situationmatri_display|default:pasteur.situationmatri|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Date de mariage</label>
+          <div class="value {% if not pasteur.date_mariage %}empty{% endif %}">{{ pasteur.date_mariage|date:"d/m/Y"|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-8px">
+        <div class="field">
+          <label>Nom et prénoms de l'épouse</label>
+          <div class="value {% if not pasteur.nom_prenoms_epouse %}empty{% endif %}">{{ pasteur.nom_prenoms_epouse|default:"—" }}</div>
+        </div>
+        <div class="field">
+          <label>Contact de l'épouse</label>
+          <div class="value {% if not pasteur.contact_epouse %}empty{% endif %}">{{ pasteur.contact_epouse|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div class="fields-grid cols-2 ex-margin-bottom-12px">
+        <div class="field">
+          <label>Nombre d'enfants</label>
+          <div class="value">{{ pasteur.nb_enfants }}</div>
+        </div>
+      </div>
+
+      <!-- Enfants légitimes -->
+      <div class="enfants-section">
+        <table>
+          <caption>Enfants Légitimes</caption>
+          <thead>
+            <tr>
+              <th class="ex-width-2">Nom et Prénoms</th>
+              <th class="ex-width-8pc">Sexe</th>
+              <th class="ex-width-14pc">Date naiss.</th>
+              <th class="ex-width-6pc">Âge</th>
+              <th class="ex-width-20pc">Profession</th>
+              <th class="ex-width-20pc">Vit avec famille ?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enfant in enfants_legitimes %}
+            <tr>
+              <td>{{ enfant.nom_prenoms_enfleg }}</td>
+              <td class="center">{{ enfant.sexe|default:"Aucun" }}</td>
+              <td class="center">{{ enfant.date_nais|date:"d/m/Y"|default:"—" }}</td>
+              <td class="center">{{ enfant.age_enftleg }}</td>
+              <td>{{ enfant.profession_enf|default:"—" }}</td>
+              <td class="center">{% if enfant.vit_aveclafamille %}✔{% else %}✘{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr class="empty-row"><td colspan="6">Aucun enfant légitime enregistré</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="table-note"><strong>N.B :</strong> Ce tableau ne concerne que les enfants légitimes vivants.</p>
+      </div>
+
+      <!-- Enfants protégés -->
+      <div class="enfants-section">
+        <table>
+          <caption>Enfants Protégés</caption>
+          <thead>
+            <tr>
+              <th class="ex-width-2">Nom et Prénoms</th>
+              <th class="ex-width-8pc">Sexe</th>
+              <th class="ex-width-14pc">Date naiss.</th>
+              <th class="ex-width-6pc">Âge</th>
+              <th class="ex-width-20pc">Profession</th>
+              <th class="ex-width-20pc">Vit avec famille ?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enfant in enfants_proteges %}
+            <tr>
+              <td>{{ enfant.nom_prenoms_enfadop }}</td>
+              <td class="center">{{ enfant.sexe|default:"Aucun" }}</td>
+              <td class="center">{{ enfant.date_nais|date:"d/m/Y"|default:"—" }}</td>
+              <td class="center">{{ enfant.age_enftleg }}</td>
+              <td>{{ enfant.profession_enf|default:"—" }}</td>
+              <td class="center">{% if enfant.vit_aveclafamille %}✔{% else %}✘{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr class="empty-row"><td colspan="6">Aucun enfant protégé enregistré</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Enfants adoptifs -->
+      <div class="enfants-section">
+        <table>
+          <caption>Enfants Adoptifs</caption>
+          <thead>
+            <tr>
+              <th class="ex-width-2">Nom et Prénoms</th>
+              <th class="ex-width-8pc">Sexe</th>
+              <th class="ex-width-14pc">Date naiss.</th>
+              <th class="ex-width-6pc">Âge</th>
+              <th class="ex-width-20pc">Profession</th>
+              <th class="ex-width-20pc">Vit avec famille ?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enfant in enfants_adoptifs %}
+            <tr>
+              <td>{{ enfant.nom_prenoms }}</td>
+              <td class="center">{{ enfant.sexe|default:"Aucun" }}</td>
+              <td class="center">{{ enfant.date_nais|date:"d/m/Y"|default:"—" }}</td>
+              <td class="center">{{ enfant.age }}</td>
+              <td>{{ enfant.profession|default:"—" }}</td>
+              <td class="center">{% if enfant.vit_avec_famille %}✔{% else %}✘{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr class="empty-row"><td colspan="6">Aucun enfant adoptif enregistré</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIGNATURES -->
+      <div class="signature-row ex-margin-top-1">
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <div class="sig-label">Signature du Pasteur</div>
+        </div>
+        <div class="sig-box">
+          <div class="sig-line"></div>
+          <div class="sig-label">Cachet et signature du responsable</div>
+        </div>
+      </div>
+
+    </div><!-- /col-right -->
+
+  </div><!-- /landscape-body -->
+
+  <!-- FOOTER -->
+  
+</div>
+</body>
+</html>

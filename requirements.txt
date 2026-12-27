@@ -1,0 +1,19 @@
+Django>=6.0,<=6.1
+psycopg2-binary>=2.9
+django-environ>=0.11
+python-barcode>=0.15
+qrcode>=7.4
+Pillow>=10.0
+openpyxl>=3.1
+gunicorn>=22.0
+django-select2
+matplotlib>=3.8
+reportlab>=4.0
+whitenoise>=6.12
+num2words>=0.5.14
+
+
+# Optionnel : requis uniquement si REDIS_URL est défini dans .env, pour
+# partager le cache django-select2 entre plusieurs workers Gunicorn en
+# production (voir epbomi/settings.py et la procédure de déploiement).
+redis>=5.0

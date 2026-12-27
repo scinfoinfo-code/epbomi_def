@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% load static %}
+
+{% block title %}Eglise de maison{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-house me-2"></i>Eglise de maison</h3>
+                            <small class="opacity-75">Saisie des informations de l église de maison</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-house me-1"></i>Église de maison</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Cellule ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-house"></i></div>
+                                <h5 class="section-title">Cellule</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : code_cellule #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.code_cellule.id_for_label }}" class="form-label fw-semibold">{{ form.code_cellule.label }}{% if form.code_cellule.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.code_cellule|add_class:"form-control" }}
+                                        {% if form.code_cellule.help_text %}<div class="form-text small text-muted">{{ form.code_cellule.help_text }}</div>{% endif %}
+                                        {% for error in form.code_cellule.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : localite #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.localite.id_for_label }}" class="form-label fw-semibold">{{ form.localite.label }}{% if form.localite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.localite|add_class:"form-control" }}
+                                        {% if form.localite.help_text %}<div class="form-text small text-muted">{{ form.localite.help_text }}</div>{% endif %}
+                                        {% for error in form.localite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : genre #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.genre.id_for_label }}" class="form-label fw-semibold">{{ form.genre.label }}{% if form.genre.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.genre|add_class:"form-control" }}
+                                        {% if form.genre.help_text %}<div class="form-text small text-muted">{{ form.genre.help_text }}</div>{% endif %}
+                                        {% for error in form.genre.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : categorie #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.categorie.id_for_label }}" class="form-label fw-semibold">{{ form.categorie.label }}{% if form.categorie.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.categorie|add_class:"form-control" }}
+                                        {% if form.categorie.help_text %}<div class="form-text small text-muted">{{ form.categorie.help_text }}</div>{% endif %}
+                                        {% for error in form.categorie.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : effectif #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.effectif.id_for_label }}" class="form-label fw-semibold">{{ form.effectif.label }}{% if form.effectif.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.effectif|add_class:"form-control" }}
+                                        {% if form.effectif.help_text %}<div class="form-text small text-muted">{{ form.effectif.help_text }}</div>{% endif %}
+                                        {% for error in form.effectif.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Responsable ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Responsable</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nom_respo #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_respo.id_for_label }}" class="form-label fw-semibold">{{ form.nom_respo.label }}{% if form.nom_respo.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_respo|add_class:"form-control" }}
+                                        {% if form.nom_respo.help_text %}<div class="form-text small text-muted">{{ form.nom_respo.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_respo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : contact_respo #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.contact_respo.id_for_label }}" class="form-label fw-semibold">{{ form.contact_respo.label }}{% if form.contact_respo.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.contact_respo|add_class:"form-control" }}
+                                        {% if form.contact_respo.help_text %}<div class="form-text small text-muted">{{ form.contact_respo.help_text }}</div>{% endif %}
+                                        {% for error in form.contact_respo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'eglise_maison_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'eglise_maison_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+   
+{% endblock %}

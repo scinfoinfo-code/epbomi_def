@@ -1,0 +1,51 @@
+
+INSERT INTO sous_menu (id, nom, url, ordre, actif, menu_id) VALUES
+    (1,  'Églises',                         '/eglises/',                       7, TRUE,  1),
+    (2,  'Pasteurs',                        '/pasteurs/',                      1, TRUE,  2),
+    (3,  'Evangélisations',                 '/evangelisations/',               7, FALSE, 2),
+    (4,  'Invités',                         '/invites/',                       4, TRUE,  2),
+    (5,  'Responsables du Champ',           '/responsables-du-champ/',         4, TRUE,  1),
+    (6,  'Ministères au sein Église',       '/ministeres-au-sein-eglise/',     3, TRUE,  2),
+    (7,  'Membres',                         '/membres/',                       4, TRUE,  2),
+    (8,  'Naissances',                      '/naissances/',                    8, TRUE,  3),
+    (9,  'Mariages',                        '/mariages/',                      5, TRUE,  3),
+    (10, 'Décès',                           '/deces/',                         9, TRUE,  3),
+    (11, 'Tableau de bord',                 '/accueil/',                       1, TRUE,  1),
+    (12, 'Églises de Maison',               '/eglises-maisons/',               5, TRUE,  2),
+    (13, 'Visites',                         '/visites/',                       4, TRUE,  3),
+    (17, 'Chrono Pastoral',                 '/chrono-pastorals/',              2, TRUE,  4),
+    (18, 'Rapport Parcours Missionnaire',   '/parcours-missionnaires/',        3, FALSE, 4),
+    (19, 'Affectations',                    '/affectations/',                  1, TRUE,  2),
+    (20, 'Ministères & Départements',       '/ministeres-departements/',       2, TRUE,  2),
+    (21, 'Sanction',                        '/disciplines/',                   7, TRUE,  3),
+    (22, 'rapport pasteur',                 '/rapports/pasteur/',              1, TRUE,  4),
+    (23, 'champs de mission',               '/champs-mission/',                2, TRUE,  1),
+    (24, 'Cours de baptême',                '/cours-baptemes/',                1, TRUE,  6),
+    (25, 'Baptisés',                        '/baptises/',                      2, TRUE,  6),
+    (26, 'Discipolat',                      '/discipolats/',                   3, TRUE,  6),
+    (28, 'Trésorerie',                      '/finance/',                       1, TRUE,  7),
+    (29, 'Cumul global (Admin-financier)',  '/finance/globale/',               3, TRUE,  7),
+    (30, 'Rapport par église (PDF)',        '/rapports/finances/eglises/pdf/', 5, TRUE,  7),
+    (31, 'Rapport par type (PDF)',          '/rapports/finances/types/pdf/',   4, TRUE,  7),
+    (32, 'Engagement',                      '/finance/engagements/',           2, TRUE,  7),
+    (33, 'Types de champ',                  '/champs-mission/types/',          2, TRUE,  1),
+    (34, 'Stations',                        '/champs-mission/stations/',       4, TRUE,  1),
+    (35, 'Régions',                         '/champs-mission/regions/',        5, TRUE,  1),
+    (36, 'Zones',                           '/champs-mission/zones/',          6, TRUE,  1),
+    (37, 'Réservations de salles',          '/finance/reservations/',          8, TRUE,  8),
+    (38, 'Récapitulatif des salles',        '/finance/reservations/recapitulatif/', 9, TRUE, 8),
+    (39, 'Forfait de location',             '/finance/prix-location/',        10, TRUE,  8),
+    (40, 'Activités',                       '/programmes-activites/',          8, TRUE,  3),
+    (41, 'Sainte-Cène',                     '/saintes-cenes/',                 9, TRUE,  3),
+    (42, 'Matériel',                        '/inventaires/materiels/',        11, TRUE,  8),
+    (43, 'Stock de référence',              '/inventaires/base/',             12, TRUE,  8),
+    (44, 'Inventaires avant activité',      '/inventaires/avant/',            13, TRUE,  8),
+    (45, 'Inventaires après activité',      '/inventaires/apres/',            14, TRUE,  8),
+    (46, 'Cultes',                          '/cultes/',                       10, TRUE,  3)
+ON CONFLICT (id) DO NOTHING;
+
+-- Recale la séquence de l'id pour éviter les doublons aux prochaines insertions
+SELECT setval(pg_get_serial_sequence('sous_menu', 'id'),
+              (SELECT MAX(id) FROM sous_menu));
+
+COMMIT;

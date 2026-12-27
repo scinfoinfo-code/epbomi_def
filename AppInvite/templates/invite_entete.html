@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Programme d'accueil</title>
+    <link href="{% static 'AppInvite/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body class="bg-light">
+<div class="container py-3" style="max-width:600px">
+    {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+    {% include "includes/entete_saisie_invite.html" %}
+    <form method="post" class="card card-body mb-3">
+        {% csrf_token %}
+        <h5>1. Choisissez le programme, puis enregistrez les invités</h5>
+        {% for champ in form %}
+        <div class="mb-2"><label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+            {{ champ }}<div class="text-danger small">{{ champ.errors|join:" " }}</div></div>
+        {% endfor %}
+        <button type="submit" name="entete" value="1" class="btn btn-primary">Saisir les invités</button>
+    </form>
+    {% if recents %}
+    <h6>Ou reprendre un programme récent</h6>
+    {% for p in recents %}
+    <form method="post" class="mb-2">
+        {% csrf_token %}
+        <input type="hidden" name="date_programme" value="{{ p.date_programme|date:'Y-m-d' }}">
+        <input type="hidden" name="nom_programme" value="{{ p.nom_programme }}">
+        <input type="hidden" name="natureprogramme" value="{% if p.natureprogramme != 'Aucun' %}{{ p.natureprogramme }}{% endif %}">
+        <button type="submit" name="entete" value="1" class="btn btn-outline-secondary w-100 text-start">{{ p }}</button>
+    </form>
+    {% endfor %}
+    {% endif %}
+</div>
+<script>document.querySelectorAll('select').forEach(function (s) { s.className = 'form-select'; }); document.querySelectorAll('input[type=date]').forEach(function (i) { i.className = 'form-control'; });</script>
+{% include 'includes/inactivite.html' %}
+</body>
+</html>

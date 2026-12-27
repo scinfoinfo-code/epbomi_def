@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            {% if entete %}{% include "includes/entete_saisie_invite.html" %}{% endif %}
+            <div class="card shadow border-0 ex-border-radius-3">
+                <div class="card-header text-white border-0 ex-background-2">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-user-plus me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie des informations de l'invité</small>
+                        </div>
+                        <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold">
+                            <i class="fas fa-id-card me-1"></i>Fiche invite
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-lg-5">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% if temp_photo_inv %}
+                            <input type="hidden" name="temp_photo_inv" value="{{ temp_photo_inv }}">
+                        {% endif %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% if entete %}
+{% with p=entete.programme %}
+<input type="hidden" name="date_programme" value="{{ p.date_programme|date:'d/m/Y' }}">
+<input type="hidden" name="nom_programme" value="{{ p.nom_programme }}">
+<input type="hidden" name="natureprogramme" value="{% if p.natureprogramme != 'Aucun' %}{{ p.natureprogramme }}{% endif %}">
+{% endwith %}
+{% else %}
+<div class="mb-4 section-card">
+                            <div class="section-header mb-3">
+                                <div class="section-icon"><i class="fas fa-calendar-check"></i></div>
+                                <h5 class="section-title mb-0">Programme</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : date_programme #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_programme.id_for_label }}" class="form-label fw-semibold">{{ form.date_programme.label }}{% if form.date_programme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_programme }}
+                                        {% if form.date_programme.help_text %}<div class="form-text small text-muted">{{ form.date_programme.help_text }}</div>{% endif %}
+                                        {% for error in form.date_programme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : nom_programme #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_programme.id_for_label }}" class="form-label fw-semibold">{{ form.nom_programme.label }}{% if form.nom_programme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_programme }}
+                                        {% if form.nom_programme.help_text %}<div class="form-text small text-muted">{{ form.nom_programme.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_programme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : natureprogramme #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.natureprogramme.id_for_label }}" class="form-label fw-semibold">{{ form.natureprogramme.label }}{% if form.natureprogramme.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.natureprogramme }}
+                                        {% if form.natureprogramme.help_text %}<div class="form-text small text-muted">{{ form.natureprogramme.help_text }}</div>{% endif %}
+                                        {% for error in form.natureprogramme.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% endif %}
+<div class="mb-4 section-card">
+                            <div class="section-header mb-3">
+                                <div class="section-icon"><i class="fas fa-user"></i></div>
+                                <h5 class="section-title mb-0">Informations de l'invité</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nom_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_inv.id_for_label }}" class="form-label fw-semibold">{{ form.nom_inv.label }}{% if form.nom_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_inv }}
+                                        {% if form.nom_inv.help_text %}<div class="form-text small text-muted">{{ form.nom_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : prenoms_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.prenoms_inv.id_for_label }}" class="form-label fw-semibold">{{ form.prenoms_inv.label }}{% if form.prenoms_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.prenoms_inv }}
+                                        {% if form.prenoms_inv.help_text %}<div class="form-text small text-muted">{{ form.prenoms_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.prenoms_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : sexe #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.sexe.id_for_label }}" class="form-label fw-semibold">{{ form.sexe.label }}{% if form.sexe.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.sexe }}
+                                        {% if form.sexe.help_text %}<div class="form-text small text-muted">{{ form.sexe.help_text }}</div>{% endif %}
+                                        {% for error in form.sexe.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : categorie_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.categorie_inv.id_for_label }}" class="form-label fw-semibold">{{ form.categorie_inv.label }}{% if form.categorie_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.categorie_inv }}
+                                        {% if form.categorie_inv.help_text %}<div class="form-text small text-muted">{{ form.categorie_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.categorie_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : date_nais #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_nais.id_for_label }}" class="form-label fw-semibold">{{ form.date_nais.label }}{% if form.date_nais.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_nais }}
+                                        {% if form.date_nais.help_text %}<div class="form-text small text-muted">{{ form.date_nais.help_text }}</div>{% endif %}
+                                        {% for error in form.date_nais.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : age_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.age_inv.id_for_label }}" class="form-label fw-semibold">{{ form.age_inv.label }}{% if form.age_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.age_inv }}
+                                        {% if form.age_inv.help_text %}<div class="form-text small text-muted">{{ form.age_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.age_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : telephone_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.telephone_inv.id_for_label }}" class="form-label fw-semibold">{{ form.telephone_inv.label }}{% if form.telephone_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.telephone_inv }}
+                                        {% if form.telephone_inv.help_text %}<div class="form-text small text-muted">{{ form.telephone_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.telephone_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : profession_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.profession_inv.id_for_label }}" class="form-label fw-semibold">{{ form.profession_inv.label }}{% if form.profession_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.profession_inv }}
+                                        {% if form.profession_inv.help_text %}<div class="form-text small text-muted">{{ form.profession_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.profession_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : situation_matri #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.situation_matri.id_for_label }}" class="form-label fw-semibold">{{ form.situation_matri.label }}{% if form.situation_matri.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.situation_matri }}
+                                        {% if form.situation_matri.help_text %}<div class="form-text small text-muted">{{ form.situation_matri.help_text }}</div>{% endif %}
+                                        {% for error in form.situation_matri.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : group_sang #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.group_sang.id_for_label }}" class="form-label fw-semibold">{{ form.group_sang.label }}{% if form.group_sang.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.group_sang }}
+                                        {% if form.group_sang.help_text %}<div class="form-text small text-muted">{{ form.group_sang.help_text }}</div>{% endif %}
+                                        {% for error in form.group_sang.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4 section-card">
+                            <div class="section-header mb-3">
+                                <div class="section-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <h5 class="section-title mb-0">Adresse</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nationalite #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nationalite.id_for_label }}" class="form-label fw-semibold">{{ form.nationalite.label }}{% if form.nationalite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nationalite }}
+                                        {% if form.nationalite.help_text %}<div class="form-text small text-muted">{{ form.nationalite.help_text }}</div>{% endif %}
+                                        {% for error in form.nationalite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : pays_origine #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pays_origine.id_for_label }}" class="form-label fw-semibold">{{ form.pays_origine.label }}{% if form.pays_origine.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.pays_origine }}
+                                        {% if form.pays_origine.help_text %}<div class="form-text small text-muted">{{ form.pays_origine.help_text }}</div>{% endif %}
+                                        {% for error in form.pays_origine.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : ville #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ville.id_for_label }}" class="form-label fw-semibold">{{ form.ville.label }}{% if form.ville.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ville }}
+                                        {% if form.ville.help_text %}<div class="form-text small text-muted">{{ form.ville.help_text }}</div>{% endif %}
+                                        {% for error in form.ville.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : commune_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.commune_inv.id_for_label }}" class="form-label fw-semibold">{{ form.commune_inv.label }}{% if form.commune_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.commune_inv }}
+                                        {% if form.commune_inv.help_text %}<div class="form-text small text-muted">{{ form.commune_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.commune_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : quartier_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.quartier_inv.id_for_label }}" class="form-label fw-semibold">{{ form.quartier_inv.label }}{% if form.quartier_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.quartier_inv }}
+                                        {% if form.quartier_inv.help_text %}<div class="form-text small text-muted">{{ form.quartier_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.quartier_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : sous_quartier_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.sous_quartier_inv.id_for_label }}" class="form-label fw-semibold">{{ form.sous_quartier_inv.label }}{% if form.sous_quartier_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.sous_quartier_inv }}
+                                        {% if form.sous_quartier_inv.help_text %}<div class="form-text small text-muted">{{ form.sous_quartier_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.sous_quartier_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : num_appartement #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.num_appartement.id_for_label }}" class="form-label fw-semibold">{{ form.num_appartement.label }}{% if form.num_appartement.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.num_appartement }}
+                                        {% if form.num_appartement.help_text %}<div class="form-text small text-muted">{{ form.num_appartement.help_text }}</div>{% endif %}
+                                        {% for error in form.num_appartement.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : point_repere #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.point_repere.id_for_label }}" class="form-label fw-semibold">{{ form.point_repere.label }}{% if form.point_repere.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.point_repere }}
+                                        {% if form.point_repere.help_text %}<div class="form-text small text-muted">{{ form.point_repere.help_text }}</div>{% endif %}
+                                        {% for error in form.point_repere.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="mb-4 section-card">
+                            <div class="section-header mb-3">
+                                <div class="section-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <h5 class="section-title mb-0">Origine</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : group_ethni #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.group_ethni.id_for_label }}" class="form-label fw-semibold">{{ form.group_ethni.label }}{% if form.group_ethni.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.group_ethni }}
+                                        {% if form.group_ethni.help_text %}<div class="form-text small text-muted">{{ form.group_ethni.help_text }}</div>{% endif %}
+                                        {% for error in form.group_ethni.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : communaute_origine #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.communaute_origine.id_for_label }}" class="form-label fw-semibold">{{ form.communaute_origine.label }}{% if form.communaute_origine.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.communaute_origine }}
+                                        {% if form.communaute_origine.help_text %}<div class="form-text small text-muted">{{ form.communaute_origine.help_text }}</div>{% endif %}
+                                        {% for error in form.communaute_origine.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : photo_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.photo_inv.id_for_label }}" class="form-label fw-semibold">{{ form.photo_inv.label }}{% if form.photo_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.photo_inv }}
+                                        {% if form.photo_inv.help_text %}<div class="form-text small text-muted">{{ form.photo_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.photo_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 section-card">
+                            <div class="section-header mb-3">
+                                <div class="section-icon"><i class="fas fa-user-friends"></i></div>
+                                <h5 class="section-title mb-0">Invitation</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : invite_par #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.invite_par.id_for_label }}" class="form-label fw-semibold">{{ form.invite_par.label }}{% if form.invite_par.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.invite_par }}
+                                        {% if form.invite_par.help_text %}<div class="form-text small text-muted">{{ form.invite_par.help_text }}</div>{% endif %}
+                                        {% for error in form.invite_par.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : telephone_invite_par #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.telephone_invite_par.id_for_label }}" class="form-label fw-semibold">{{ form.telephone_invite_par.label }}{% if form.telephone_invite_par.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.telephone_invite_par }}
+                                        {% if form.telephone_invite_par.help_text %}<div class="form-text small text-muted">{{ form.telephone_invite_par.help_text }}</div>{% endif %}
+                                        {% for error in form.telephone_invite_par.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : motif_inv #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.motif_inv.id_for_label }}" class="form-label fw-semibold">{{ form.motif_inv.label }}{% if form.motif_inv.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.motif_inv }}
+                                        {% if form.motif_inv.help_text %}<div class="form-text small text-muted">{{ form.motif_inv.help_text }}</div>{% endif %}
+                                        {% for error in form.motif_inv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : infos_complementaire #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.infos_complementaire.id_for_label }}" class="form-label fw-semibold">{{ form.infos_complementaire.label }}{% if form.infos_complementaire.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.infos_complementaire }}
+                                        {% if form.infos_complementaire.help_text %}<div class="form-text small text-muted">{{ form.infos_complementaire.help_text }}</div>{% endif %}
+                                        {% for error in form.infos_complementaire.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : qualite #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.qualite.id_for_label }}" class="form-label fw-semibold">{{ form.qualite.label }}{% if form.qualite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.qualite }}
+                                        {% if form.qualite.help_text %}<div class="form-text small text-muted">{{ form.qualite.help_text }}</div>{% endif %}
+                                        {% for error in form.qualite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : ouvrier_desuivi #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ouvrier_desuivi.id_for_label }}" class="form-label fw-semibold">{{ form.ouvrier_desuivi.label }}{% if form.ouvrier_desuivi.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ouvrier_desuivi }}
+                                        {% if form.ouvrier_desuivi.help_text %}<div class="form-text small text-muted">{{ form.ouvrier_desuivi.help_text }}</div>{% endif %}
+                                        {% for error in form.ouvrier_desuivi.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : num_eglisedemaison #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.num_eglisedemaison.id_for_label }}" class="form-label fw-semibold">{{ form.num_eglisedemaison.label }}{% if form.num_eglisedemaison.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.num_eglisedemaison }}
+                                        {% if form.num_eglisedemaison.help_text %}<div class="form-text small text-muted">{{ form.num_eglisedemaison.help_text }}</div>{% endif %}
+                                        {% for error in form.num_eglisedemaison.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : deja_baptise #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.deja_baptise.id_for_label }}" class="form-label fw-semibold">{{ form.deja_baptise.label }}{% if form.deja_baptise.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.deja_baptise }}
+                                        {% if form.deja_baptise.help_text %}<div class="form-text small text-muted">{{ form.deja_baptise.help_text }}</div>{% endif %}
+                                        {% for error in form.deja_baptise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 flex-wrap mt-4 pt-3 border-top">
+                            <a href="{% url 'invite_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-arrow-left me-1"></i>Retour à la liste
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 ex-background-1">
+                                <i class="fas fa-save me-1"></i>Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/invite_form.css' %}">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const dateNaisInput = document.querySelector('[name="date_nais"]');
+      const ageInput = document.querySelector('[name="age_inv"]');
+
+      if (dateNaisInput && ageInput) {
+        let synchronisationEnCours = false;
+
+        function calculateAge(dateStr) {
+          let day, month, year;
+          if (dateStr.includes('/')) {
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return '';
+            day = parseInt(parts[0], 10);
+            month = parseInt(parts[1], 10);
+            year = parseInt(parts[2], 10);
+          } else if (dateStr.includes('-')) {
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return '';
+            year = parseInt(parts[0], 10);
+            month = parseInt(parts[1], 10);
+            day = parseInt(parts[2], 10);
+          } else {
+            return '';
+          }
+
+          if (isNaN(day) || isNaN(month) || isNaN(year) || day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100) {
+            return '';
+          }
+
+          const birthDate = new Date(year, month - 1, day);
+          const today = new Date();
+          let age = today.getFullYear() - birthDate.getFullYear();
+          const monthDiff = today.getMonth() - birthDate.getMonth();
+          if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+          }
+          return age >= 0 ? age : '';
+        }
+
+        function calculateBirthDate(ageStr) {
+          const age = Number.parseInt(ageStr, 10);
+          if (!Number.isInteger(age) || age < 0) return '';
+          const today = new Date();
+          const birthDate = new Date(today);
+          birthDate.setFullYear(today.getFullYear() - age);
+          const day = String(birthDate.getDate()).padStart(2, '0');
+          const month = String(birthDate.getMonth() + 1).padStart(2, '0');
+          return `${day}/${month}/${birthDate.getFullYear()}`;
+        }
+
+        dateNaisInput.addEventListener('change', function() {
+          if (this.value) {
+            synchronisationEnCours = true;
+            ageInput.value = calculateAge(this.value);
+            synchronisationEnCours = false;
+          }
+        });
+
+        ageInput.addEventListener('input', function() {
+          if (synchronisationEnCours) return;
+          dateNaisInput.value = calculateBirthDate(this.value);
+        });
+
+        if (dateNaisInput.value) {
+          synchronisationEnCours = true;
+          ageInput.value = calculateAge(dateNaisInput.value);
+          synchronisationEnCours = false;
+        }
+      }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Effectif des Membres</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/rapport_chronopastoral_eglise.css' %}">
+</head>
+<body>
+
+<div class="container">
+    <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI" class="ex-height-1">
+    <h2>Effectif des membres fin {% now "y" %}</h2>
+
+    <table>
+        <thead>
+            <tr class="header-main">
+                <th></th> 
+                <th>Hom.</th>
+                <th>Fem.</th>
+                <th>Total 1</th>
+                <th>Gar.</th>
+                <th>Fil.</th>
+                <th>Total 2</th>
+                <th>Totaux</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="label-left">Membres</td>
+                <td>{{ hommes }}</td>
+                <td>{{ femmes }}</td>
+                <td>{{ total1 }}</td>
+                <td>{{ garcons }}</td>
+                <td>{{ filles }}</td>
+                <td>{{ total2 }}</td>
+                <td>{{ totaux_membres }}</td>
+            </tr>
+            <tr>
+                <td class="label-left">Baptisés</td>
+                <td>{{ b_hommes }}</td>
+                <td>{{ b_femmes }}</td>
+                <td>{{ b_total1 }}</td>
+                <td>{{ b_garcons }}</td>
+                <td>{{ b_filles }}</td>
+                <td>{{ b_total2 }}</td>
+                <td>{{ b_totaux }}</td>
+            </tr>
+            <tr>
+                <td colspan="7" class="label-left">Nombre général Église de Maison</td>
+                <td>{{ nb_eglise_maison }}</td>
+            </tr>
+            <tr>
+                <td colspan="7" class="label-left">Nombre général Église Annexe</td>
+                <td>{{ nb_eglise_annexe }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+
+</html>
+{% endblock %}

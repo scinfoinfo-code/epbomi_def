@@ -1,0 +1,210 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Église — {{ eglise.nom_eglise }}</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'AppInvite/css/pages/fiche_eglise_impression.css' %}">
+{% include 'includes/etat_pagination.html' %}
+</head>
+<body>
+
+{# ── TOOLBAR ── #}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <div class="toolbar-logo">⛪</div>
+    <div>
+      <div class="toolbar-title">Fiche Église</div>
+      <div class="toolbar-subtitle">Aperçu avant impression</div>
+    </div>
+  </div>
+  <div class="toolbar-actions">
+    <a href="{% url 'eglise_list' %}" class="btn btn-outline">← Retour</a>
+    <button class="btn btn-print" onclick="window.print()">🖨 Imprimer / PDF</button>
+  </div>
+</div>
+
+<div class="page-container">
+<div class="fiche-card">
+
+  {# ── HEADER ── #}
+  <div class="fiche-header">
+
+    <div class="header-logo">
+      <img src="{{ MEDIA_URL }}logoneutre.png" alt="Logo">
+      <span>{{ eglise.nom_eglise|upper }}</span>
+    </div>
+
+    <div class="header-main"><center>
+      <div class="fiche-title">
+        Fiche Église<br>
+        {{ eglise.nom_eglise }}
+      </div></center>
+    </div>
+
+    <div class="fiche-icon">
+      ⛪
+      <small>Église</small>
+    </div>
+  </div>
+
+  {# ── NUM ROW ── #}
+  <div class="fiche-num-row">
+    <span>⛪ <strong>{{ eglise.typeEglise }}</strong></span>
+    <span> <strong>📍 {{ eglise.ville }}</strong></span>
+    <span>{% if eglise.construite %}🏗 Bâtiment construit{% else %}⛺ Non construite{% endif %}</span>
+    <span>📅<strong> Ouverte le {{ eglise.date_ouverture|date:"d/m/Y" }}</strong></span>
+    
+  </div>
+
+  {# ── RÉGION ── #}
+  {% if eglise.region_liee %}
+  <div class="programme-wrap">
+    <div class="programme-banner">
+      <div class="programme-icon">🌍</div>
+      <div>
+        {% if eglise.type_champ_liee %} Type Champs :{{ eglise.type_champ_liee.lib_type_champ }}{% endif %}
+        <div class="programme-nature">Région</div>
+        <div class="programme-nom"><span>
+          {{ eglise.region_liee.nom_region|default:"—" }}
+          {% if eglise.NomZone %} — Zone : {{ eglise.NomZone.nom_zone }}{% endif %}
+          {% if eglise.station_liee %} — Station : {{ eglise.station_liee.nom_station }}{% endif %}</span>
+          {% if eglise.champ_liee %} — Champs : {{ eglise.champ_liee.nomduchamp }}{% endif %}</br>
+          
+                    
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sections-wrap">
+
+    {# ── SECTION 1 : IDENTITÉ ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">⛪</div>
+        <span class="section-title">Identité de l'église</span>
+      </div>
+      <div class="fields">
+        <div class="f f-span2">
+          <div class="fl">Nom de l'église</div>
+          <div class="fv hi">{{ eglise.nom_eglise|upper }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Type</div>
+          <div class="fv">{{ eglise.typeEglise }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Date d'ouverture</div>
+          <div class="fv">{{ eglise.date_ouverture|date:"d/m/Y" }}</div>
+        </div>
+        <div class="f">
+          
+        </div>
+        <div class="f">
+          <div class="fl">Bâtiment construit</div>
+          <div class="fv">
+            {% if eglise.construite %}
+              <span class="chk"><span class="chk-box yes">✓</span> Oui</span>
+            {% else %}
+              <span class="chk"><span class="chk-box no">✕</span> Non</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SECTION 2 : LOCALISATION ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">📍</div>
+        <span class="section-title">Localisation</span>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fl">Ville / Commune</div>
+          <div class="fv">{{ eglise.ville }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Quartier</div>
+          <div class="fv">{{ eglise.quartier }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Sous-quartier</div>
+          <div class="fv">{{ eglise.sous_quartier|default:"—" }}</div>
+        </div>
+        <div class="f f-span3">
+          <div class="fl">Repère</div>
+          <div class="fv">{{ eglise.repere|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SECTION 3 : CONTACTS ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">📞</div>
+        <span class="section-title">Contacts</span>
+      </div>
+      <div class="fields cols-2">
+        <div class="f">
+          <div class="fl">Contact</div>
+          <div class="fv ex-color-red">{{ eglise.contact }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Téléphone de l'église</div>
+          <div class="fv ex-color-red">{{ eglise.cel_eglise }}</div>
+        </div>
+      </div>
+    </div>
+
+    {# ── SECTION 4 : RESPONSABLES ── #}
+    <div class="section">
+      <div class="section-head">
+        <div class="section-icon">🕊</div>
+        <span class="section-title">Responsables &amp; Rattachement</span>
+      </div>
+      <div class="fields">
+        <div class="f">
+          <div class="fl">Pasteur actuel</div>
+          <div class="fv hi">{{ eglise.pasteur_actuel|default:"—" }}</div>
+        </div>
+        <div class="f">
+          <div class="fl">Pasteur second</div>
+          <div class="fv">{{ eglise.pasteur_second|default:"—" }}</div>
+        </div>
+        
+      </div>
+    </div>
+
+  </div>{# end sections-wrap #}
+
+  {# ── SIGNATURES ── #}
+  <div class="signatures">
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">Pasteur actuel — {{ eglise.pasteur_actuel|default:"…" }}</div>
+    </div>
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">Pasteur second — {{ eglise.pasteur_second|default:"…" }}</div>
+    </div>
+    <div class="sig">
+      <div class="sig-line"></div>
+      <div class="sig-label">Responsable régional</div>
+    </div>
+  </div>
+
+  {# ── FOOTER ── #}
+  <div class="fiche-footer">
+    <span>Imprimé le : <strong>{% now "d/m/Y à H:i" %}</strong></span>
+    <span>Document confidentiel — EBPOMI</span>
+  </div>
+
+</div>{# end fiche-card #}
+</div>{# end page-container #}
+
+</body>
+</html>

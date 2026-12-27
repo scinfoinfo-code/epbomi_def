@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/inventaire.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-11">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas {{ meta.icone }} me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">{{ meta.aide }}</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas {{ meta.icone }} me-1"></i>{{ meta.titre }}</span>
+                    </div>
+                </div>
+                <div class="card-body pres-body">
+                    <form method="post" id="form-inventaire" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="section-card">
+                            <h5 class="inv-section-title"><i class="fas fa-file-alt me-2"></i>En-tête</h5>
+                            <div class="row g-3">
+                                {% if form.evenement %}
+                                {# Champ : evenement #}
+                                <div class="col-12 col-md-8">
+                                    <div class="field-block">
+                                        <label for="{{ form.evenement.id_for_label }}" class="form-label fw-semibold">{{ form.evenement.label }}{% if form.evenement.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.evenement|add_class:"form-select" }}
+                                        {% if form.evenement.help_text %}<div class="form-text small text-muted">{{ form.evenement.help_text }}</div>{% endif %}
+                                        {% for error in form.evenement.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {% elif objet and objet.evenement %}
+                                {# Événement : figé après la création #}
+                                <div class="col-12 col-md-8">
+                                    <div class="field-block">
+                                        <label class="form-label fw-semibold">Événement</label>
+                                        <div class="form-control-plaintext fw-semibold">{{ objet.evenement.date_programmeActivite|date:"d/m/Y" }} — {{ objet.evenement.nature_programmeActivite|default_if_none:"" }}</div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {# Champ : date_inventaire #}
+                                <div class="col-12 col-md-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_inventaire.id_for_label }}" class="form-label fw-semibold">{{ form.date_inventaire.label }}{% if form.date_inventaire.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_inventaire|add_class:"form-control" }}
+                                        {% if form.date_inventaire.help_text %}<div class="form-text small text-muted">{{ form.date_inventaire.help_text }}</div>{% endif %}
+                                        {% for error in form.date_inventaire.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : libelle #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.libelle.id_for_label }}" class="form-label fw-semibold">{{ form.libelle.label }}{% if form.libelle.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.libelle|add_class:"form-control" }}
+                                        {% if form.libelle.help_text %}<div class="form-text small text-muted">{{ form.libelle.help_text }}</div>{% endif %}
+                                        {% for error in form.libelle.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : responsable #}
+                                <div class="col-12 col-md-6">
+                                    <div class="field-block">
+                                        <label for="{{ form.responsable.id_for_label }}" class="form-label fw-semibold">{{ form.responsable.label }}{% if form.responsable.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.responsable|add_class:"form-control" }}
+                                        {% if form.responsable.help_text %}<div class="form-text small text-muted">{{ form.responsable.help_text }}</div>{% endif %}
+                                        {% for error in form.responsable.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : observation #}
+                                <div class="col-12">
+                                    <div class="field-block">
+                                        <label for="{{ form.observation.id_for_label }}" class="form-label fw-semibold">{{ form.observation.label }}{% if form.observation.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.observation|add_class:"form-control" }}
+                                        {% if form.observation.help_text %}<div class="form-text small text-muted">{{ form.observation.help_text }}</div>{% endif %}
+                                        {% for error in form.observation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if formset %}
+                        <div class="section-card">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <h5 class="inv-section-title mb-0"><i class="fas fa-list-ol me-2"></i>Lignes de l'inventaire</h5>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="inv-ajouter"><i class="fas fa-plus me-1"></i>Ajouter une ligne</button>
+                            </div>
+                            {% if avec_ecart %}
+                            <p class="small text-muted mb-2">Saisissez la <strong>quantité constatée après</strong> l'activité. L'<strong>écart</strong> = quantité après - quantité <strong>avant</strong> (inventaire avant activité du même événement), calculé en direct : négatif = manquant (précisez le motif : perte, casse, consommation), positif = excédent.</p>
+                            {% else %}
+                            <p class="small text-muted mb-2">Saisissez la <strong>quantité constatée</strong> de chaque matériel. Cochez « Suppr. » pour retirer une ligne.</p>
+                            {% endif %}
+                            {{ formset.management_form }}
+                            {% if formset.non_form_errors %}
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>{% for error in formset.non_form_errors %}{{ error }} {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle inv-table">
+                                    <thead class="table-list-header">
+                                        <tr>
+                                            <th>Matériel</th>
+                                            <th>Unité</th>
+                                            {% if avec_ecart %}<th class="text-end">Avant</th>{% endif %}
+                                            <th>{% if avec_ecart %}Après{% else %}Constaté{% endif %}</th>
+                                            {% if avec_ecart %}<th class="text-end">Écart</th>{% endif %}
+                                            <th>État</th>
+                                            {% if avec_ecart %}<th>Motif de l'écart</th>{% endif %}
+                                            <th>Observation</th>
+                                            <th class="text-center">Suppr.</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inv-lignes">
+                                        {% for lf in formset %}
+                                            {% include 'includes/inventaire_ligne.html' with lf=lf avec_ecart=avec_ecart %}
+                                        {% endfor %}
+                                        {% if not formset.forms %}
+                                        <tr id="inv-aucune-ligne"><td colspan="9" class="text-center text-muted py-3">
+                                            Aucune ligne. Cliquez sur « Ajouter une ligne » puis choisissez le matériel dans la liste.
+                                        </td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <template id="inv-ligne-vide">
+                                {% include 'includes/inventaire_ligne.html' with lf=formset.empty_form avec_ecart=avec_ecart %}
+                            </template>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            {% if type_slug == 'avant' %}Après l'enregistrement de l'en-tête, vous choisirez le matériel <strong>ligne par ligne</strong> dans la liste du matériel de l'église (aucune ligne vide n'est créée).
+                            {% else %}À l'enregistrement, les lignes sont créées automatiquement
+                            {% if type_slug == 'apres' %}à partir de l'inventaire avant activité du même événement
+                            {% else %}à partir du catalogue du matériel{% endif %}.
+                            Vous pourrez ensuite ajuster les quantités constatées.{% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="pres-actions">
+                            <a href="{% if objet %}{% url 'inventaire_detail' type_slug objet.pk %}{% else %}{% url 'inventaire_list' type_slug %}{% endif %}" class="btn btn-secondary px-4"><i class="fas fa-times me-1"></i>Annuler</a>
+                            <button type="submit" class="btn btn-pres-primary px-4"><i class="fas fa-save me-1"></i>{% if formset %}Enregistrer{% elif type_slug == 'avant' %}Créer{% else %}Créer et pré-remplir{% endif %}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if formset %}
+{% if avec_ecart %}{{ avant_par_materiel|json_script:"inv-avant-json" }}{% endif %}
+<script>
+(function () {
+    var tbody = document.getElementById('inv-lignes');
+    var total = document.getElementById('{{ formset.management_form.TOTAL_FORMS.id_for_label }}');
+    var modele = document.getElementById('inv-ligne-vide');
+    var bouton = document.getElementById('inv-ajouter');
+    if (!tbody || !total || !modele) { return; }
+
+    // Écart en direct : quantité constatée APRÈS - quantité constatée AVANT (lue dans data-ref de la ligne).
+    // Matériel non compté avant (data-ref vide) : aucun écart calculable, on affiche « — ».
+    function majEcart(tr) {
+        var cellule = tr.querySelector('.inv-ecart');
+        var champ = tr.querySelector('.inv-qte');
+        if (!cellule || !champ) { return; }
+        var brut = tr.getAttribute('data-ref');
+        if (brut === null || brut === '') {
+            cellule.textContent = '—';
+            cellule.className = 'inv-ecart text-end fw-bold inv-nul';
+            return;
+        }
+        var avant = parseInt(brut, 10) || 0;
+        var valeur = parseInt(champ.value || '0', 10);
+        if (isNaN(valeur)) { valeur = 0; }
+        var ecart = valeur - avant;
+        cellule.textContent = (ecart > 0 ? '+' : '') + ecart;
+        cellule.className = 'inv-ecart text-end fw-bold ' + (ecart < 0 ? 'inv-neg' : (ecart > 0 ? 'inv-pos' : 'inv-nul'));
+    }
+
+    // Ligne ajoutée à la main : le matériel choisi donne sa quantité « avant » (table fournie par la vue).
+    var tableAvant = {};
+    var jsonAvant = document.getElementById('inv-avant-json');
+    if (jsonAvant) { try { tableAvant = JSON.parse(jsonAvant.textContent) || {}; } catch (e) { tableAvant = {}; } }
+    tbody.addEventListener('change', function (e) {
+        if (!/-materiel$/.test(e.target.name || '')) { return; }
+        var tr = e.target.closest('tr');
+        var avant = tableAvant[e.target.value];
+        tr.setAttribute('data-ref', avant === undefined ? '' : avant);
+        var cellAvant = tr.querySelector('.inv-avant');
+        if (cellAvant) { cellAvant.textContent = avant === undefined ? '—' : avant; }
+        majEcart(tr);
+    });
+
+    tbody.addEventListener('input', function (e) {
+        if (e.target.classList.contains('inv-qte')) { majEcart(e.target.closest('tr')); }
+    });
+    Array.prototype.forEach.call(tbody.querySelectorAll('tr.inv-ligne'), majEcart);
+
+    // « Ajouter une ligne » : copie du modèle caché (empty_form) avec le bon numéro de ligne.
+    if (bouton) {
+        bouton.addEventListener('click', function () {
+            var index = parseInt(total.value, 10);
+            var aucune = document.getElementById('inv-aucune-ligne');
+            if (aucune) { aucune.remove(); }
+            tbody.insertAdjacentHTML('beforeend', modele.innerHTML.replace(/__prefix__/g, index));
+            total.value = index + 1;
+            var tr = tbody.lastElementChild;
+            if (tr) { majEcart(tr); var select = tr.querySelector('select'); if (select) { select.focus(); } }
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

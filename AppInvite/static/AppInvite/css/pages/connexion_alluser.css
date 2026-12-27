@@ -1,0 +1,65 @@
+/* Styles de la page « connexion_alluser.html » */
+
+:root {
+    --primary: #006987;
+    --primary-dark: #013947;
+    --primary-light: #02afd7;
+}
+* { font-family: 'Poppins', sans-serif; }
+body {
+    background:
+        linear-gradient(160deg, rgba(1,57,71,.90), rgba(0,105,135,.82)),
+        url("../../images/fond-page.jpeg");
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+.login-container {
+    background: rgba(255,255,255,.98);
+    border-radius: 18px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.35);
+    overflow: hidden;
+    max-width: 400px;
+    width: 100%;
+}
+.login-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 2rem 2rem 1.6rem;
+    text-align: center;
+}
+.login-logo {
+    width: 64px; height: 64px; object-fit: contain;
+    background: #fff; border-radius: 14px; padding: 8px;
+    margin: 0 auto 12px;
+    display: block;
+}
+.login-header h1 { margin: 0; font-weight: 700; font-size: 1.3rem; }
+.login-header p { opacity: .9; font-size: .87rem; }
+.login-body { padding: 2rem; }
+.form-floating { margin-bottom: 1rem; }
+.form-control:focus { border-color: var(--primary-light); box-shadow: 0 0 0 .2rem rgba(2,175,215,.2); }
+.btn-login {
+    background: var(--primary);
+    border: none;
+    padding: 0.8rem 1.5rem;
+    font-weight: 600;
+    width: 100%;
+    border-radius: 10px;
+    color: #fff;
+    transition: background .2s ease;
+}
+.btn-login:hover { background: var(--primary-dark); color: #fff; }
+.error-message {
+    background: #fdeceb;
+    color: #b8323c;
+    padding: 0.75rem;
+    border-radius: 0.6rem;
+    margin-bottom: 1rem;
+    border: 1px solid #f3c9cc;
+    font-size: .9rem;
+}

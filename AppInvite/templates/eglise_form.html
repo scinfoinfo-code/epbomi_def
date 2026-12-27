@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+{{ form.media.css }}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-church me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Saisie des informations de l église</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-church me-1"></i>Fiche église</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Église ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-church"></i></div>
+                                <h5 class="section-title">Église</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : nom_eglise #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.nom_eglise.id_for_label }}" class="form-label fw-semibold">{{ form.nom_eglise.label }}{% if form.nom_eglise.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.nom_eglise|add_class:"form-control" }}
+                                        {% if form.nom_eglise.help_text %}<div class="form-text small text-muted">{{ form.nom_eglise.help_text }}</div>{% endif %}
+                                        {% for error in form.nom_eglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : typeEglise #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.typeEglise.id_for_label }}" class="form-label fw-semibold">{{ form.typeEglise.label }}{% if form.typeEglise.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.typeEglise|add_class:"form-control" }}
+                                        {% if form.typeEglise.help_text %}<div class="form-text small text-muted">{{ form.typeEglise.help_text }}</div>{% endif %}
+                                        {% for error in form.typeEglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : NomRegion #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.NomRegion.id_for_label }}" class="form-label fw-semibold">{{ form.NomRegion.label }}{% if form.NomRegion.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.NomRegion|add_class:"form-control" }}
+                                        {% if form.NomRegion.help_text %}<div class="form-text small text-muted">{{ form.NomRegion.help_text }}</div>{% endif %}
+                                        {% for error in form.NomRegion.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : NomZone (facultatif) #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.NomZone.id_for_label }}" class="form-label fw-semibold">{{ form.NomZone.label }}{% if form.NomZone.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.NomZone|add_class:"form-control" }}
+                                        {% if form.NomZone.help_text %}<div class="form-text small text-muted">{{ form.NomZone.help_text }}</div>{% endif %}
+                                        <div class="form-text small text-muted">Facultatif : laissez vide si la région n'a pas de zone.</div>
+                                        {% for error in form.NomZone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {% if eglise and eglise.pk and eglise.chemin_mission %}
+                                <div class="col-12">
+                                    <div class="alert alert-info py-2 mb-0">
+                                        <i class="fas fa-sitemap me-2"></i><strong>Rattachement :</strong> {{ eglise.chemin_mission }}
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {# Champ : date_ouverture #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.date_ouverture.id_for_label }}" class="form-label fw-semibold">{{ form.date_ouverture.label }}{% if form.date_ouverture.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.date_ouverture|add_class:"form-control" }}
+                                        {% if form.date_ouverture.help_text %}<div class="form-text small text-muted">{{ form.date_ouverture.help_text }}</div>{% endif %}
+                                        {% for error in form.date_ouverture.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : construite #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.construite.id_for_label }}" class="form-label fw-semibold">{{ form.construite.label }}{% if form.construite.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        <div class="form-check">
+                                            {{ form.construite|add_class:"form-check-input" }}
+                                            <label class="form-check-label" for="{{ form.construite.id_for_label }}">{{ form.construite.label }}</label>
+                                        </div>
+                                        {% if form.construite.help_text %}<div class="form-text small text-muted">{{ form.construite.help_text }}</div>{% endif %}
+                                        {% for error in form.construite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Localisation ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <h5 class="section-title">Localisation</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : ville #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ville.id_for_label }}" class="form-label fw-semibold">{{ form.ville.label }}{% if form.ville.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ville|add_class:"form-control" }}
+                                        {% if form.ville.help_text %}<div class="form-text small text-muted">{{ form.ville.help_text }}</div>{% endif %}
+                                        {% for error in form.ville.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : quartier #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.quartier.id_for_label }}" class="form-label fw-semibold">{{ form.quartier.label }}{% if form.quartier.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.quartier|add_class:"form-control" }}
+                                        {% if form.quartier.help_text %}<div class="form-text small text-muted">{{ form.quartier.help_text }}</div>{% endif %}
+                                        {% for error in form.quartier.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : sous_quartier #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.sous_quartier.id_for_label }}" class="form-label fw-semibold">{{ form.sous_quartier.label }}{% if form.sous_quartier.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.sous_quartier|add_class:"form-control" }}
+                                        {% if form.sous_quartier.help_text %}<div class="form-text small text-muted">{{ form.sous_quartier.help_text }}</div>{% endif %}
+                                        {% for error in form.sous_quartier.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : repere #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.repere.id_for_label }}" class="form-label fw-semibold">{{ form.repere.label }}{% if form.repere.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.repere|add_class:"form-control" }}
+                                        {% if form.repere.help_text %}<div class="form-text small text-muted">{{ form.repere.help_text }}</div>{% endif %}
+                                        {% for error in form.repere.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Responsables et contacts ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Responsables et contacts</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : pasteur_actuel #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pasteur_actuel.id_for_label }}" class="form-label fw-semibold">{{ form.pasteur_actuel.label }}{% if form.pasteur_actuel.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.pasteur_actuel|add_class:"form-control" }}
+                                        {% if form.pasteur_actuel.help_text %}<div class="form-text small text-muted">{{ form.pasteur_actuel.help_text }}</div>{% endif %}
+                                        {% for error in form.pasteur_actuel.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : pasteur_second #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pasteur_second.id_for_label }}" class="form-label fw-semibold">{{ form.pasteur_second.label }}{% if form.pasteur_second.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.pasteur_second|add_class:"form-control" }}
+                                        {% if form.pasteur_second.help_text %}<div class="form-text small text-muted">{{ form.pasteur_second.help_text }}</div>{% endif %}
+                                        {% for error in form.pasteur_second.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : contact #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.contact.id_for_label }}" class="form-label fw-semibold">{{ form.contact.label }}{% if form.contact.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.contact|add_class:"form-control" }}
+                                        {% if form.contact.help_text %}<div class="form-text small text-muted">{{ form.contact.help_text }}</div>{% endif %}
+                                        {% for error in form.contact.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : cel_eglise #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.cel_eglise.id_for_label }}" class="form-label fw-semibold">{{ form.cel_eglise.label }}{% if form.cel_eglise.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.cel_eglise|add_class:"form-control" }}
+                                        {% if form.cel_eglise.help_text %}<div class="form-text small text-muted">{{ form.cel_eglise.help_text }}</div>{% endif %}
+                                        {% for error in form.cel_eglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'eglise_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'eglise_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="{% static 'form-utils.js' %}"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/admin/js/vendor/jquery/jquery.min.js"></script>
+{{ form.media.js }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && jQuery.fn.select2) {
+        jQuery('select[name="pasteur_actuel"], select[name="pasteur_second"]').each(function () {
+            jQuery(this).select2({ width: '100%', placeholder: 'Rechercher un pasteur...', allowClear: true });
+        });
+    }
+
+    // ---- Zones filtrées par la région sélectionnée ----
+    var regionSel = document.querySelector('select[name="NomRegion"]');
+    var zoneSel = document.querySelector('select[name="NomZone"]');
+    if (!regionSel || !zoneSel || zoneSel.disabled) { return; }
+    var urlZones = "{% url 'ajax_zones_par_region' %}";
+
+    function remplirZones(zones, valeurCourante) {
+        zoneSel.innerHTML = '';
+        var vide = document.createElement('option');
+        vide.value = '';
+        vide.textContent = '---------';
+        zoneSel.appendChild(vide);
+        zones.forEach(function (z) {
+            var o = document.createElement('option');
+            o.value = z.id;
+            o.textContent = z.nom;
+            if (String(z.id) === String(valeurCourante)) { o.selected = true; }
+            zoneSel.appendChild(o);
+        });
+        if (window.jQuery) { jQuery(zoneSel).trigger('change.select2'); }
+    }
+
+    function chargerZones(conserver) {
+        var regionId = regionSel.value;
+        var valeur = conserver ? zoneSel.value : '';
+        if (!regionId) { remplirZones([], ''); return; }
+        fetch(urlZones + '?region=' + encodeURIComponent(regionId), { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) { remplirZones(data.zones || [], valeur); })
+            .catch(function () { /* en cas d'erreur réseau on garde la liste actuelle */ });
+    }
+
+    // jQuery capte aussi bien le « change » natif que celui déclenché par Select2.
+    if (window.jQuery) {
+        jQuery(regionSel).on('change', function () { chargerZones(false); });
+    } else {
+        regionSel.addEventListener('change', function () { chargerZones(false); });
+    }
+    // Au chargement : liste déjà filtrée côté serveur, on ne la touche pas.
+});
+</script>
+{% endblock %}

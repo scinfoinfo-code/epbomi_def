@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Supprimer l'engagement</h3>
+                </div>
+                <div class="card-body">
+                    <p>Voulez-vous vraiment supprimer l'engagement <strong>{{ engagement.libelle_engag }}</strong> du {{ engagement.date_engagement|date:"d/m/Y" }} ?</p>
+                    {% if nb_personnes %}<p class="text-muted"><i class="fas fa-users me-1"></i>{{ nb_personnes }} personne(s) inscrite(s) seront retirées avec l'engagement.</p>{% endif %}
+                    {% if nb_versements %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-circle me-1"></i>Cet engagement a <strong>{{ nb_versements }}</strong> versement(s) déjà enregistré(s) dans la trésorerie.
+                        Supprimez d'abord ces versements (ou les personnes concernées) depuis la fiche de l'engagement : la suppression est refusée tant qu'il en reste.
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'engagement_detail' engagement.pk %}" class="btn btn-secondary"><i class="fas fa-times me-1"></i>Annuler</a>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" {% if nb_versements %}disabled{% endif %}><i class="fas fa-trash me-1"></i>Supprimer définitivement</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load static %}{% if user.is_authenticated %}
+{# Déconnexion automatique après inactivité : voir static/AppInvite/inactivite.js #}
+<script src="{% static 'AppInvite/inactivite.js' %}" defer
+        data-delai="{{ delai_inactivite }}"
+        data-ping="{% url 'session_ping' %}"
+        data-deconnexion="{% url 'deconnexion' %}?motif=inactivite"></script>
+{% endif %}

@@ -1,0 +1,23 @@
+/* États imprimables de la réservation de salles : s'ajoute à tresorerie_etat.css (même charte). */
+
+.page.paysage { max-width:297mm; }
+.totaux.cinq { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+.totaux.quatre { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.totaux .case strong.petit { font-size:15px; }
+
+table.detail td.nature { white-space:nowrap; }
+table.detail tr.jour td { background:#dbe7ec; color:#013947; font-weight:700; border-top:2px solid #013947; }
+table.detail td .resa-statut { font-size:11px; padding:1px 7px; }
+table.detail .g { text-align:left; }
+
+.rapprochement { margin:14px 0 4px; padding:8px 12px; border:1px solid #cfd8dc; border-left:5px solid #166534; border-radius:6px; font-size:12px; background:#f7fafb; }
+.rapprochement.ecart { border-left-color:#b91c1c; background:#fef2f2; }
+
+.barre select { border:1px solid #cbd5e1; border-radius:6px; padding:7px 9px; font-size:13px; max-width:180px; }
+.barre input[type=text].large { width:150px; }
+
+@media print {
+    @page { size:A4 landscape; margin:10mm; }
+    .page.paysage { max-width:none; }
+    table.detail tr.jour { page-break-after:avoid; }
+}

@@ -1,0 +1,38 @@
+{% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/pages/synthese_sessions.css' %}">
+{# Cours (père) de la période avec la liste déroulante de leurs inscrits (fils). Variables : sessions, urls_detail #}
+<div class="table-responsive"><table class="table table-sm align-middle">
+    <thead><tr>
+        <th class="ex-width-46px"></th><th>Libellé</th><th>Début</th><th>Fin</th><th>Pasteur du département</th><th>Responsable</th><th>Statut</th><th class="text-center">Inscrits</th>
+    </tr></thead>
+    <tbody>
+    {% for s in sessions %}
+        <tr>
+            <td><button type="button" class="btn btn-sm btn-outline-secondary btn-deroule-synthese" data-cible="{{ prefixe }}-{{ s.pk }}" aria-expanded="false"><i class="fas fa-chevron-right"></i></button></td>
+            <td><a href="{% url urls_detail s.pk %}"><strong>{{ s.libelle }}</strong></a></td>
+            <td>{{ s.date_debut|date:"d/m/Y" }}</td>
+            <td>{{ s.date_fin|date:"d/m/Y" }}</td>
+            <td>{{ s.pasteur_departement|default:"Aucun" }}</td>
+            <td>{{ s.responsable_cours|default:"Aucun" }}</td>
+            <td>{{ s.get_statut_display }}</td>
+            <td class="text-center"><span class="badge bg-primary rounded-pill">{{ s.inscrits.all|length }}</span></td>
+        </tr>
+        <tr id="{{ prefixe }}-{{ s.pk }}" class="d-none">
+            <td></td>
+            <td colspan="7" class="ex-background-f8fafc">
+                {% if s.inscrits.all %}
+                <table class="table table-sm table-bordered bg-white mb-0 my-2">
+                    <thead class="table-light"><tr><th class="ex-width-80px">ID</th><th>Nom complet</th><th>Date de naissance</th><th>Date d'inscription</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    {% for l in s.inscrits.all %}
+                        <tr><td>{{ l.pk }}</td><td>{{ l.nom_complet|default:"Aucun" }}</td><td>{{ l.date_nais|date:"d/m/Y"|default:"Aucun" }}</td><td>{{ l.date_inscription|date:"d/m/Y" }}</td><td>{{ l.get_statut_display }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}<span class="text-muted d-block py-2">Aucun inscrit pour ce cours.</span>{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-center text-muted">Aucun cours sur cette période.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>

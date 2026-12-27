@@ -1,0 +1,110 @@
+{% load static %}{% load finance_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ numero_etat }} : {{ blocs.0.e.libelle_engag }}</title>
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/engagement_etat.css' %}">
+{% include 'includes/etat_pagination.html' %}
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="barre">
+        <button type="button" onclick="window.print()">🖨 Imprimer</button>
+        <a class="sec" href="{% url 'engagement_detail' blocs.0.e.pk %}">Retour à la fiche</a>
+    </div>
+
+    <div class="page">
+        <div class="titre">
+            <div class="marque">
+                <img class="logo" src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+                <div>
+                    <h1>ENGAGEMENT: {{ blocs.0.e.libelle_engag }}</h1>
+                    <div class="eglise">{{ eglise_etat|default:eglise_nom_affiche }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% for b in blocs %}
+        <div class="bloc">
+            <div class="entete">
+                <div><span class="lib">Objectif</span><span>{{ b.e.objectif_engag|default:"Aucun" }}</span></div>
+                <div><span class="lib">Date de l'engagement</span><span>{{ b.e.date_engagement|date:"d/m/Y" }}</span></div>
+                <div><span class="lib">Montant global visé (FCFA)</span><span>{{ b.e.montant_global|monnaie }}</span></div>
+                <div><span class="lib">Montant engagement </span><span>{{ b.e.total_engage|monnaie }}</span></div>
+                
+                
+                {% if admin_financier %}
+                <div><span class="lib">Église</span><span>{{ b.e.eglise.nom_eglise }}</span></div>
+                <div><span class="lib">Statut de l'engagement</span><span>{% if b.e.est_solde %}Soldé{% else %}En cours{% endif %}</span></div>
+                {% else %}
+                <div><span class="lib">Statut de l'engagement</span><span>{% if b.e.est_solde %}Soldé{% else %}En cours{% endif %}</span></div>
+                <div><span class="lib">Total versé</span><span>{{ b.e.total_verse|monnaie }}</span></div>
+                <div><span class="lib">Personnes inscrites</span><span><strong>{{ b.personnes|length }} </strong></span></div>
+                <div><span class="lib">Reste à verser</span><span>{{ b.e.reste_a_verser|monnaie }}</span></div>
+                {% endif %}
+            </div>
+
+            <table class="detail">
+                <thead>
+                    <tr>
+                        <th class="ex-width-26px">N°</th>
+                        <th>Nom complet</th>
+                        <th class="ex-width-100px">Téléphone</th>
+                        <th class="d ex-width-78px">Montant Engagé</th>
+                        <th class="d ex-width-78px">Total versé</th>
+                        <th class="d ex-width-70px">Reste à verser</th>
+                        <th class="ex-width-85px">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in b.personnes %}
+                    <tr class="pers">
+                        <td class="c">{{ forloop.counter }}</td>
+                        <td>{{ p.nom_complet_pie }}</td>
+                        <td>{{ p.telephone_pie|default:"Aucun" }}</td>
+                        <td class="d">{{ p.montant_pers_engag|monnaie }}</td>
+                        <td class="d">{{ p.montant_total_verse|monnaie }}</td>
+                        <td class="d">{{ p.reste_a_verser|monnaie }}</td>
+                        <td>{% if p.statut_engag == 'Soldé' %}<span class="st-ok">Soldé</span>{% elif p.statut_engag == 'Non Soldé' %}<span class="st-mid">Non soldé</span>{% else %}<span class="st-no">Non payé</span>{% endif %}</td>
+                    </tr>
+                    {% if avec_versements %}
+                    <tr class="pers-vers">
+                        <td></td>
+                        
+                            {% if p.versements.all %}
+                            
+                            {% else %}
+                            <span class="novers">Aucun versement.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% empty %}
+                    <tr><td colspan="7" class="c ex-padding-1">Aucune personne inscrite pour cet engagement.</td></tr>
+                    {% endfor %}
+                </tbody>
+                {% if b.personnes %}
+                <tfoot>
+                    <tr>
+                        <td colspan="3">TOTAL ({{ b.personnes|length }} personne{{ b.personnes|length|pluralize }}{% if avec_versements %}, {{ b.nb_versements }} versement{{ b.nb_versements|pluralize }}{% endif %})</td>
+                        <td class="d">{{ b.e.total_engage|monnaie }}</td>
+                        <td class="d">{{ b.e.total_verse|monnaie }}</td>
+                        <td class="d">{{ b.reste_personnes|monnaie }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+        {% endfor %}
+
+        <div class="signatures">
+            <div>Le Responsable Financier</div>
+            <div>Le Pasteur</div>
+        </div>
+
+        <div class="pied">Édité le {{ edite_le }} par {{ edite_par }}</div>
+    </div>
+</body>
+</html>

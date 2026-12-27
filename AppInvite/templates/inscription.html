@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'includes/favicon.html' %}
+    <title>Inscription EPBOMI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="{% static 'AppInvite/vendor/poppins/poppins.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'AppInvite/vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/inscription.css' %}">
+    {% load static %}<link rel="stylesheet" href="{% static 'AppInvite/css/responsive.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="brand-row">
+            <img src="{{ MEDIA_URL }}logoneutre.png" alt="EPBOMI">
+            <span>EPBOMI</span>
+        </div>
+        <div class="form">
+            <form method="post" action="{% url 'inscription' %}">
+                {% csrf_token %}
+                <h1><i class="fas fa-user-plus"></i> Inscription</h1>
+                {% if form.non_field_errors %}<div class="text-danger small">{{ form.non_field_errors }}</div>{% endif %}
+                {# Champ : username #}
+                <div class="champ-inscription">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% if form.username.help_text %}<span class="helptext">{{ form.username.help_text|safe }}</span>{% endif %}
+                    {% for error in form.username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : password1 #}
+                <div class="champ-inscription">
+                    <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+                    {{ form.password1 }}
+                    {% if form.password1.help_text %}<span class="helptext">{{ form.password1.help_text|safe }}</span>{% endif %}
+                    {% for error in form.password1.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : password2 #}
+                <div class="champ-inscription">
+                    <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+                    {{ form.password2 }}
+                    {% if form.password2.help_text %}<span class="helptext">{{ form.password2.help_text|safe }}</span>{% endif %}
+                    {% for error in form.password2.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+
+                {# Champ : eglise #}
+                <div class="champ-inscription">
+                    <label for="{{ form.eglise.id_for_label }}">{{ form.eglise.label }}</label>
+                    {{ form.eglise }}
+                    {% for error in form.eglise.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <button type="submit"><i class="fas fa-check me-2"></i>S'inscrire</button>
+            </form>
+            <p class="link">Déjà inscrit ? <a href="{% url 'connexion' %}">Se connecter</a></p>
+        </div>
+    </div>
+    <script src="{% static 'AppInvite/password-generator.js' %}"></script>
+</body>
+</html>

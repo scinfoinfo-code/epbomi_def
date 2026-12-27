@@ -1,0 +1,32 @@
+{# Affiche les montants avec séparateur de milliers pendant la saisie (« 12 000 000 ») ; le serveur retire les espaces. #}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function grouper(chiffres) { return chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function formater(valeur) {
+        var v = String(valeur).replace(/\s/g, '').replace(',', '.');
+        var morceaux = v.split('.');
+        var entier = morceaux[0].replace(/\D/g, '');
+        var res = grouper(entier);
+        if (morceaux.length > 1) {
+            var dec = morceaux.slice(1).join('').replace(/\D/g, '').slice(0, 2);
+            if (/^0*$/.test(dec) && !/[.,]$/.test(valeur)) dec = '';
+            if (dec !== '' || /[.,]$/.test(valeur)) res += ',' + dec;
+        }
+        return res;
+    }
+    document.querySelectorAll('input[data-montant]').forEach(function (input) {
+        input.value = formater(input.value);
+        input.addEventListener('input', function () {
+            var pos = input.selectionStart;
+            var avant = input.value.slice(0, pos).replace(/\s/g, '').length;
+            input.value = formater(input.value);
+            var n = 0, nouvelle = input.value.length;
+            for (var i = 0; i < input.value.length; i++) {
+                if (n === avant) { nouvelle = i; break; }
+                if (!/\s/.test(input.value[i])) n++;
+            }
+            input.setSelectionRange(nouvelle, nouvelle);
+        });
+    });
+});
+</script>

@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% load static %}
+{% block extra_head %}
+    {{ form.media }}
+    <link rel="stylesheet" href="{% static 'AppInvite/css/pages/affectation_form.css' %}">
+{% endblock %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow pres-card">
+                <div class="card-header pres-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h3 class="mb-1 fw-bold"><i class="fas fa-tasks me-2"></i>{{ title }}</h3>
+                            <small class="opacity-75">Affectation d un pasteur</small>
+                        </div>
+                        <span class="pres-badge"><i class="fas fa-tasks me-1"></i>Affectation</span>
+                    </div>
+                </div>
+
+                <div class="card-body pres-body">
+                    <form method="post" novalidate class="{% if readonly %}form-readonly{% endif %}">
+                        {% csrf_token %}
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% for error in form.non_field_errors %}{{ error }} {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# ===== Section : Affectation ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-user-tie"></i></div>
+                                <h5 class="section-title">Affectation</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : pasteur #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.pasteur.id_for_label }}" class="form-label fw-semibold">{{ form.pasteur.label }}{% if form.pasteur.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.pasteur|add_class:"form-control" }}
+                                        {% if form.pasteur.help_text %}<div class="form-text small text-muted">{{ form.pasteur.help_text }}</div>{% endif %}
+                                        {% for error in form.pasteur.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : fonction #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.fonction.id_for_label }}" class="form-label fw-semibold">{{ form.fonction.label }}{% if form.fonction.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.fonction|add_class:"form-control" }}
+                                        {% if form.fonction.help_text %}<div class="form-text small text-muted">{{ form.fonction.help_text }}</div>{% endif %}
+                                        {% for error in form.fonction.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {# Champ : eglise (affiché uniquement pour l'administrateur Django) #}
+                                {% if form.fields.eglise %}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.eglise.id_for_label }}" class="form-label fw-semibold">{{ form.eglise.label }}{% if form.eglise.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.eglise|add_class:"form-control" }}
+                                        {% if form.eglise.help_text %}<div class="form-text small text-muted">{{ form.eglise.help_text }}</div>{% endif %}
+                                        {% for error in form.eglise.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {# Champ : ministere #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ministere.id_for_label }}" class="form-label fw-semibold">{{ form.ministere.label }}{% if form.ministere.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ministere|add_class:"form-control" }}
+                                        {% if form.ministere.help_text %}<div class="form-text small text-muted">{{ form.ministere.help_text }}</div>{% endif %}
+                                        {% for error in form.ministere.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : ChampsMission #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.ChampsMission.id_for_label }}" class="form-label fw-semibold">{{ form.ChampsMission.label }}{% if form.ChampsMission.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.ChampsMission|add_class:"form-control" }}
+                                        {% if form.ChampsMission.help_text %}<div class="form-text small text-muted">{{ form.ChampsMission.help_text }}</div>{% endif %}
+                                        {% for error in form.ChampsMission.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== Section : Période ===== #}
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <h5 class="section-title">Période</h5>
+                            </div>
+                            <div class="row g-3">
+                                {# Champ : anneedebut #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.anneedebut.id_for_label }}" class="form-label fw-semibold">{{ form.anneedebut.label }}{% if form.anneedebut.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.anneedebut|add_class:"form-control" }}
+                                        {% if form.anneedebut.help_text %}<div class="form-text small text-muted">{{ form.anneedebut.help_text }}</div>{% endif %}
+                                        {% for error in form.anneedebut.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : anneefin #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.anneefin.id_for_label }}" class="form-label fw-semibold">{{ form.anneefin.label }}{% if form.anneefin.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.anneefin|add_class:"form-control" }}
+                                        {% if form.anneefin.help_text %}<div class="form-text small text-muted">{{ form.anneefin.help_text }}</div>{% endif %}
+                                        {% for error in form.anneefin.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+
+                                {# Champ : duree #}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="field-block">
+                                        <label for="{{ form.duree.id_for_label }}" class="form-label fw-semibold">{{ form.duree.label }}{% if form.duree.field.required %}<span class="text-danger ms-1">*</span>{% endif %}</label>
+                                        {{ form.duree|add_class:"form-control" }}
+                                        {% if form.duree.help_text %}<div class="form-text small text-muted">{{ form.duree.help_text }}</div>{% endif %}
+                                        {% for error in form.duree.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pres-actions">
+                            <a href="{% url 'affectation_list' %}" class="btn btn-secondary px-4">
+                                <i class="fas fa-{% if readonly %}arrow-left{% else %}times{% endif %} me-1"></i>{% if readonly %}Retour à la liste{% else %}Annuler{% endif %}
+                            </a>
+                            {% if readonly %}
+                                {% if object_pk %}
+                                <a href="{% url 'affectation_update' object_pk %}" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-pen me-1"></i>Modifier
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <button type="submit" class="btn btn-pres-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Enregistrer
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="{% static 'form-utils.js' %}"></script>
+    <script src="{% static 'calculduree.js' %}"></script>
+
+    <!-- Affiche automatiquement, en lecture seule, le pasteur actuellement
+         affecté (table Affectation, affectation en cours = sans date de fin)
+         à l'Église et/ou au Champ de mission sélectionnés. N'affecte pas la
+         valeur du champ "pasteur" du formulaire : c'est une simple
+         information pour guider la saisie. -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var champSelect = document.getElementById('id_ChampsMission');
+            var egliseSelect = document.getElementById('id_eglise');
+            if (!champSelect) return; // champ absent : rien à faire
+            // egliseSelect est absent pour admin_eglise : l'église est alors celle du compte (filtrée côté serveur)
+
+            var excludePk = "{{ object_pk|default:'' }}";
+
+            var cible = egliseSelect || champSelect;
+            var wrapperEglise = cible.closest('.col-md-6') || cible.parentElement;
+            var panneau = document.createElement('div');
+            panneau.id = 'pasteurActuelInfo';
+            panneau.className = 'col-md-12 mb-3';
+            panneau.style.display = 'none';
+            panneau.innerHTML =
+                '<div class="alert alert-info mb-0" role="alert">' +
+                '<i class="fas fa-user-tie"></i>' +
+                '<span id="pasteurActuelTexte"></span>' +
+                '</div>';
+            wrapperEglise.insertAdjacentElement('afterend', panneau);
+
+            var texteEl = document.getElementById('pasteurActuelTexte');
+
+            function majPasteurActuel() {
+                var egliseId = egliseSelect ? egliseSelect.value : '';
+                var champId = champSelect.value;
+                if (!egliseId && !champId && egliseSelect) {
+                    panneau.style.display = 'none';
+                    return;
+                }
+                var params = new URLSearchParams();
+                if (egliseId) params.set('eglise', egliseId);
+                if (champId) params.set('champ_mission', champId);
+                if (excludePk) params.set('exclure', excludePk);
+
+                fetch("{% url 'ajax_pasteur_affecte' %}?" + params.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.trouve) {
+                            var infos = [data.nom_complet];
+                            if (data.fonction) infos.push(data.fonction);
+                            if (data.ministere) infos.push(data.ministere);
+                            if (data.telephone) infos.push(data.telephone);
+                            texteEl.textContent = 'Pasteur actuellement affecté : ' + infos.join(' — ');
+                        } else {
+                            texteEl.textContent = "Aucun pasteur n'est actuellement affecté à cette église / ce champ de mission.";
+                        }
+                        panneau.style.display = '';
+                    })
+                    .catch(function () {
+                        panneau.style.display = 'none';
+                    });
+            }
+
+            // Select2/django-select2 modifient le <select> natif sous-jacent
+            // et y déclenchent bien un évènement "change" classique, capté
+            // ici aussi bien via jQuery (délégation) que vanilla JS.
+            if (window.jQuery) {
+                jQuery(document).on('change', '#id_ChampsMission, #id_eglise', majPasteurActuel);
+            } else {
+                champSelect.addEventListener('change', majPasteurActuel);
+                if (egliseSelect) egliseSelect.addEventListener('change', majPasteurActuel);
+            }
+
+            // État initial : utile en modification, si les champs sont déjà
+            // pré-remplis au chargement de la page.
+            majPasteurActuel();
+        });
+    </script>
+{% endblock %}

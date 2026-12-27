@@ -1,0 +1,91 @@
+{# Création d'un type d'entrée / de sortie sans quitter le formulaire : bouton « + » (data-type-ajout="entree|sortie" data-target="id_du_select"), #}
+{# fenêtre de saisie du libellé, puis le nouveau type est ajouté au sélecteur et sélectionné. À inclure une seule fois par page. #}
+{% if peut_creer_type %}
+<div class="modal fade" id="modalTypeFinance" tabindex="-1" aria-hidden="true"
+     data-url-entree="{% url 'type_entree_ajax' %}" data-url-sortie="{% url 'type_sortie_ajax' %}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTypeFinanceTitre">Nouveau type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <label for="modalTypeFinanceLibelle" class="form-label fw-semibold">Libellé</label>
+                <input type="text" id="modalTypeFinanceLibelle" class="form-control" maxlength="100" autocomplete="off">
+                <div class="invalid-feedback" id="modalTypeFinanceErreur"></div>
+                <div class="form-text">Il sera ajouté à la liste et sélectionné automatiquement.</div>
+            </div>
+            <div class="modal-footer">
+                {% if peut_gerer_types %}<a href="#" id="modalTypeFinanceGerer" class="me-auto small"><i class="fas fa-cog me-1"></i>Gérer les types</a>{% else %}<span class="me-auto"></span>{% endif %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-pres-primary" id="modalTypeFinanceOk"><i class="fas fa-plus me-1"></i>Ajouter</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalTypeFinance');
+    if (!modalEl || typeof bootstrap === 'undefined') return;
+    var modal = new bootstrap.Modal(modalEl);
+    var champ = document.getElementById('modalTypeFinanceLibelle');
+    var erreur = document.getElementById('modalTypeFinanceErreur');
+    var ok = document.getElementById('modalTypeFinanceOk');
+    var courant = null;   // {genre, select}
+    var libelles = {entree: "Nouveau type d'entrée", sortie: "Nouveau type de sortie"};
+    var gerer = {entree: "{% url 'type_entree_list' %}", sortie: "{% url 'type_sortie_list' %}"};
+
+    function montrerErreur(msg) {
+        erreur.textContent = msg || '';
+        champ.classList.toggle('is-invalid', !!msg);
+        erreur.style.display = msg ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('[data-type-ajout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var genre = btn.getAttribute('data-type-ajout');
+            courant = {genre: genre, select: document.getElementById(btn.getAttribute('data-target'))};
+            document.getElementById('modalTypeFinanceTitre').textContent = libelles[genre];
+            var lienGerer = document.getElementById('modalTypeFinanceGerer');
+            if (lienGerer) lienGerer.href = gerer[genre];
+            champ.value = '';
+            montrerErreur('');
+            modal.show();
+        });
+    });
+    modalEl.addEventListener('shown.bs.modal', function () { champ.focus(); });
+    champ.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); ok.click(); }
+    });
+
+    ok.addEventListener('click', function () {
+        if (!courant || !courant.select) return;
+        var libelle = champ.value.trim();
+        if (!libelle) { montrerErreur('Saisissez un libellé.'); return; }
+        var data = new FormData();
+        data.append('libelle', libelle);
+        data.append('csrfmiddlewaretoken', modalEl.querySelector('[name=csrfmiddlewaretoken]').value);
+        ok.disabled = true;
+        fetch(modalEl.getAttribute('data-url-' + courant.genre), {
+            method: 'POST', body: data, credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        }).then(function (r) { return r.json().then(function (j) { return j; }); })
+          .then(function (j) {
+              if (!j.ok) { montrerErreur(j.erreur || 'Création impossible.'); return; }
+              var select = courant.select;
+              var option = Array.prototype.find.call(select.options, function (o) { return o.value === String(j.id); });
+              if (!option) {
+                  option = new Option(j.libelle, j.id);
+                  select.add(option);
+              }
+              select.value = String(j.id);
+              select.dispatchEvent(new Event('change', {bubbles: true}));
+              modal.hide();
+          })
+          .catch(function () { montrerErreur('Erreur réseau, réessayez.'); })
+          .finally(function () { ok.disabled = false; });
+    });
+});
+</script>
+{% endif %}
